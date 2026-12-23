@@ -1,0 +1,643 @@
+---
+title: "Check: while, if & Variablen"
+description: "Selbsttest zu Schleifen, Entscheidungen und Variablen, in Java und Python."
+sidebar:
+  label: "Check: while, if & Variablen"
+  order: 9
+---
+
+import Schreibfeld from '../../../../components/Schreibfeld.astro';
+import Sprachwahl from '../../../../components/Sprachwahl.astro';
+import Nur from '../../../../components/Nur.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import PythonHamster from '../../../../components/PythonHamster.astro';
+import Textfrage from '../../../../components/Textfrage.astro';
+
+{/* Startcode der Spielfelder. Steht hier oben, weil weiter unten die Einrückung verloren ginge. */}
+
+export const codeD1 = `def vorBisKorn():
+    # Schreibe hier deine Methode
+    vor()
+
+vorBisKorn()`;
+
+export const codeD2 = `def ggfVor():
+    # Schreibe hier deine Methode
+    vor()
+
+ggfVor()`;
+
+export const codeD3 = `def rechtsUm():
+    linksUm()
+    linksUm()
+    linksUm()
+
+def rechtsFrei():
+    # Schreibe hier deine Methode
+    return False
+
+print(rechtsFrei())`;
+
+export const codeD4 = `def zurueck():
+    linksUm()
+    linksUm()
+    vor()
+    linksUm()
+    linksUm()
+
+def kornVorne():
+    # Schreibe hier deine Methode
+    return False
+
+print(kornVorne())`;
+
+<Sprachwahl />
+
+<Nur sprache="java">
+
+:::tip[Worum geht's?]
+Hier kannst du prüfen, ob du `while`, `if` und Variablen sicher kannst. Arbeite **ohne Greenfoot** – nur mit Kopf, Stift und dieser Seite. Plane etwa 25 Minuten ein.
+:::
+
+:::note[So geht's]
+- **Teil A–C:** Antworten anklicken oder eintippen, dann auf „Prüfen“ drücken. Du kannst so oft prüfen, wie du willst – aber denk trotzdem erst nach, bevor du klickst!
+- **Teil D:** Schreib deinen Code in das Feld und prüfe ihn mit der Checkliste. **Tablet:** mit dem Stift schreiben. **PC:** mit der Tastatur schreiben. Danach kannst du ihn in Greenfoot testen.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::tip[Worum geht's?]
+Hier kannst du prüfen, ob du `while`, `if` und Variablen sicher kannst. Löse Teil A bis C **ohne Spielfeld** – nur mit Kopf, Stift und dieser Seite. Plane etwa 25 Minuten ein.
+:::
+
+:::note[So geht's]
+- **Teil A–C:** Antworten anklicken oder eintippen, dann auf „Prüfen“ drücken. Du kannst so oft prüfen, wie du willst – aber denk trotzdem erst nach, bevor du klickst!
+- **Teil D:** Schreib deinen Code erst in das Feld und probiere ihn dann auf dem Spielfeld aus. **Tablet:** mit dem Stift schreiben. **PC:** mit der Tastatur schreiben. Die Checkliste hilft dir bei der Fehlersuche.
+:::
+
+</Nur>
+
+## Teil A: Begriffe
+
+<Frage>
+
+Was ist der Unterschied zwischen `if` und `while`?
+
+<Antwort feedback="Andersrum!">`if` wiederholt, `while` entscheidet einmal.</Antwort>
+<Antwort richtig>`if` führt den Rumpf höchstens einmal aus, `while` so lange die Bedingung wahr ist.</Antwort>
+<Antwort feedback="Die Bedingungen sehen genau gleich aus – der Unterschied liegt darin, wie oft der Rumpf läuft.">`if` darf nur `kornDa()` prüfen, `while` nur `vornFrei()`.</Antwort>
+
+</Frage>
+
+<Nur sprache="java">
+
+<Frage>
+
+Wie oft darfst du eine Variable **deklarieren**?
+
+<Antwort richtig feedback="Genau – Werte zuweisen darfst du dann so oft du willst.">genau einmal</Antwort>
+<Antwort feedback="Du verwechselst das mit der Zuweisung.">so oft du willst</Antwort>
+<Antwort feedback="Ohne Deklaration kennt Java die Variable nicht.">gar nicht, Java legt sie automatisch an</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Wann entsteht in Python eine Variable?
+
+<Antwort richtig feedback="Genau – danach darfst du ihr so oft neue Werte zuweisen, wie du willst.">bei der ersten Zuweisung</Antwort>
+<Antwort feedback="Das ist in Java so. In Python gibt es keine eigene Zeile dafür.">wenn man vorher ihren Datentyp hinschreibt</Antwort>
+<Antwort feedback="Wer eine Variable benutzt, bevor sie einen Wert hat, bekommt eine Fehlermeldung.">sobald man sie zum ersten Mal liest</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Frage>
+
+Was passiert direkt nach `return`?
+
+<Antwort feedback="return beendet die Methode sofort.">Die nächste Zeile der Methode wird ausgeführt.</Antwort>
+<Antwort richtig>Die Methode ist sofort zu Ende und der Wert geht an den Aufrufer.</Antwort>
+<Antwort feedback="return wiederholt nichts.">Die Methode beginnt von vorne.</Antwort>
+
+</Frage>
+
+<Nur sprache="java">
+
+<Frage>
+
+Welcher Methodenkopf gehört zu einer Methode, die eine **Ja/Nein-Antwort** zurückgibt?
+
+<Antwort feedback="void heißt: keine Antwort.">`public void kornVorne()`</Antwort>
+<Antwort richtig>`public boolean kornVorne()`</Antwort>
+<Antwort feedback="Das ist kein lowerCamelCase – und ohne Datentyp geht's nicht.">`public KornVorne()`</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Woran erkennst du eine Methode, die eine **Antwort** zurückgibt?
+
+<Antwort feedback="def steht am Anfang jeder Methode.">Sie beginnt mit `def`.</Antwort>
+<Antwort richtig>In ihrem Rumpf steht `return` mit einem Wert.</Antwort>
+<Antwort feedback="print() zeigt etwas an, gibt aber nichts an den Aufrufer zurück.">In ihrem Rumpf steht `print()`.</Antwort>
+
+</Frage>
+
+</Nur>
+
+## Teil B: Code lesen
+
+<Nur sprache="java">
+
+<Textfrage loesung="2">
+
+Auf dem Feld des Hamsters liegen **4 Körner**. Er führt aus:
+
+```java
+if (kornDa())
+{
+    nimm();
+}
+if (kornDa())
+{
+    nimm();
+}
+```
+
+Wie viele Körner liegen danach noch auf dem Feld? Gib nur die Zahl ein.
+
+</Textfrage>
+
+<Textfrage loesung="1">
+
+Wieder liegen **4 Körner** auf dem Feld, das Maul ist leer.
+
+```java
+while (kornDa())
+{
+    nimm();
+}
+gib();
+```
+
+Wie viele Körner liegen danach auf dem Feld? Gib nur die Zahl ein.
+
+</Textfrage>
+
+<Textfrage felder={{ a: 'false', b: 'true' }}>
+
+Welche Werte haben `a` und `b` am Ende? Schreib in die **erste Zeile** den Wert von `a`, in die **zweite Zeile** den Wert von `b`.
+
+```java
+boolean a = true;
+boolean b = false;
+a = b;
+b = true;
+```
+
+</Textfrage>
+
+<Frage>
+
+Der Hamster schaut nach **Norden**. Vor ihm ist eine Mauer, nach Westen, Süden und Osten ist frei.
+
+```java
+while (vornFrei() == false)
+{
+    linksUm();
+}
+```
+
+Wohin schaut er danach?
+
+<Antwort feedback="Vorne ist ja Mauer – die Schleife läuft mindestens einmal.">Norden</Antwort>
+<Antwort richtig feedback="Genau: Nach einer Linksdrehung ist vorne frei, also endet die Schleife.">Westen</Antwort>
+<Antwort feedback="Die Schleife hört schon früher auf.">Süden</Antwort>
+<Antwort feedback="Dafür müsste er sich dreimal drehen.">Osten</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was gibt diese Methode zurück?
+
+```java
+public boolean test()
+{
+    boolean merker = false;
+    while (vornFrei())
+    {
+        vor();
+        merker = true;
+    }
+    return merker;
+}
+```
+
+<Antwort feedback="Denk an den Fall, dass die Schleife gar nicht läuft.">immer `true`</Antwort>
+<Antwort feedback="Wenn er mindestens einen Schritt macht, wird merker auf true gesetzt.">immer `false`</Antwort>
+<Antwort richtig feedback="Genau – sie meldet, ob der Hamster losgelaufen ist.">`true`, wenn der Hamster mindestens einen Schritt gemacht hat, sonst `false`</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Textfrage loesung="2">
+
+Auf dem Feld des Hamsters liegen **4 Körner**. Er führt aus:
+
+```python
+if kornDa():
+    nimm()
+if kornDa():
+    nimm()
+```
+
+Wie viele Körner liegen danach noch auf dem Feld? Gib nur die Zahl ein.
+
+</Textfrage>
+
+<Textfrage loesung="1">
+
+Wieder liegen **4 Körner** auf dem Feld, das Maul ist leer.
+
+```python
+while kornDa():
+    nimm()
+gib()
+```
+
+Wie viele Körner liegen danach auf dem Feld? Gib nur die Zahl ein.
+
+</Textfrage>
+
+<Textfrage felder={{ a: 'false', b: 'true' }}>
+
+Welche Werte haben `a` und `b` am Ende? Schreib in die **erste Zeile** den Wert von `a`, in die **zweite Zeile** den Wert von `b`.
+
+```python
+a = True
+b = False
+a = b
+b = True
+```
+
+</Textfrage>
+
+<Frage>
+
+Der Hamster schaut nach **Norden**. Vor ihm ist eine Mauer, nach Westen, Süden und Osten ist frei.
+
+```python
+while vornFrei() == False:
+    linksUm()
+```
+
+Wohin schaut er danach?
+
+<Antwort feedback="Vorne ist ja Mauer – die Schleife läuft mindestens einmal.">Norden</Antwort>
+<Antwort richtig feedback="Genau: Nach einer Linksdrehung ist vorne frei, also endet die Schleife.">Westen</Antwort>
+<Antwort feedback="Die Schleife hört schon früher auf.">Süden</Antwort>
+<Antwort feedback="Dafür müsste er sich dreimal drehen.">Osten</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was gibt diese Methode zurück?
+
+```python
+def test():
+    merker = False
+    while vornFrei():
+        vor()
+        merker = True
+    return merker
+```
+
+<Antwort feedback="Denk an den Fall, dass die Schleife gar nicht läuft.">immer `True`</Antwort>
+<Antwort feedback="Wenn er mindestens einen Schritt macht, wird merker auf True gesetzt.">immer `False`</Antwort>
+<Antwort richtig feedback="Genau – sie meldet, ob der Hamster losgelaufen ist.">`True`, wenn der Hamster mindestens einen Schritt gemacht hat, sonst `False`</Antwort>
+
+</Frage>
+
+</Nur>
+
+## Teil C: Fehler finden
+
+<Nur sprache="java">
+
+<Frage>
+
+Diese Methode soll prüfen, ob rechts frei ist, und den Hamster danach zurückdrehen. Was ist der Fehler?
+
+```java
+public boolean rechtsFrei()
+{
+    rechtsUm();
+    return vornFrei();
+    linksUm();
+}
+```
+
+<Antwort richtig feedback="Richtig – man braucht einen Merkzettel.">`return` beendet die Methode, bevor sich der Hamster zurückdrehen kann.</Antwort>
+<Antwort feedback="Den Kopf hast du richtig: Die Methode gibt ja/nein zurück.">Statt `boolean` müsste im Kopf `void` stehen.</Antwort>
+<Antwort feedback="vornFrei() funktioniert in jede Richtung.">Nach `rechtsUm()` darf man `vornFrei()` nicht aufrufen.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was ist an dieser Zeile falsch?
+
+```java
+if (maulLeer() = false)
+```
+
+<Antwort richtig feedback="Genau: = ist eine Zuweisung, == ist die Frage „ist gleich?“.">Für einen Vergleich braucht man `==`, nicht `=`.</Antwort>
+<Antwort feedback="if darf jeden Sensor prüfen.">Bei `if` darf man `maulLeer()` nicht benutzen.</Antwort>
+<Antwort feedback="false ist richtig geschrieben – kleingeschrieben.">`false` muss großgeschrieben werden.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was ist hier falsch?
+
+```java
+boolean merker = true;
+boolean merker = false;
+```
+
+<Antwort feedback="Den Wert darfst du beliebig oft ändern.">Man darf einer Variablen nur einmal einen Wert geben.</Antwort>
+<Antwort richtig feedback="Richtig: In der zweiten Zeile müsste nur merker = false; stehen.">Die Variable wird zweimal deklariert.</Antwort>
+<Antwort feedback="Sowohl true als auch false passen in ein boolean.">`false` passt nicht in ein `boolean`.</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Diese Methode soll prüfen, ob rechts frei ist, und den Hamster danach zurückdrehen. Was ist der Fehler?
+
+```python
+def rechtsFrei():
+    rechtsUm()
+    return vornFrei()
+    linksUm()
+```
+
+<Antwort richtig feedback="Richtig – man braucht einen Merkzettel.">`return` beendet die Methode, bevor sich der Hamster zurückdrehen kann.</Antwort>
+<Antwort feedback="return ist richtig, nur steht es an der falschen Stelle.">Statt `return` müsste dort `print` stehen.</Antwort>
+<Antwort feedback="vornFrei() funktioniert in jede Richtung.">Nach `rechtsUm()` darf man `vornFrei()` nicht aufrufen.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was ist an dieser Zeile falsch?
+
+```python
+if maulLeer() = False:
+```
+
+<Antwort richtig feedback="Genau: = ist eine Zuweisung, == ist die Frage „ist gleich?“.">Für einen Vergleich braucht man `==`, nicht `=`.</Antwort>
+<Antwort feedback="if darf jeden Sensor prüfen.">Bei `if` darf man `maulLeer()` nicht benutzen.</Antwort>
+<Antwort feedback="False ist richtig geschrieben – in Python mit großem F.">`False` muss kleingeschrieben werden.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Der Hamster soll bis zur Mauer laufen und sich **danach einmal** nach links drehen. Was ist hier falsch?
+
+```python
+while vornFrei():
+    vor()
+    linksUm()
+```
+
+<Antwort feedback="Der Doppelpunkt gehört genau dorthin.">Der Doppelpunkt hinter `vornFrei()` ist zu viel.</Antwort>
+<Antwort richtig feedback="Richtig: Eingerückt gehört die Zeile zum Rumpf, also dreht er sich nach jedem Schritt.">`linksUm()` darf nicht eingerückt sein.</Antwort>
+<Antwort feedback="Ein if würde höchstens einen Schritt laufen.">Statt `while` müsste dort `if` stehen.</Antwort>
+
+</Frage>
+
+</Nur>
+
+## Teil D1: vorBisKorn()
+
+<Nur sprache="java">
+
+Schreib die Methode `public void vorBisKorn()` in das Feld. Der Hamster läuft so lange vor, bis er auf einem Feld mit Korn steht. Du darfst davon ausgehen, dass vor ihm irgendwo ein Korn liegt.
+
+<Schreibfeld id="feld-java-1" hoehe={280} />
+
+<details>
+<summary>Checkliste: Habe ich an alles gedacht?</summary>
+
+- Habe ich mich zwischen `if` und `while` richtig entschieden?
+- Läuft er, solange **kein** Korn da ist? Ist die Bedingung also umgekehrt?
+- Sind alle Klammern geschlossen, und steht hinter jedem Befehl ein Semikolon?
+
+</details>
+
+</Nur>
+
+<Nur sprache="python">
+
+Schreib die Methode `vorBisKorn()`. Der Hamster läuft so lange vor, bis er auf einem Feld mit Korn steht. Du darfst davon ausgehen, dass vor ihm irgendwo ein Korn liegt. Schreib sie zuerst in das Feld und teste sie dann auf dem Spielfeld.
+
+<Schreibfeld id="feld-python-1" hoehe={280} />
+
+<PythonHamster
+	id="d1"
+	welt={`
+		###########
+		#>....2...#
+		###########
+	`}
+	code={codeD1}
+/>
+
+<details>
+<summary>Checkliste: Habe ich an alles gedacht?</summary>
+
+- Habe ich mich zwischen `if` und `while` richtig entschieden?
+- Läuft er, solange **kein** Korn da ist? Ist die Bedingung also umgekehrt?
+- Steht am Ende der Bedingung ein Doppelpunkt, und ist der Rumpf eingerückt?
+
+</details>
+
+</Nur>
+
+## Teil D2: ggfVor()
+
+<Nur sprache="java">
+
+Schreib die Methode `public void ggfVor()` in das Feld. Der Hamster geht **einen** Schritt vor – aber nur, wenn vorne frei ist.
+
+<Schreibfeld id="feld-java-2" hoehe={250} />
+
+<details>
+<summary>Checkliste: Habe ich an alles gedacht?</summary>
+
+- Geht er höchstens **einen** Schritt, oder läuft er bis zur Mauer?
+- Was passiert, wenn er direkt vor einer Mauer steht?
+
+</details>
+
+</Nur>
+
+<Nur sprache="python">
+
+Schreib die Methode `ggfVor()`. Der Hamster geht **einen** Schritt vor – aber nur, wenn vorne frei ist. Schreib sie zuerst in das Feld und teste sie dann auf dem Spielfeld.
+
+<Schreibfeld id="feld-python-2" hoehe={250} />
+
+<PythonHamster
+	id="d2"
+	welt={`
+		#####
+		#>..#
+		#####
+	`}
+	code={codeD2}
+/>
+
+<details>
+<summary>Checkliste: Habe ich an alles gedacht?</summary>
+
+- Geht er höchstens **einen** Schritt, oder läuft er bis zur Mauer?
+- Was passiert, wenn er direkt vor einer Mauer steht? Rufe die Methode dreimal hintereinander auf, um das zu testen.
+
+</details>
+
+</Nur>
+
+## Teil D3: rechtsFrei()
+
+<Nur sprache="java">
+
+Schreib die Methode `public boolean rechtsFrei()` in das Feld. Sie gibt zurück, ob rechts vom Hamster frei ist. Danach steht der Hamster wieder so wie vorher. Du darfst `rechtsUm()` benutzen.
+
+<Schreibfeld id="feld-java-3" hoehe={330} />
+
+<details>
+<summary>Checkliste: Habe ich an alles gedacht?</summary>
+
+- Steht `return` ganz am Ende?
+- Habe ich mir das Ergebnis gemerkt, **bevor** sich der Hamster zurückdreht?
+- Passt die Rückdrehung zur Hindrehung?
+- Steht im Kopf `boolean`, und ist die Variable nur einmal deklariert?
+
+</details>
+
+</Nur>
+
+<Nur sprache="python">
+
+Schreib die Methode `rechtsFrei()`. Sie gibt zurück, ob rechts vom Hamster frei ist. Danach steht der Hamster wieder so wie vorher. Du darfst `rechtsUm()` benutzen. Schreib sie zuerst in das Feld und teste sie dann auf dem Spielfeld.
+
+<Schreibfeld id="feld-python-3" hoehe={330} />
+
+<PythonHamster
+	id="d3"
+	welt={`
+		#######
+		#..>..#
+		###.###
+		#######
+	`}
+	code={codeD3}
+/>
+
+<details>
+<summary>Checkliste: Habe ich an alles gedacht?</summary>
+
+- Steht `return` ganz am Ende?
+- Habe ich mir das Ergebnis gemerkt, **bevor** sich der Hamster zurückdreht?
+- Passt die Rückdrehung zur Hindrehung?
+- Gibt die Methode den gemerkten Wert zurück, statt ihn nur mit `print()` anzuzeigen?
+
+</details>
+
+</Nur>
+
+## Teil D4 (Zusatz): kornVorne()
+
+<Nur sprache="java">
+
+Schreib die Methode `public boolean kornVorne()` in das Feld. Sie gibt zurück, ob auf dem Feld **vor** dem Hamster ein Korn liegt. Danach steht der Hamster wieder genau so wie vorher. Du darfst davon ausgehen, dass vorne frei ist, und `zurueck()` benutzen.
+
+<Schreibfeld id="feld-java-4" hoehe={330} />
+
+<details>
+<summary>Checkliste: Habe ich an alles gedacht?</summary>
+
+- Habe ich mir das Ergebnis gemerkt, **bevor** der Hamster zurückgeht?
+- Steht `return` ganz am Ende?
+- Steht der Hamster am Ende auf seinem Startfeld und schaut in die Startrichtung?
+- Bleibt das Korn liegen? Er soll es nicht fressen.
+
+</details>
+
+</Nur>
+
+<Nur sprache="python">
+
+Schreib die Methode `kornVorne()`. Sie gibt zurück, ob auf dem Feld **vor** dem Hamster ein Korn liegt. Danach steht der Hamster wieder genau so wie vorher. Du darfst davon ausgehen, dass vorne frei ist, und `zurueck()` benutzen. Schreib sie zuerst in das Feld und teste sie dann auf dem Spielfeld.
+
+<Schreibfeld id="feld-python-4" hoehe={330} />
+
+<PythonHamster
+	id="d4"
+	welt={`
+		########
+		#.>1...#
+		########
+	`}
+	code={codeD4}
+/>
+
+<details>
+<summary>Checkliste: Habe ich an alles gedacht?</summary>
+
+- Habe ich mir das Ergebnis gemerkt, **bevor** der Hamster zurückgeht?
+- Steht `return` ganz am Ende?
+- Steht der Hamster am Ende auf seinem Startfeld und schaut in die Startrichtung?
+- Bleibt das Korn liegen? Er soll es nicht fressen.
+
+</details>
+
+</Nur>
+
+## Wie sicher fühlst du dich?
+
+Schätz dich ehrlich ein: Wie sicher bist du jetzt bei `while`, `if` und Variablen?
+
+- 🟢 **Läuft** – das könnte ich jemandem erklären.
+- 🟡 **Geht so** – bei manchen Aufgaben musste ich lange überlegen.
+- 🔴 **Noch wackelig** – ich brauche nochmal Hilfe.
+
+:::tip[Noch wackelig?]
+Schau dir nochmal die Seiten [3 (while)](/informatik/hamster/while-schleife/), [4 (Variablen)](/informatik/hamster/variablen/) und [5 (if)](/informatik/hamster/if-entscheidungen/) an – vor allem die Merke-Kästen.
+:::

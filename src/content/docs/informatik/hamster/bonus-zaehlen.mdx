@@ -1,0 +1,312 @@
+---
+title: "Bonus: Zählen und Spuren folgen"
+description: "Mit Zahlen zählen und rechnen, Koordinaten und knifflige Bonusaufgaben, in Java und Python."
+sidebar:
+  label: "7 · Bonus: Zählen und Spuren folgen"
+  order: 7
+---
+
+import Sprachwahl from '../../../../components/Sprachwahl.astro';
+import Nur from '../../../../components/Nur.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import PythonHamster from '../../../../components/PythonHamster.astro';
+
+{/* Startcode der Spielfelder. Steht hier oben, weil weiter unten die Einrückung verloren ginge. */}
+
+export const codeGenauEinmal = `def genauEinmalUmDenBerg():
+    startX = getX()
+    startY = getY()
+    # Schreibe hier weiter
+
+genauEinmalUmDenBerg()`;
+
+export const codeHexenwald = `def hamstelUndGretel():
+    # Schreibe hier deine Methode
+    nimm()
+
+hamstelUndGretel()`;
+
+<Sprachwahl />
+
+<Nur sprache="java">
+
+:::tip[Lernziele]
+- Du kennst den Datentyp `int` für ganze Zahlen.
+- Du kannst Zähler mit `++` und `--` hoch- und runterzählen.
+- Du kannst mit `!=` und `%` arbeiten.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::tip[Lernziele]
+- Du kannst dir ganze Zahlen in Variablen merken (Datentyp `int`).
+- Du kannst mit `+= 1` und `-= 1` hoch- und runterzählen.
+- Du kannst mit `!=` und `%` arbeiten.
+:::
+
+</Nur>
+
+:::note[Für Knobelfans]
+Die Aufgaben auf dieser Seite sind **Bonusaufgaben**. Sie sind deutlich kniffliger als alles davor.
+:::
+
+## Zahlen merken: int
+
+<Nur sprache="java">
+
+Bisher konnte sich der Hamster nur „ja“ oder „nein“ merken. Für Zahlen gibt es einen eigenen Datentyp:
+
+```java
+int schritteBisher = 0;
+```
+
+:::note[Merke: int]
+- `int` speichert **ganze Zahlen**, z. B. `0`, `7` oder `-3`.
+- `schritteBisher++;` zählt um 1 **hoch**.
+- `schritteBisher--;` zählt um 1 **runter**.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+Bisher konnte sich der Hamster nur „ja“ oder „nein“ merken. In eine Variable passen aber auch Zahlen:
+
+```python
+schritteBisher = 0
+```
+
+:::note[Merke: int]
+- **Ganze Zahlen** wie `0`, `7` oder `-3` haben den Datentyp `int`. Python erkennt ihn selbst.
+- `schritteBisher += 1` zählt um 1 **hoch**.
+- `schritteBisher -= 1` zählt um 1 **runter**.
+:::
+
+</Nur>
+
+## Wo bin ich eigentlich?
+
+<Nur sprache="java">
+
+Jede Figur in Greenfoot kennt ihre Position auf dem Spielfeld:
+
+- `getX()` liefert die Spalte,
+- `getY()` liefert die Zeile.
+
+</Nur>
+
+<Nur sprache="python">
+
+Dein Hamster kennt seine Position auf dem Spielfeld:
+
+- `getX()` liefert die Spalte,
+- `getY()` liefert die Zeile.
+
+Beide Zählungen beginnen oben links bei 0.
+
+</Nur>
+
+Beides sind `int`-Werte. Du kannst sie dir also merken:
+
+<Nur sprache="java">
+
+```java
+int startX = getX();
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+startX = getX()
+```
+
+</Nur>
+
+## Neue Vergleiche
+
+:::note[Merke: Vergleiche und Rechenzeichen]
+- `a != b` heißt **ungleich**: wahr, wenn `a` und `b` verschieden sind.
+- `a % b` ist der **Rest** beim Teilen: `7 % 4` ist `3`, `8 % 4` ist `0`.
+- Eine Zahl ist durch 4 teilbar, wenn `zahl % 4 == 0` gilt.
+:::
+
+## Teste dich
+
+<Nur sprache="java">
+
+<Frage>
+
+Welchen Wert hat `zaehler` am Ende?
+
+```java
+int zaehler = 0;
+zaehler++;
+zaehler++;
+zaehler--;
+zaehler++;
+```
+
+<Antwort feedback="Zähl nochmal: drei Mal hoch, einmal runter.">1</Antwort>
+<Antwort richtig feedback="Genau: 0 + 1 + 1 − 1 + 1 = 2.">2</Antwort>
+<Antwort feedback="Das -- zieht einen wieder ab.">3</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Welchen Wert hat `zaehler` am Ende?
+
+```python
+zaehler = 0
+zaehler += 1
+zaehler += 1
+zaehler -= 1
+zaehler += 1
+```
+
+<Antwort feedback="Zähl nochmal: drei Mal hoch, einmal runter.">1</Antwort>
+<Antwort richtig feedback="Genau: 0 + 1 + 1 − 1 + 1 = 2.">2</Antwort>
+<Antwort feedback="Das -= 1 zieht einen wieder ab.">3</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Frage mehrere>
+
+Welche Ausdrücke sind **wahr**?
+
+<Antwort richtig>`8 % 4 == 0`</Antwort>
+<Antwort feedback="7 geteilt durch 4 ist 1 Rest 3.">`7 % 4 == 0`</Antwort>
+<Antwort richtig>`-4 % 4 == 0`</Antwort>
+<Antwort richtig>`3 != 5`</Antwort>
+
+</Frage>
+
+<Nur sprache="java">
+
+<Frage>
+
+Der Hamster dreht sich 5-mal nach links und 1-mal nach rechts. Ein Zähler zählt Linksdrehungen mit `++` und Rechtsdrehungen mit `--`. Schaut der Hamster wieder in seine Startrichtung?
+
+<Antwort richtig feedback="Richtig: Zähler = 5 − 1 = 4, und 4 % 4 == 0.">Ja</Antwort>
+<Antwort feedback="Rechne nach: 5 − 1 = 4. Vier Linksdrehungen sind eine volle Runde.">Nein</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Der Hamster dreht sich 5-mal nach links und 1-mal nach rechts. Ein Zähler zählt Linksdrehungen mit `+= 1` und Rechtsdrehungen mit `-= 1`. Schaut der Hamster wieder in seine Startrichtung?
+
+<Antwort richtig feedback="Richtig: Zähler = 5 − 1 = 4, und 4 % 4 == 0.">Ja</Antwort>
+<Antwort feedback="Rechne nach: 5 − 1 = 4. Vier Linksdrehungen sind eine volle Runde.">Nein</Antwort>
+
+</Frage>
+
+</Nur>
+
+## Aufgaben
+
+:::note[Bonusaufgabe 1: `genauEinmalUmDenBerg()`]
+- Wie `umDenBerg()`, aber der Hamster umrundet den Berg **genau einmal** und hält genau auf dem Startfeld an.
+- Achtung, Sonderfall: Wenn das Startfeld in einer engen Sackgasse liegt, steht der Hamster schon kurz nach dem Start wieder darauf – hat aber noch gar keine Runde geschafft!
+:::
+
+<details>
+<summary>Tipp</summary>
+
+Woran erkennt der Hamster, dass die Runde beendet ist?
+
+</details>
+
+<details>
+<summary>Noch mehr Hilfe</summary>
+
+Der Hamster hat genau dann eine Runde hinter sich, wenn er auf den **gleichen Koordinaten** steht wie am Anfang **und** in die **gleiche Richtung** schaut **und** überhaupt **schon losgelaufen** ist. Für jede dieser drei Sachen brauchst du einen Merkzettel.
+
+</details>
+
+<Nur sprache="python">
+
+Kopiere dir deine fertigen Methoden von den anderen Seiten mit hinein:
+
+<PythonHamster
+	id="genau-einmal"
+	welt={`
+		############
+		#..........#
+		#..##.###..#
+		#..#####...#
+		#..###.##..#
+		#..#....#..#
+		#..##..##..#
+		#..>.......#
+		############
+	`}
+	code={codeGenauEinmal}
+/>
+
+</Nur>
+
+:::note[Bonusaufgabe 2: `hamstelUndGretel()`]
+Der Hamster sitzt auf einer Körnerspur und soll ihr folgen und sie dabei auffressen. Die Spur berührt oder kreuzt sich nirgends selbst. Ecken der Spur sind immer Kante an Kante benachbart, nie nur diagonal.
+:::
+
+<details>
+<summary>Tipp zu hamstelUndGretel()</summary>
+
+Auf jedem Feld: Korn wegnehmen, dann alle Nachbarfelder untersuchen. Findet sich auf einem davon auch ein Korn, geht es dort weiter. Das Untersuchen der Nachbarfelder ist eine schöne eigene Hilfsmethode – und `zurueck()` hast du ja schon.
+
+</details>
+
+<Nur sprache="java">
+
+<details>
+<summary>Tipp: Eigene Welt mit vielen Körnern</summary>
+
+Erstelle eine eigene Weltklasse namens „Hexenwald“. Damit du die vielen Körner nicht von Hand legen musst, schau dir in „Rumpelkammer“ ab, wie man beim Erzeugen der Welt automatisch Körner platzieren lässt.
+
+</details>
+
+</Nur>
+
+<Nur sprache="python">
+
+Die Welt „Hexenwald“ wartet hier schon auf dich:
+
+<PythonHamster
+	id="hexenwald"
+	welt={`
+		..............
+		...........1..
+		...>111111.11.
+		.........1..1.
+		.1111111.1..1.
+		.1.....1.1..1.
+		.1.....1.1..1.
+		.1.111.111..1.
+		.111.1......1.
+		.....1.....11.
+		.....1.....1..
+		.....1111111..
+		..............
+		..............
+	`}
+	code={codeHexenwald}
+	unterHamster={1}
+/>
+
+</Nur>

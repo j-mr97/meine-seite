@@ -1,0 +1,433 @@
+---
+title: "Die while-Schleife"
+description: "Befehle wiederholen, solange eine Bedingung gilt, in Java und Python."
+sidebar:
+  label: "3 · Die while-Schleife"
+  order: 3
+---
+
+import Sprachwahl from '../../../../components/Sprachwahl.astro';
+import Nur from '../../../../components/Nur.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import PythonHamster from '../../../../components/PythonHamster.astro';
+import AblaufWhile from '../../../../components/AblaufWhile.astro';
+
+{/* Startcode der Spielfelder. Steht hier oben, weil weiter unten die Einrückung verloren ginge. */}
+
+export const codeGang = `def vorBisMauer():
+    while vornFrei():
+        vor()
+
+def feldLeerFressen():
+    # Ersetze die nächste Zeile durch eine Schleife
+    nimm()
+
+vorBisMauer()
+feldLeerFressen()`;
+
+export const codeSackgasse = `def freieRichtungSuchen():
+    # Schreibe hier deine Schleife
+    linksUm()
+
+freieRichtungSuchen()`;
+
+<Sprachwahl />
+
+:::tip[Lernziele]
+- Du erkennst, wann du eine Schleife brauchst.
+- Du kannst eine while-Schleife schreiben und Schritt für Schritt nachvollziehen.
+- Du kannst eine Bedingung umkehren.
+- Du kannst eigene Methoden zu neuen Methoden kombinieren.
+:::
+
+## Das Problem: Wie oft denn?
+
+Der Hamster soll mit `vorBisMauer()` so weit laufen, bis eine Mauer vor ihm ist.
+
+<Nur sprache="java">
+
+Aber wie viele `vor();` schreiben wir hin? In der einen Welt sind es 3 Felder, in der nächsten 12. Wir brauchen also eine **Wiederholung, aber nicht immer gleich oft**.
+
+</Nur>
+
+<Nur sprache="python">
+
+Aber wie viele `vor()` schreiben wir hin? In der einen Welt sind es 3 Felder, in der nächsten 12. Wir brauchen also eine **Wiederholung, aber nicht immer gleich oft**.
+
+</Nur>
+
+## Die Lösung: while
+
+<Nur sprache="java">
+
+:::note[Merke: Die while-Schleife]
+**Idee:** Ein Befehl (oder mehrere) wird so lange wiederholt, **wie eine Bedingung wahr ist**.
+
+```java
+while (Bedingung)
+{
+    Befehl;
+    Befehl;
+}
+```
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Merke: Die while-Schleife]
+**Idee:** Ein Befehl (oder mehrere) wird so lange wiederholt, **wie eine Bedingung wahr ist**.
+
+```python
+while Bedingung:
+    Befehl
+    Befehl
+```
+:::
+
+</Nur>
+
+So sieht das für unseren Hamster aus:
+
+<Nur sprache="java">
+
+```java
+public void vorBisMauer()
+{
+    while (vornFrei())
+    {
+        vor();
+    }
+}
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+def vorBisMauer():
+    while vornFrei():
+        vor()
+```
+
+</Nur>
+
+## So arbeitet der Hamster das ab
+
+<AblaufWhile />
+
+<Nur sprache="java">
+
+:::note[Merke: Ablauf]
+1. **Bedingung prüfen:** `vornFrei()` – wahr oder falsch?
+2. **Wahr** → Rumpf ausführen, danach zurück zu Schritt 1.
+3. **Falsch** → Schleife beenden, weiter hinter der `}`.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Merke: Ablauf]
+1. **Bedingung prüfen:** `vornFrei()` – wahr oder falsch?
+2. **Wahr** → Rumpf ausführen, danach zurück zu Schritt 1.
+3. **Falsch** → Schleife beenden, weiter mit der ersten Zeile, die nicht mehr eingerückt ist.
+:::
+
+</Nur>
+
+:::caution[Null Durchläufe sind möglich!]
+Die Bedingung wird **vor** jedem Durchlauf geprüft. Steht der Hamster schon direkt vor der Mauer, wird der Rumpf **kein einziges Mal** ausgeführt.
+:::
+
+## Jeder Sensor passt in die Schleife
+
+Statt `vornFrei()` kannst du jeden Sensor als Bedingung nehmen. Zum Beispiel `kornDa()`: Solange hier ein Korn liegt, friss es.
+
+<Nur sprache="java">
+
+```java
+while (kornDa())
+{
+    // ...
+}
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+while kornDa():
+    # ...
+```
+
+</Nur>
+
+## Bedingungen umkehren
+
+Manchmal willst du etwas wiederholen, solange etwas **nicht** gilt. Zum Beispiel: Dreh dich, solange vorne **nicht** frei ist.
+
+<Nur sprache="java">
+
+Dafür vergleichst du das Ergebnis des Sensors mit `false`:
+
+```java
+while (vornFrei() == false)
+{
+    // ...
+}
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+Dafür vergleichst du das Ergebnis des Sensors mit `False`:
+
+```python
+while vornFrei() == False:
+    # ...
+```
+
+</Nur>
+
+:::note[Zwei Gleichheitszeichen]
+- `==` bedeutet „ist gleich?“ – das ist eine **Frage**.
+- Ein einzelnes `=` ist etwas ganz anderes (das lernst du bei den Variablen kennen).
+:::
+
+## Vorsicht, Endlosschleife!
+
+Wenn sich im Rumpf nichts tut, was die Bedingung ändert, hört die Schleife nie auf.
+
+<Nur sprache="java">
+
+```java
+while (vornFrei())
+{
+    linksUm();
+    linksUm();
+    linksUm();
+    linksUm();
+}
+```
+
+:::danger[Endlosschleife]
+Der Hamster dreht sich einmal komplett im Kreis und schaut wieder genau dorthin, wo er vorher hingeschaut hat. Wenn vorne frei war, ist vorne immer noch frei – und er dreht sich bis in alle Ewigkeit. In Greenfoot hilft dann nur noch **Reset**.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+while vornFrei():
+    linksUm()
+    linksUm()
+    linksUm()
+    linksUm()
+```
+
+:::danger[Endlosschleife]
+Der Hamster dreht sich einmal komplett im Kreis und schaut wieder genau dorthin, wo er vorher hingeschaut hat. Wenn vorne frei war, ist vorne immer noch frei – und er dreht sich bis in alle Ewigkeit. Auf dieser Seite drückst du dann auf **Stopp**.
+:::
+
+</Nur>
+
+## Methoden kombinieren
+
+Das Schöne an eigenen Methoden: Du kannst sie wie Bausteine zusammenstecken. Wenn du `freieRichtungSuchen()` und `vorBisMauer()` schon hast, ist eine neue Methode „Such dir einen Fluchtweg und renn so weit wie möglich“ nur noch zwei Zeilen lang.
+
+## Teste dich
+
+<Nur sprache="java">
+
+<Frage>
+
+Vor dem Hamster liegen **3 freie Felder**, dann kommt eine Mauer. Er ruft `vorBisMauer()` auf. Wie oft wird `vor();` ausgeführt?
+
+<Antwort feedback="Dann wäre er ja gar nicht losgelaufen.">0-mal</Antwort>
+<Antwort feedback="Ein Feld fehlt noch – davor ist ja noch frei.">2-mal</Antwort>
+<Antwort richtig feedback="Genau. Danach ist vornFrei() falsch und die Schleife endet.">3-mal</Antwort>
+<Antwort feedback="Dann wäre er gegen die Mauer gelaufen!">4-mal</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Vor dem Hamster liegen **3 freie Felder**, dann kommt eine Mauer. Er ruft `vorBisMauer()` auf. Wie oft wird `vor()` ausgeführt?
+
+<Antwort feedback="Dann wäre er ja gar nicht losgelaufen.">0-mal</Antwort>
+<Antwort feedback="Ein Feld fehlt noch – davor ist ja noch frei.">2-mal</Antwort>
+<Antwort richtig feedback="Genau. Danach ist vornFrei() falsch und die Schleife endet.">3-mal</Antwort>
+<Antwort feedback="Dann wäre er gegen die Mauer gelaufen!">4-mal</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Frage>
+
+Der Hamster steht **direkt vor einer Mauer** und ruft `vorBisMauer()` auf. Was passiert?
+
+<Antwort feedback="Die Bedingung wird zuerst geprüft – vor dem ersten vor().">Er läuft einen Schritt und bleibt dann stehen.</Antwort>
+<Antwort richtig feedback="Richtig: Die Bedingung ist sofort falsch, der Rumpf wird übersprungen.">Nichts. Der Rumpf wird kein einziges Mal ausgeführt.</Antwort>
+<Antwort feedback="vornFrei() ist falsch – die Schleife endet sofort.">Er dreht sich endlos.</Antwort>
+
+</Frage>
+
+<Nur sprache="java">
+
+<Frage>
+
+Auf dem Feld des Hamsters liegen **5 Körner**. Wie oft wird `nimm();` in dieser Schleife ausgeführt?
+
+```java
+while (kornDa())
+{
+    nimm();
+}
+```
+
+<Antwort feedback="Er hört erst auf, wenn kornDa() falsch ist.">1-mal</Antwort>
+<Antwort richtig feedback="Genau – danach ist kein Korn mehr da und kornDa() liefert false.">5-mal</Antwort>
+<Antwort feedback="Nach dem 5. Korn ist kornDa() falsch – die Schleife endet.">6-mal</Antwort>
+<Antwort feedback="nimm() verändert ja, ob ein Korn da ist.">endlos oft</Antwort>
+
+</Frage>
+
+<Frage mehrere>
+
+Vor dem Hamster ist frei. Welche dieser Schleifen sind **Endlosschleifen**?
+
+<Antwort feedback="vor() bringt ihn irgendwann an eine Mauer – dann endet die Schleife.">`while (vornFrei()) { vor(); }`</Antwort>
+<Antwort richtig feedback="Nach 4 Linksdrehungen schaut er wieder genauso – die Bedingung ändert sich nie.">`while (vornFrei()) { linksUm(); linksUm(); linksUm(); linksUm(); }`</Antwort>
+<Antwort richtig feedback="Rechts und links heben sich auf – er schaut am Ende wieder geradeaus ins Freie.">`while (vornFrei()) { rechtsUm(); linksUm(); }`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Wie schreibst du die Bedingung „solange **kein** Korn da ist“?
+
+<Antwort feedback="Das ist „solange ein Korn da ist“.">`while (kornDa())`</Antwort>
+<Antwort richtig>`while (kornDa() == false)`</Antwort>
+<Antwort feedback="Ein einzelnes = ist keine Frage, sondern eine Zuweisung.">`while (kornDa() = false)`</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Auf dem Feld des Hamsters liegen **5 Körner**. Wie oft wird `nimm()` in dieser Schleife ausgeführt?
+
+```python
+while kornDa():
+    nimm()
+```
+
+<Antwort feedback="Er hört erst auf, wenn kornDa() falsch ist.">1-mal</Antwort>
+<Antwort richtig feedback="Genau – danach ist kein Korn mehr da und kornDa() liefert False.">5-mal</Antwort>
+<Antwort feedback="Nach dem 5. Korn ist kornDa() falsch – die Schleife endet.">6-mal</Antwort>
+<Antwort feedback="nimm() verändert ja, ob ein Korn da ist.">endlos oft</Antwort>
+
+</Frage>
+
+<Frage mehrere>
+
+Vor dem Hamster ist frei. Welche dieser Schleifen sind **Endlosschleifen**?
+
+<Antwort feedback="vor() bringt ihn irgendwann an eine Mauer – dann endet die Schleife.">`while vornFrei(): vor()`</Antwort>
+<Antwort richtig feedback="Nach 4 Linksdrehungen schaut er wieder genauso – die Bedingung ändert sich nie.">`while vornFrei(): linksUm(); linksUm(); linksUm(); linksUm()`</Antwort>
+<Antwort richtig feedback="Rechts und links heben sich auf – er schaut am Ende wieder geradeaus ins Freie.">`while vornFrei(): rechtsUm(); linksUm()`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Wie schreibst du die Bedingung „solange **kein** Korn da ist“?
+
+<Antwort feedback="Das ist „solange ein Korn da ist“.">`while kornDa():`</Antwort>
+<Antwort richtig>`while kornDa() == False:`</Antwort>
+<Antwort feedback="Ein einzelnes = ist keine Frage, sondern eine Zuweisung.">`while kornDa() = False:`</Antwort>
+
+</Frage>
+
+</Nur>
+
+## Aufgaben
+
+<Nur sprache="java">
+
+:::note[Aufgaben in deinem InfHamster]
+1. `vorBisMauer()`: Der Hamster läuft so lange vor, bis er keinen Schritt mehr machen kann – ohne vorher zu wissen, wie weit das ist.
+2. `feldLeerFressen()`: Der Hamster frisst alle Körner von dem Feld, auf dem er gerade steht.
+3. `freieRichtungSuchen()`: Der Hamster dreht sich so lange, bis keine Mauer mehr vor ihm ist. Er verlässt das Feld dabei nicht.
+4. `nichtsWieWegHier()`: Der Hamster sucht eine Richtung, in die er fliehen kann, und rennt dorthin so weit wie möglich.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Aufgaben]
+1. `vorBisMauer()`: Der Hamster läuft so lange vor, bis er keinen Schritt mehr machen kann – ohne vorher zu wissen, wie weit das ist.
+2. `feldLeerFressen()`: Der Hamster frisst alle Körner von dem Feld, auf dem er gerade steht.
+3. `freieRichtungSuchen()`: Der Hamster dreht sich so lange, bis keine Mauer mehr vor ihm ist. Er verlässt das Feld dabei nicht.
+4. `nichtsWieWegHier()`: Der Hamster sucht eine Richtung, in die er fliehen kann, und rennt dorthin so weit wie möglich.
+:::
+
+**Feld A** für die Aufgaben 1 und 2:
+
+<PythonHamster
+	id="gang"
+	welt={`
+		############
+		#>........4#
+		############
+	`}
+	code={codeGang}
+/>
+
+**Feld B** für die Aufgaben 3 und 4. Der Hamster steckt in einer Sackgasse:
+
+<PythonHamster
+	id="sackgasse"
+	welt={`
+		#########
+		#.....>##
+		#########
+	`}
+	code={codeSackgasse}
+/>
+
+</Nur>
+
+:::note[Kurz nachdenken]
+Bei `vorBisMauer()`: Kann es passieren, dass der Rumpf deiner Schleife **gar nicht** ausgeführt wird? Wann? Ist das ein Problem?
+:::
+
+<details>
+<summary>Tipp zu freieRichtungSuchen()</summary>
+
+Hier brauchst du die umgekehrte Bedingung aus dem Abschnitt „Bedingungen umkehren“.
+
+</details>
+
+<details>
+<summary>Tipp zu nichtsWieWegHier()</summary>
+
+Du musst hier gar nichts Neues programmieren. Schau, welche deiner Methoden du schon hast!
+
+</details>

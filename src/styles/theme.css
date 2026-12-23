@@ -61,3 +61,8 @@ h4,
 .site-title {
 	font-family: var(--schrift-titel);
 }
+
+/* Lange Methodennamen dürfen auf dem Handy umbrechen */
+.sl-markdown-content :is(h2, h3, code, summary, .starlight-aside__title) {
+	overflow-wrap: anywhere;
+}

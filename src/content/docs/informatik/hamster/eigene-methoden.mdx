@@ -1,0 +1,325 @@
+---
+title: "Eigene Methoden"
+description: "Dem Hamster mit eigenen Methoden neue Befehle beibringen, in Java und Python."
+sidebar:
+  label: "2 · Eigene Methoden"
+  order: 2
+---
+
+import Sprachwahl from '../../../../components/Sprachwahl.astro';
+import Nur from '../../../../components/Nur.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import PythonHamster from '../../../../components/PythonHamster.astro';
+
+{/* Startcode der Spielfelder. Steht hier oben, weil weiter unten die Einrückung verloren ginge. */}
+
+export const codeRechtsUm = `def rechtsUm():
+    linksUm()
+    linksUm()
+    linksUm()
+
+rechtsUm()
+vor()`;
+
+export const codeUebung = `def umdrehen():
+    # Schreibe hier deine Befehle
+    linksUm()
+
+umdrehen()`;
+
+export const codeUmziehen = `def umziehen():
+    # Schreibe hier deine Befehle
+    vor()
+    nimm()
+
+umziehen()`;
+
+<Sprachwahl />
+
+:::tip[Lernziele]
+- Du kannst dem Hamster mit einer eigenen Methode einen neuen Befehl beibringen.
+- Du unterscheidest zwischen dem **Schreiben** (Definition) und dem **Aufrufen** einer Methode.
+- Du benennst Methoden nach der Regel **lowerCamelCase**.
+:::
+
+## Das Problem: rechtsUm() gibt es nicht
+
+Der Hamster kann sich nur nach links drehen. Einen Befehl `rechtsUm()` kennt er nicht. Was nun? Wir müssen dem Hamster das beibringen - also eine Methode dafür schreiben, die das, was der Hamster schon kann, nutzt.
+
+Drei Linksdrehungen sind dasselbe wie eine Rechtsdrehung. Also schreiben wir uns den Befehl einfach selbst:
+
+<Nur sprache="java">
+
+```java
+public void rechtsUm()
+{
+    linksUm();
+    linksUm();
+    linksUm();
+}
+```
+
+Ab jetzt kannst du überall `rechtsUm();` schreiben – genau wie bei den eingebauten Befehlen.
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+def rechtsUm():
+    linksUm()
+    linksUm()
+    linksUm()
+```
+
+Ab jetzt kannst du überall `rechtsUm()` schreiben – genau wie bei den eingebauten Befehlen.
+
+<PythonHamster
+	id="rechtsum"
+	welt={`
+		########
+		#......#
+		#.>....#
+		#......#
+		########
+	`}
+	code={codeRechtsUm}
+/>
+
+</Nur>
+
+## So ist eine Methode aufgebaut
+
+<Nur sprache="java">
+
+```java
+public void rechtsUm()   // Kopf: Name der Methode
+{                        // Rumpf beginnt
+    linksUm();           // Das passiert beim Aufruf
+    linksUm();
+    linksUm();
+}                        // Rumpf endet
+```
+
+- `public` – die Methode darf von außen aufgerufen werden (z. B. per Rechtsklick).
+- `void` – die Methode gibt **keine Antwort** zurück. Sie *tut* nur etwas.
+- `rechtsUm()` – der Name, danach immer runde Klammern.
+- `{ … }` – der **Rumpf**: alles, was beim Aufruf passiert.
+
+:::note[Definition und Aufruf]
+- **Definition**: Du schreibst die Methode einmal auf (`public void rechtsUm() { … }`).
+- **Aufruf**: Du benutzt sie, so oft du willst (`rechtsUm();`).
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+def rechtsUm():   # Kopf: Name der Methode
+    linksUm()     # Rumpf: Das passiert beim Aufruf
+    linksUm()
+    linksUm()
+                  # nicht mehr eingerückt: Der Rumpf ist zu Ende
+```
+
+- `def` – hier **definierst** du eine Methode.
+- `rechtsUm()` – der Name, danach immer runde Klammern.
+- `:` – am Ende des Kopfes steht ein Doppelpunkt.
+- **Einrückung** – alle eingerückten Zeilen gehören zum **Rumpf**, also zu dem, was beim Aufruf passiert. Nimm immer vier Leerzeichen.
+
+:::note[Definition und Aufruf]
+- **Definition**: Du schreibst die Methode einmal auf (`def rechtsUm():` und den Rumpf darunter).
+- **Aufruf**: Du benutzt sie, so oft du willst (`rechtsUm()`).
+- Die Definition muss **vor** dem ersten Aufruf stehen.
+:::
+
+</Nur>
+
+## Wie benennt man Methoden?
+
+:::note[Merke: lowerCamelCase]
+- `meineTolleMethode()`
+- **Erstes Wort klein, jede neue Wortgrenze groß.**
+- Eselsbrücke: Der Kamel-Höcker 🐫 zeigt den Wortanfang.
+:::
+
+<Nur sprache="java">
+
+Leerzeichen, Umlaute und Bindestriche sind in Namen verboten. Deshalb heißt es `zurueck()` und nicht `zurück()`.
+
+</Nur>
+
+<Nur sprache="python">
+
+Leerzeichen und Bindestriche sind in Namen verboten, Umlaute solltest du vermeiden. Deshalb heißt es `zurueck()` und nicht `zurück()`.
+
+:::note[In Python sieht man oft etwas anderes]
+Viele Python-Programme schreiben Namen mit Unterstrich, zum Beispiel `rechts_um()`. Beim Hamster bleiben wir bei lowerCamelCase, weil auch seine eingebauten Befehle so heißen.
+:::
+
+</Nur>
+
+## Teste dich
+
+<Frage mehrere>
+
+Welche Methodennamen halten sich an **lowerCamelCase**?
+
+<Antwort richtig>`vorBisMauer()`</Antwort>
+<Antwort feedback="Das erste Wort muss kleingeschrieben werden.">`RechtsUm()`</Antwort>
+<Antwort richtig feedback="Ein einzelnes Wort, kleingeschrieben – passt.">`umdrehen()`</Antwort>
+<Antwort feedback="Unterstriche sind kein lowerCamelCase – hier würde man rechtsUm() schreiben.">`rechts_um()`</Antwort>
+<Antwort richtig>`freieRichtungSuchen()`</Antwort>
+<Antwort feedback="Die Wortgrenze bei „Korn“ muss großgeschrieben werden: nimmKorn().">`nimmkorn()`</Antwort>
+
+</Frage>
+
+<Nur sprache="java">
+
+<Frage>
+
+Der Hamster schaut nach **Norden**. Er führt diese drei Zeilen aus:
+
+```java
+rechtsUm();
+linksUm();
+linksUm();
+```
+
+Wohin schaut er danach?
+
+<Antwort feedback="Rechne nach: einmal rechts und zweimal links ist zusammen einmal links.">Norden</Antwort>
+<Antwort feedback="Dort schaut er nur nach dem ersten Befehl hin.">Osten</Antwort>
+<Antwort feedback="Dafür müsste er sich zweimal in dieselbe Richtung drehen.">Süden</Antwort>
+<Antwort richtig feedback="Genau: erst Osten, dann wieder Norden, dann Westen.">Westen</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was bedeutet das Wort `void` im Kopf einer Methode?
+
+<Antwort feedback="Das regelt public.">Die Methode darf von außen aufgerufen werden.</Antwort>
+<Antwort richtig>Die Methode gibt keine Antwort zurück, sie tut nur etwas.</Antwort>
+<Antwort feedback="Leer bleibt nur die Antwort – im Rumpf steht trotzdem Code.">Der Rumpf der Methode ist leer.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Welche Zeile **ruft** die Methode `umdrehen` auf?
+
+<Antwort feedback="Das ist der Kopf einer Definition.">`public void umdrehen()`</Antwort>
+<Antwort richtig>`umdrehen();`</Antwort>
+<Antwort feedback="Ohne Klammern weiß Java nicht, dass eine Methode gemeint ist.">`umdrehen;`</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Der Hamster schaut nach **Norden**. Er führt diese drei Zeilen aus:
+
+```python
+rechtsUm()
+linksUm()
+linksUm()
+```
+
+Wohin schaut er danach?
+
+<Antwort feedback="Rechne nach: einmal rechts und zweimal links ist zusammen einmal links.">Norden</Antwort>
+<Antwort feedback="Dort schaut er nur nach dem ersten Befehl hin.">Osten</Antwort>
+<Antwort feedback="Dafür müsste er sich zweimal in dieselbe Richtung drehen.">Süden</Antwort>
+<Antwort richtig feedback="Genau: erst Osten, dann wieder Norden, dann Westen.">Westen</Antwort>
+
+</Frage>
+
+<Frage>
+
+Woran erkennt Python, welche Zeilen zum **Rumpf** einer Methode gehören?
+
+<Antwort feedback="Geschweifte Klammern benutzt Java dafür.">an den geschweiften Klammern</Antwort>
+<Antwort richtig feedback="Genau. Die erste Zeile ohne Einrückung gehört nicht mehr dazu.">an der Einrückung</Antwort>
+<Antwort feedback="Python hat kein Wort für das Ende einer Methode.">am Wort `end`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Welche Zeile **ruft** die Methode `umdrehen` auf?
+
+<Antwort feedback="Das ist der Kopf einer Definition.">`def umdrehen():`</Antwort>
+<Antwort richtig>`umdrehen()`</Antwort>
+<Antwort feedback="Ohne Klammern wird die Methode nur genannt, aber nicht ausgeführt.">`umdrehen`</Antwort>
+
+</Frage>
+
+</Nur>
+
+## Aufgaben
+
+<Nur sprache="java">
+
+:::note[Arbeitsblatt „Erste Programmieraufgaben“, Nr. 1–4]
+Schreibe in deiner Hamster-Klasse die Methoden `umdrehen()`, `rechtsUm()`, `zurueck()` und `umziehen()`. Benutze dabei nur den Wortschatz, den der Schulhamster versteht – und natürlich deine eigenen Methoden!
+
+Das Hamster-Projekt kannst du auf der Seite [1 · Erste Schritte](/informatik/hamster/erste-schritte/) herunterladen.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Aufgaben]
+Schreibe die Methoden `umdrehen()`, `rechtsUm()`, `zurueck()` und `umziehen()`. Benutze dabei nur den Wortschatz, den der Hamster versteht – und natürlich deine eigenen Methoden!
+
+1. `umdrehen()`: Dreht den Hamster um 180°.
+2. `rechtsUm()`: Dreht den Hamster nach rechts.
+3. `zurueck()`: Bewegt den Hamster einen Schritt rückwärts. Er schaut danach in dieselbe Richtung wie vorher.
+4. `umziehen()`: Der Hamster frisst die drei Körner im linken Bau und legt sie im rechten Bau wieder ab.
+:::
+
+**Übungsfeld** für die Aufgaben 1 bis 3:
+
+<PythonHamster
+	id="uebung"
+	welt={`
+		##########
+		#........#
+		#...>....#
+		#........#
+		##########
+	`}
+	code={codeUebung}
+/>
+
+**Umzug** für Aufgabe 4. Kopiere deine fertigen Methoden mit hinein:
+
+<PythonHamster
+	id="umziehen"
+	welt={`
+		###########
+		#.........#
+		#.#v#.#.#.#
+		#.#3#.#.#.#
+		#.###.###.#
+		#.........#
+		###########
+	`}
+	code={codeUmziehen}
+/>
+
+</Nur>
+
+<details>
+<summary>Tipp zu zurueck()</summary>
+
+Rückwärts laufen kann der Hamster nicht. Aber er kann sich umdrehen, einen Schritt machen und sich wieder umdrehen. Und `umdrehen()` hast du ja schon geschrieben …
+
+</details>

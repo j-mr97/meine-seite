@@ -1,0 +1,17 @@
+---
+// Name, Anschrift und E-Mail aus src/angaben.ts
+import { angaben } from '../angaben';
+
+const fehlend = Object.entries(angaben).filter(([, wert]) => !wert).map(([feld]) => feld);
+if (fehlend.length) {
+	console.warn(`\n⚠ Impressum unvollständig: In src/angaben.ts fehlt noch: ${fehlend.join(', ')}\n`);
+}
+const { name, strasse, ort, email } = angaben;
+---
+
+<p>
+	{name}<br />
+	{strasse || <mark>Straße und Hausnummer fehlen noch</mark>}<br />
+	{ort || <mark>Postleitzahl und Ort fehlen noch</mark>}
+</p>
+<p>E-Mail: {email ? <a href={`mailto:${email}`}>{email}</a> : <mark>fehlt noch</mark>}</p>

@@ -11,7 +11,10 @@ export default defineConfig({
 			locales: { root: { label: 'Deutsch', lang: 'de' } },
 			customCss: ['./src/styles/theme.css'],
 			routeMiddleware: './src/fach.ts',
-			components: { Header: './src/components/Kopfzeile.astro' },
+			components: {
+				Header: './src/components/Kopfzeile.astro',
+				Footer: './src/components/Fusszeile.astro',
+			},
 			// Neue Dateien in einem Ordner mit "autogenerate" erscheinen automatisch in der Seitenleiste
 			sidebar: [
 				{

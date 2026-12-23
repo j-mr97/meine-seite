@@ -1,0 +1,434 @@
+---
+title: "Variablen & Methoden mit Antwort"
+description: "Werte merken und zurückgeben, Probleme in Teilprobleme zerlegen, in Java und Python."
+sidebar:
+  label: "4 · Variablen & Methoden mit Antwort"
+  order: 4
+---
+
+import Sprachwahl from '../../../../components/Sprachwahl.astro';
+import Nur from '../../../../components/Nur.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import PythonHamster from '../../../../components/PythonHamster.astro';
+
+{/* Startcode der Spielfelder. Steht hier oben, weil weiter unten die Einrückung verloren ginge. */}
+
+export const codeRechteck = `def rechtsUm():
+    linksUm()
+    linksUm()
+    linksUm()
+
+def linksFrei():
+    # Schreibe hier deine Methode
+    return False
+
+print(linksFrei())`;
+
+<Sprachwahl />
+
+<Nur sprache="java">
+
+:::tip[Lernziele]
+- Du kannst eine Methode schreiben, die eine Antwort zurückgibt.
+- Du kannst eine Variable deklarieren und ihr einen Wert zuweisen.
+- Du kennst den Datentyp `boolean`.
+- Du kannst ein großes Problem „top-down“ in kleinere Teilprobleme zerlegen.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::tip[Lernziele]
+- Du kannst eine Methode schreiben, die eine Antwort zurückgibt.
+- Du kannst eine Variable anlegen und ihr einen Wert zuweisen.
+- Du kennst die Wahrheitswerte `True` und `False` (Datentyp `bool`).
+- Du kannst ein großes Problem „top-down“ in kleinere Teilprobleme zerlegen.
+:::
+
+</Nur>
+
+## Das Problem: Der Hamster vergisst
+
+Der Hamster soll prüfen, ob **links** frei ist. Dafür muss er sich nach links drehen und `vornFrei()` fragen. Danach steht er aber falsch herum. Dreht er sich zurück, ist die Information weg.
+
+Erster Versuch:
+
+<Nur sprache="java">
+
+```java
+public boolean linksFrei()
+{
+    linksUm();
+    return vornFrei();
+    rechtsUm();          // wird nie erreicht!
+}
+```
+
+`return` beendet die Methode **sofort**. Das `rechtsUm();` danach kommt nie dran – Java meldet sogar einen Fehler beim Kompilieren.
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+def linksFrei():
+    linksUm()
+    return vornFrei()
+    rechtsUm()          # wird nie erreicht!
+```
+
+`return` beendet die Methode **sofort**. Das `rechtsUm()` danach kommt nie dran. Python meldet dabei keinen Fehler, der Hamster steht am Ende einfach falsch herum.
+
+</Nur>
+
+Der Hamster braucht also einen **Merkzettel**. In der Informatik heißt so ein Merkzettel **Variable**.
+
+## Die Lösung: eine Variable
+
+<Nur sprache="java">
+
+So eine Variable funktioniert in vier Schritten:
+
+```java
+boolean linksWarFrei;          // 1. Merkzettel anlegen (Deklaration)
+linksWarFrei = false;          // 2. erstmal was draufschreiben (Zuweisung)
+linksWarFrei = vornFrei();     // 3. neuen Wert notieren (Zuweisung, überschreibt den alten)
+return linksWarFrei;           // 4. Wert benutzen
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+So eine Variable funktioniert in drei Schritten:
+
+```python
+linksWarFrei = False         # 1. Merkzettel anlegen und erstmal was draufschreiben
+linksWarFrei = vornFrei()    # 2. neuen Wert notieren (überschreibt den alten)
+return linksWarFrei          # 3. Wert benutzen
+```
+
+</Nur>
+
+Wie du das in `linksFrei()` einbaust, findest du in den Aufgaben unten selbst heraus.
+
+<Nur sprache="java">
+
+:::note[Merke: Variablen]
+- **Deklaration** = Variable anlegen: `Datentyp Name;` → nur **einmal**, ganz am Anfang.
+- **Zuweisung** = Wert hineinschreiben: `Name = Wert;` → so oft man will, der alte Wert wird überschrieben.
+- Gelesen wird von **rechts nach links**: Erst wird die rechte Seite ausgerechnet, dann landet das Ergebnis in der Variablen.
+- Der **Datentyp** legt fest, was hineinpasst. `boolean` speichert genau zwei Werte: `true` oder `false`.
+:::
+
+:::tip[Abkürzung: Deklaration und Zuweisung in einem]
+Statt zwei Zeilen kannst du auch eine schreiben:
+
+```java
+boolean habWasGefressen = false;
+```
+
+Das legt die Variable an und gibt ihr gleich einen **Startwert**. Das brauchst du gleich öfter!
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Merke: Variablen]
+- **Zuweisung** = Wert hineinschreiben: `name = wert` → so oft man will, der alte Wert wird überschrieben.
+- **Anlegen** musst du eine Variable nicht extra: Sie entsteht bei der **ersten Zuweisung**. Vorher darfst du sie nicht benutzen.
+- Gelesen wird von **rechts nach links**: Erst wird die rechte Seite ausgerechnet, dann landet das Ergebnis in der Variablen.
+- Den **Datentyp** erkennt Python selbst. `True` und `False` haben den Typ `bool`.
+:::
+
+:::tip[Gib deinem Merkzettel einen Startwert]
+```python
+habWasGefressen = False
+```
+
+So steht von Anfang an etwas auf dem Zettel. Das brauchst du gleich öfter!
+:::
+
+</Nur>
+
+## Methoden mit Antwort
+
+<Nur sprache="java">
+
+Bisher stand im Kopf jeder Methode `void` – „keine Antwort“. `linksFrei()` soll aber eine Antwort geben, nämlich ja oder nein. Deshalb steht dort `boolean`.
+
+| Kopf | Bedeutung |
+| --- | --- |
+| `public void rechtsUm()` | tut etwas, gibt **keine** Antwort |
+| `public boolean linksFrei()` | gibt eine Antwort vom Typ `boolean` zurück |
+
+</Nur>
+
+<Nur sprache="python">
+
+Bisher haben deine Methoden nur etwas *getan*. `linksFrei()` soll aber eine Antwort geben, nämlich ja oder nein. In Python sieht der Kopf dabei gleich aus. Entscheidend ist, ob im Rumpf ein `return` mit einem Wert steht.
+
+| Methode | Im Rumpf | Bedeutung |
+| --- | --- | --- |
+| `def rechtsUm():` | kein `return` | tut etwas, gibt **keine** Antwort |
+| `def linksFrei():` | `return linksWarFrei` | gibt eine Antwort zurück |
+
+</Nur>
+
+:::note[Merke: return]
+`return` gibt den Wert an denjenigen zurück, der die Methode aufgerufen hat – danach ist die Methode **sofort zu Ende**.
+:::
+
+Dein selbstgebauter Sensor funktioniert dann genau wie die eingebauten. Du kannst ihn sogar in einer Schleife benutzen:
+
+<Nur sprache="java">
+
+```java
+while (linksFrei() == false)
+{
+    vor();
+}
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+while linksFrei() == False:
+    vor()
+```
+
+</Nur>
+
+## Große Probleme klein machen: top-down
+
+Bei `umsRechteck()` soll der Hamster um einen Mauerblock laufen, dessen Größe er nicht kennt. Das klingt erst mal schwer. Der Trick: **Tu so, als hättest du schon eine Hilfsmethode.**
+
+Angenommen, es gäbe eine Methode `umsNaechsteEck()`, die bis zur nächsten Ecke läuft und um sie herumgeht. Dann wäre `umsRechteck()` plötzlich ganz einfach – du müsstest sie nur oft genug aufrufen. Und `umsNaechsteEck()` allein ist ein viel kleineres Problem.
+
+:::note[Merke: top-down und bottom-up]
+- **Top-down:** Erst über das große Ganze nachdenken und es in Teilaufgaben zerlegen, dann die Teilaufgaben einzeln lösen.
+- **Bottom-up:** Erst kleine Bausteine bauen, dann daraus Größeres zusammensetzen.
+:::
+
+:::caution[Copy-Paste ist eine Falle]
+Wenn du merkst, dass du denselben Code mehrfach kopierst: Pack ihn in eine eigene Methode! Sonst musst du jeden Fehler an fünf Stellen korrigieren.
+:::
+
+## Teste dich
+
+<Nur sprache="java">
+
+<Frage>
+
+Welche Zeile ist eine **Deklaration**?
+
+<Antwort richtig>`boolean linksWarFrei;`</Antwort>
+<Antwort feedback="Hier wird ein Wert hineingeschrieben – das ist eine Zuweisung.">`linksWarFrei = vornFrei();`</Antwort>
+<Antwort feedback="Hier wird der Wert zurückgegeben.">`return linksWarFrei;`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was steht am Ende in der Variablen `merker`?
+
+```java
+boolean merker = true;
+merker = false;
+merker = true;
+merker = false;
+```
+
+<Antwort feedback="Bei jeder Zuweisung wird der alte Wert überschrieben – nur der letzte zählt.">`true`</Antwort>
+<Antwort richtig feedback="Genau, der letzte Wert gewinnt.">`false`</Antwort>
+<Antwort feedback="Ein boolean hat immer genau einen Wert.">beide Werte</Antwort>
+
+</Frage>
+
+<Frage>
+
+Warum funktioniert der „erste Versuch“ oben nicht?
+
+<Antwort feedback="vornFrei() funktioniert in jede Richtung, in die der Hamster schaut.">Weil man `vornFrei()` nach `linksUm()` nicht aufrufen darf.</Antwort>
+<Antwort richtig>Weil `return` die Methode sofort beendet und `rechtsUm();` nie ausgeführt wird.</Antwort>
+<Antwort feedback="Methoden mit Antwort dürfen ganz normale Befehle enthalten.">Weil in einer `boolean`-Methode keine Befehle stehen dürfen.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Wie liest Java die Zeile `linksWarFrei = vornFrei();`?
+
+<Antwort feedback="Andersrum!">Erst wird `linksWarFrei` gelesen, dann wird es in `vornFrei()` gespeichert.</Antwort>
+<Antwort richtig>Erst wird `vornFrei()` ausgewertet, dann landet das Ergebnis in `linksWarFrei`.</Antwort>
+<Antwort feedback="Ein einzelnes = ist keine Frage, sondern eine Zuweisung. Für Vergleiche nimmt man ==.">Java prüft, ob `linksWarFrei` und `vornFrei()` gleich sind.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Welcher Methodenkopf passt zu einer Methode, die zurückgibt, **ob hinter dem Hamster frei ist**?
+
+<Antwort feedback="void heißt: keine Antwort.">`public void hintenFrei()`</Antwort>
+<Antwort richtig>`public boolean hintenFrei()`</Antwort>
+<Antwort feedback="Der Datentyp steht vor dem Namen, nicht dahinter.">`public hintenFrei() boolean`</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Welche Zeile ist eine **Zuweisung**?
+
+<Antwort richtig feedback="Genau: Das Ergebnis von vornFrei() landet in linksWarFrei.">`linksWarFrei = vornFrei()`</Antwort>
+<Antwort feedback="Zwei Gleichheitszeichen sind eine Frage: Ist das gleich?">`linksWarFrei == vornFrei()`</Antwort>
+<Antwort feedback="Hier wird der Wert zurückgegeben.">`return linksWarFrei`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was steht am Ende in der Variablen `merker`?
+
+```python
+merker = True
+merker = False
+merker = True
+merker = False
+```
+
+<Antwort feedback="Bei jeder Zuweisung wird der alte Wert überschrieben – nur der letzte zählt.">`True`</Antwort>
+<Antwort richtig feedback="Genau, der letzte Wert gewinnt.">`False`</Antwort>
+<Antwort feedback="Eine Variable hat immer genau einen Wert.">beide Werte</Antwort>
+
+</Frage>
+
+<Frage>
+
+Warum funktioniert der „erste Versuch“ oben nicht?
+
+<Antwort feedback="vornFrei() funktioniert in jede Richtung, in die der Hamster schaut.">Weil man `vornFrei()` nach `linksUm()` nicht aufrufen darf.</Antwort>
+<Antwort richtig>Weil `return` die Methode sofort beendet und `rechtsUm()` nie ausgeführt wird.</Antwort>
+<Antwort feedback="Methoden mit Antwort dürfen ganz normale Befehle enthalten.">Weil in einer Methode mit Antwort keine Befehle stehen dürfen.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Wie liest Python die Zeile `linksWarFrei = vornFrei()`?
+
+<Antwort feedback="Andersrum!">Erst wird `linksWarFrei` gelesen, dann wird es in `vornFrei()` gespeichert.</Antwort>
+<Antwort richtig>Erst wird `vornFrei()` ausgewertet, dann landet das Ergebnis in `linksWarFrei`.</Antwort>
+<Antwort feedback="Ein einzelnes = ist keine Frage, sondern eine Zuweisung. Für Vergleiche nimmt man ==.">Python prüft, ob `linksWarFrei` und `vornFrei()` gleich sind.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Welche Zeile muss am Ende einer Methode stehen, die zurückgibt, **ob hinter dem Hamster frei ist**?
+
+<Antwort feedback="print() zeigt den Wert nur an. Die Methode gibt damit nichts zurück.">`print(hintenWarFrei)`</Antwort>
+<Antwort richtig>`return hintenWarFrei`</Antwort>
+<Antwort feedback="Das ist eine Zuweisung, keine Antwort.">`hintenWarFrei = True`</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Frage>
+
+Ein Rechteck hat vier Ecken. Der Hamster startet **an einer Längsseite**, den Block links neben sich. Wie oft muss `umsRechteck()` die Methode `umsNaechsteEck()` aufrufen, damit er „etwa eine Runde“ schafft?
+
+<Antwort feedback="Dann ist er erst halb rum.">2-mal</Antwort>
+<Antwort richtig feedback="Genau – für jede Ecke einmal.">4-mal</Antwort>
+<Antwort feedback="Das wäre schon mehr als eine Runde.">5-mal</Antwort>
+
+</Frage>
+
+## Aufgaben
+
+<Nur sprache="java">
+
+:::note[Aufgaben in deinem InfHamster]
+1. `linksFrei()`: Findet heraus, ob links vom Hamster ein freies Feld ist, und gibt die Antwort als `boolean` zurück. Der Hamster steht hinterher so wie vorher.
+2. `umsNaechsteEck()`: Der Hamster läuft bis zum nächsten Eck und geht links darum herum.
+3. `umsRechteck()`: Der Hamster umrundet einen rechteckigen Mauerblock einmal. Er kennt die Länge und Breite nicht, weiß aber, dass der Block am Anfang links neben ihm ist. Er muss nicht genau auf dem Startfeld anhalten.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Aufgaben]
+1. `linksFrei()`: Findet heraus, ob links vom Hamster ein freies Feld ist, und gibt die Antwort als `True` oder `False` zurück. Der Hamster steht hinterher so wie vorher.
+2. `umsNaechsteEck()`: Der Hamster läuft bis zum nächsten Eck und geht links darum herum.
+3. `umsRechteck()`: Der Hamster umrundet einen rechteckigen Mauerblock einmal. Er kennt die Länge und Breite nicht, weiß aber, dass der Block am Anfang links neben ihm ist. Er muss nicht genau auf dem Startfeld anhalten.
+
+Mit `print()` kannst du dir eine Antwort anzeigen lassen.
+:::
+
+<PythonHamster
+	id="rechteck"
+	welt={`
+		##########
+		#........#
+		#..####..#
+		#..####..#
+		#...>....#
+		##########
+	`}
+	code={codeRechteck}
+/>
+
+</Nur>
+
+<details>
+<summary>Tipp zu linksFrei()</summary>
+
+Der Hamster muss erst prüfen, ob frei ist, sich dieses Ergebnis merken, sich zurückdrehen und schließlich antworten.
+
+</details>
+
+<Nur sprache="java">
+
+<details>
+<summary>Noch mehr Hilfe zu linksFrei()</summary>
+
+Um sich „ja/nein“ zu merken, eignet sich der Datentyp `boolean`.
+
+</details>
+
+</Nur>
+
+<Nur sprache="python">
+
+<details>
+<summary>Noch mehr Hilfe zu linksFrei()</summary>
+
+Um sich „ja/nein“ zu merken, eignet sich eine Variable mit `True` oder `False`.
+
+</details>
+
+</Nur>
+
+<details>
+<summary>Tipp zu umsNaechsteEck()</summary>
+
+Eine Skizze für die Lösung: Solange links noch Mauer ist, bin ich nicht an der Ecke, also laufe ich weiter. Sobald links keine Mauer mehr ist, bin ich an der Ecke. Dann drehe ich mich und laufe um die Ecke herum.
+
+</details>
+
+<details>
+<summary>Tipp zu umsRechteck()</summary>
+
+Fang mit `umsRechteck()` an, nicht mit `umsNaechsteEck()`. Das ist top-down!
+
+</details>

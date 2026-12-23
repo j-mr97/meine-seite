@@ -10,7 +10,7 @@ export interface Lauf {
 	fehler?: { text: string; zeile?: number };
 }
 
-const MAX_EREIGNISSE = 1000;
+const MAX_EREIGNISSE = 3000;
 const MAX_MILLISEKUNDEN = 3000;
 
 // Skulpt hat keine TypeScript-Typen
@@ -46,7 +46,7 @@ export async function ausfuehren(code: string, welt: Welt): Promise<Lauf> {
 
 	const aufzeichnen = (e: Ereignis) => {
 		if (ereignisse.length >= MAX_EREIGNISSE) {
-			abbruch = `Nach ${MAX_EREIGNISSE} Schritten angehalten. Hast du eine Endlosschleife gebaut?`;
+			abbruch = `Nach ${MAX_EREIGNISSE} Schritten angehalten. Läuft hier eine Endlosschleife?`;
 			throw new Sk.builtin.SystemExit(abbruch);
 		}
 		ereignisse.push(e);
@@ -70,7 +70,9 @@ export async function ausfuehren(code: string, welt: Welt): Promise<Lauf> {
 			if (argumente.length) throw new Sk.builtin.RuntimeError(`Die Klammern von ${name}() bleiben leer.`);
 			try {
 				const antwort = funktion();
-				return typeof antwort === 'boolean' ? new Sk.builtin.bool(antwort) : Sk.builtin.none.none$;
+				if (typeof antwort === 'boolean') return new Sk.builtin.bool(antwort);
+				if (typeof antwort === 'number') return new Sk.builtin.int_(antwort);
+				return Sk.builtin.none.none$;
 			} catch (e) {
 				if (e instanceof HamsterFehler) throw new Sk.builtin.RuntimeError(e.message);
 				throw e;
@@ -101,6 +103,10 @@ function uebersetzen(e: any): string {
 			const name = text.match(/'(.+?)'/)?.[1];
 			return `Python kennt „${name ?? '?'}“ nicht. Prüfe die Schreibweise, auch Groß- und Kleinschreibung.`;
 		}
+		case 'IndexError':
+			return 'Dieses Fach gibt es in der Liste nicht. (IndexError: list index out of range)';
+		case 'UnboundLocalError':
+			return 'Diese Variable hat noch keinen Wert. Gib ihr zuerst einen Startwert.';
 		case 'IndentationError':
 			return 'Die Einrückung stimmt nicht. Zusammengehörige Zeilen müssen gleich weit eingerückt sein.';
 		case 'SyntaxError':

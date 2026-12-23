@@ -1,0 +1,105 @@
+---
+// Quizfrage zum Eintippen. Groß- und Kleinschreibung und Leerzeichen sind egal.
+// <Textfrage loesung="2"> oder mit mehreren Feldern: <Textfrage felder={{ a: 'false', b: 'true' }}>
+interface Props {
+	loesung?: string;
+	/** Beschriftung und Lösung je Feld */
+	felder?: Record<string, string>;
+}
+const { loesung = '', felder = { 'Deine Antwort': loesung } } = Astro.props;
+---
+
+<text-frage role="group" aria-label="Quizfrage">
+	<slot />
+	<form>
+		{
+			Object.entries(felder).map(([name, wert]) => (
+				<label>
+					{name}
+					<input type="text" data-loesung={wert} autocomplete="off" autocapitalize="off" spellcheck="false" />
+				</label>
+			))
+		}
+		<button>Prüfen</button>
+		<p role="status"></p>
+	</form>
+</text-frage>
+
+<script>
+	const kuerzen = (text: string) => text.replace(/\s/g, '').toLowerCase();
+
+	class TextFrage extends HTMLElement {
+		connectedCallback() {
+			const ergebnis = this.querySelector('[role=status]')!;
+			const felder = [...this.querySelectorAll('input')];
+			felder.forEach((feld) => feld.addEventListener('input', () => (ergebnis.textContent = '')));
+			this.querySelector('form')!.addEventListener('submit', (e) => {
+				e.preventDefault();
+				if (felder.some((f) => !kuerzen(f.value))) {
+					ergebnis.textContent = 'Fülle zuerst alle Felder aus.';
+				} else if (felder.every((f) => kuerzen(f.value) === kuerzen(f.dataset.loesung!))) {
+					ergebnis.textContent = '✓ Richtig!';
+				} else {
+					ergebnis.textContent = '✗ Noch nicht richtig. Versuche es noch einmal.';
+				}
+			});
+		}
+	}
+	customElements.define('text-frage', TextFrage);
+</script>
+
+<style>
+	text-frage {
+		display: block;
+		padding: 1.25rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 8px;
+	}
+	:global(.sl-markdown-content) text-frage {
+		margin-block: 1.5rem;
+	}
+	form {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1rem;
+		margin-top: 1rem;
+	}
+	label {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0;
+		font-weight: 600;
+	}
+	input {
+		width: 7rem;
+		min-height: 44px;
+		padding: 0 0.75rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 6px;
+		background: var(--hintergrund);
+		color: var(--text);
+		font: 1rem var(--schrift-code);
+	}
+	button {
+		margin: 0;
+		min-height: 44px;
+		padding: 0 1.5rem;
+		border: 0;
+		border-radius: 6px;
+		background: var(--akzent);
+		color: white;
+		font: 600 1.0625rem var(--schrift-titel);
+		cursor: pointer;
+	}
+	input:focus-visible,
+	button:focus-visible {
+		outline: 3px solid var(--text);
+		outline-offset: 2px;
+	}
+	p {
+		margin: 0;
+		font-weight: 600;
+	}
+</style>

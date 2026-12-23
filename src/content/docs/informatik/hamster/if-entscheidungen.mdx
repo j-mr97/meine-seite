@@ -1,0 +1,419 @@
+---
+title: "Entscheidungen mit if"
+description: "Etwas nur tun, wenn eine Bedingung gilt, in Java und Python."
+sidebar:
+  label: "5 · Entscheidungen mit if"
+  order: 5
+---
+
+import Sprachwahl from '../../../../components/Sprachwahl.astro';
+import Nur from '../../../../components/Nur.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import PythonHamster from '../../../../components/PythonHamster.astro';
+
+{/* Startcode der Spielfelder. Steht hier oben, weil weiter unten die Einrückung verloren ginge. */}
+
+export const codeFressTour = `def feldLeerFressen():
+    while kornDa():
+        nimm()
+
+def fressTour():
+    # Schreibe hier deine Methode
+    feldLeerFressen()
+
+fressTour()`;
+
+export const codeUeberallFrei = `def ueberallFrei():
+    # Schreibe hier deine Methode
+    return True
+
+print(ueberallFrei())`;
+
+<Sprachwahl />
+
+:::tip[Lernziele]
+- Du kannst mit `if` etwas **einmal** tun – aber nur, wenn eine Bedingung gilt.
+- Du kannst Entscheidung (`if`) und Wiederholung (`while`) klar unterscheiden.
+- Du kannst eine Variable als „Meldezettel“ benutzen, der sich merkt, ob etwas passiert ist.
+- Du kannst eine Schleife bauen, deren Arbeit **mindestens einmal** erledigt wird.
+:::
+
+## Warm-up: Merkzettel mit Startwert
+
+Der Hamster soll ein Feld leer fressen und hinterher **melden**, ob da überhaupt etwas lag. Dafür bekommt er einen Merkzettel mit einem Startwert:
+
+<Nur sprache="java">
+
+```java
+boolean habWasGefressen = false;
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+habWasGefressen = False
+```
+
+</Nur>
+
+Am Anfang steht auf dem Zettel „nein“. Sobald er ein Korn frisst, schreibt er „ja“ drauf. Am Ende gibt er den Zettel zurück. Wenn er nie etwas gefressen hat, steht da immer noch der Startwert.
+
+## Wenn die Schleife zu früh aufhört
+
+Der Hamster soll vom Startfeld bis zur Mauer **alle Felder** leer fressen – auch das Startfeld und das letzte Feld. Erster Versuch:
+
+<Nur sprache="java">
+
+```java
+while (vornFrei())
+{
+    feldLeerFressen();
+    vor();
+}
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+while vornFrei():
+    feldLeerFressen()
+    vor()
+```
+
+</Nur>
+
+Probier im Kopf: Was ist mit dem **letzten Feld** vor der Mauer? Dort ist vorne nicht mehr frei, die Schleife ist vorbei – und das Feld wird nie leer gefressen.
+
+:::note[Merke: Arbeit mindestens einmal erledigen]
+Eine while-Schleife läuft vielleicht **null Mal**. Wenn eine Arbeit aber auf jeden Fall erledigt werden muss, erledigst du sie einmal **vor** der Schleife und dann in der Schleife jeweils **nach** dem Schritt.
+:::
+
+## Das Problem: Nimm ein Korn – falls eins da ist
+
+<Nur sprache="java">
+
+`nimm();` auf einem leeren Feld geht schief. Der Hamster soll also nur dann ein Korn nehmen, **wenn** eins da ist. Mit `while` würde er aber **alle** Körner fressen. Wir brauchen etwas Neues: eine **Entscheidung**.
+
+```java
+public void ggfEinsFressen()
+{
+    if (kornDa())
+    {
+        nimm();
+    }
+}
+```
+
+:::note[Merke: if]
+```java
+if (Bedingung)
+{
+    Befehl;
+}
+```
+
+Ist die Bedingung wahr, wird der Rumpf **genau einmal** ausgeführt. Ist sie falsch, wird er übersprungen.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+`nimm()` auf einem leeren Feld geht schief. Der Hamster soll also nur dann ein Korn nehmen, **wenn** eins da ist. Mit `while` würde er aber **alle** Körner fressen. Wir brauchen etwas Neues: eine **Entscheidung**.
+
+```python
+def ggfEinsFressen():
+    if kornDa():
+        nimm()
+```
+
+:::note[Merke: if]
+```python
+if Bedingung:
+    Befehl
+```
+
+Ist die Bedingung wahr, wird der Rumpf **genau einmal** ausgeführt. Ist sie falsch, wird er übersprungen.
+:::
+
+</Nur>
+
+## if oder while?
+
+Die beiden sehen sich zum Verwechseln ähnlich. Der Unterschied ist aber riesig:
+
+| | `if` | `while` |
+| --- | --- | --- |
+| Was ist das? | **Entscheidung** | **Wiederholung** |
+| Wie oft läuft der Rumpf? | 0- oder 1-mal | 0-, 1-, 2-, … mal |
+| Fragt sich der Hamster … | „Soll ich das tun?“ | „Soll ich das **nochmal** tun?“ |
+
+<Nur sprache="java">
+
+:::note[Andersrum geht auch]
+`kornDa() == false` und `false == kornDa()` bedeuten genau dasselbe. Du wirst beide Schreibweisen sehen.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Andersrum geht auch]
+`kornDa() == False` und `False == kornDa()` bedeuten genau dasselbe. Du wirst beide Schreibweisen sehen.
+:::
+
+</Nur>
+
+## Ein Merkzettel, der nur in eine Richtung umspringt
+
+<Nur sprache="java">
+
+Der Hamster soll prüfen, ob er an allen vier Seiten frei hat. Idee: Er startet mit `true` („bis jetzt war überall frei“). Bei jeder Richtung schaut er nach. Ist irgendwo eine Mauer, setzt er den Zettel auf `false`. Und der springt nie mehr zurück.
+
+:::caution[Nicht zu früh aufhören!]
+Auch wenn schon nach der ersten Richtung klar ist, dass die Antwort `false` sein wird: Der Hamster muss sich trotzdem fertig drehen, damit er am Ende wieder so steht wie vorher.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+Der Hamster soll prüfen, ob er an allen vier Seiten frei hat. Idee: Er startet mit `True` („bis jetzt war überall frei“). Bei jeder Richtung schaut er nach. Ist irgendwo eine Mauer, setzt er den Zettel auf `False`. Und der springt nie mehr zurück.
+
+:::caution[Nicht zu früh aufhören!]
+Auch wenn schon nach der ersten Richtung klar ist, dass die Antwort `False` sein wird: Der Hamster muss sich trotzdem fertig drehen, damit er am Ende wieder so steht wie vorher.
+:::
+
+</Nur>
+
+## Teste dich
+
+<Nur sprache="java">
+
+<Frage>
+
+Auf dem Feld liegen **3 Körner**. Wie oft wird hier `nimm();` ausgeführt?
+
+```java
+if (kornDa())
+{
+    nimm();
+}
+```
+
+<Antwort feedback="Die Bedingung ist wahr – also wird der Rumpf ausgeführt.">0-mal</Antwort>
+<Antwort richtig feedback="Genau: if entscheidet nur einmal.">1-mal</Antwort>
+<Antwort feedback="Das wäre while – if wiederholt nicht.">3-mal</Antwort>
+
+</Frage>
+
+<Frage>
+
+Und hier, wieder mit **3 Körnern**?
+
+```java
+while (kornDa())
+{
+    nimm();
+}
+```
+
+<Antwort feedback="Die Schleife läuft, solange kornDa() wahr ist.">1-mal</Antwort>
+<Antwort richtig feedback="Richtig – bis das Feld leer ist.">3-mal</Antwort>
+<Antwort feedback="nimm() ändert die Bedingung, also endet die Schleife.">endlos</Antwort>
+
+</Frage>
+
+<Frage>
+
+Der Hamster soll **ein Korn ablegen, falls er eins im Maul hat**. Welche Bedingung passt?
+
+<Antwort feedback="Dann würde er nur ablegen, wenn das Maul leer ist – das geht schief.">`if (maulLeer()) { gib(); }`</Antwort>
+<Antwort richtig>`if (maulLeer() == false) { gib(); }`</Antwort>
+<Antwort feedback="Dann würde er alles ablegen, nicht nur ein Korn.">`while (maulLeer() == false) { gib(); }`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Eine Methode startet mit `boolean habWasGefressen = false;` und setzt die Variable auf `true`, sobald sie ein Korn frisst. Auf dem Feld liegt **kein** Korn. Was wird zurückgegeben?
+
+<Antwort richtig feedback="Genau – der Startwert wurde nie überschrieben.">`false`</Antwort>
+<Antwort feedback="Die Variable wird nur auf true gesetzt, wenn wirklich etwas gefressen wird.">`true`</Antwort>
+<Antwort feedback="Durch den Startwert hat die Variable immer einen Wert.">gar nichts</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Auf dem Feld liegen **3 Körner**. Wie oft wird hier `nimm()` ausgeführt?
+
+```python
+if kornDa():
+    nimm()
+```
+
+<Antwort feedback="Die Bedingung ist wahr – also wird der Rumpf ausgeführt.">0-mal</Antwort>
+<Antwort richtig feedback="Genau: if entscheidet nur einmal.">1-mal</Antwort>
+<Antwort feedback="Das wäre while – if wiederholt nicht.">3-mal</Antwort>
+
+</Frage>
+
+<Frage>
+
+Und hier, wieder mit **3 Körnern**?
+
+```python
+while kornDa():
+    nimm()
+```
+
+<Antwort feedback="Die Schleife läuft, solange kornDa() wahr ist.">1-mal</Antwort>
+<Antwort richtig feedback="Richtig – bis das Feld leer ist.">3-mal</Antwort>
+<Antwort feedback="nimm() ändert die Bedingung, also endet die Schleife.">endlos</Antwort>
+
+</Frage>
+
+<Frage>
+
+Der Hamster soll **ein Korn ablegen, falls er eins im Maul hat**. Welche Bedingung passt?
+
+<Antwort feedback="Dann würde er nur ablegen, wenn das Maul leer ist – das geht schief.">`if maulLeer(): gib()`</Antwort>
+<Antwort richtig>`if maulLeer() == False: gib()`</Antwort>
+<Antwort feedback="Dann würde er alles ablegen, nicht nur ein Korn.">`while maulLeer() == False: gib()`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Eine Methode startet mit `habWasGefressen = False` und setzt die Variable auf `True`, sobald sie ein Korn frisst. Auf dem Feld liegt **kein** Korn. Was wird zurückgegeben?
+
+<Antwort richtig feedback="Genau – der Startwert wurde nie überschrieben.">`False`</Antwort>
+<Antwort feedback="Die Variable wird nur auf True gesetzt, wenn wirklich etwas gefressen wird.">`True`</Antwort>
+<Antwort feedback="Durch den Startwert hat die Variable immer einen Wert.">gar nichts</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Frage>
+
+Vor dem Hamster liegen bis zur Mauer **4 Felder** (das Startfeld mitgezählt), auf jedem liegt Korn. Wie viele Felder frisst der „erste Versuch“ aus dem Abschnitt „Wenn die Schleife zu früh aufhört“ leer?
+
+<Antwort feedback="Das Startfeld schafft er auf jeden Fall.">0</Antwort>
+<Antwort richtig feedback="Richtig – das letzte Feld bleibt liegen, weil dort vorne nicht mehr frei ist.">3</Antwort>
+<Antwort feedback="Genau das ist ja das Problem: Das letzte Feld fehlt.">4</Antwort>
+
+</Frage>
+
+## Aufgaben
+
+<Nur sprache="java">
+
+:::note[Aufgaben in deinem InfHamster]
+1. `feldLeerFressenUndMelden()`: Frisst das Feld leer und gibt zurück, ob dabei überhaupt ein Korn gefressen wurde.
+2. `fressTour()`: Frisst vom Startfeld in Blickrichtung bis zur Wand **alle** Felder leer – inklusive Start- und letztem Feld.
+3. `ggfEinsFressen()`: Frisst ein Korn – aber nur, wenn wirklich eins da ist.
+4. `gibWennNichtLeer()`: Legt ein Korn ab – aber nur, wenn das Maul nicht leer ist.
+5. `vonJedemEinsFressen()`: Läuft bis zur Mauer und nimmt von jedem Feld ein Korn, falls eins da ist.
+6. `allesMussRaus()`: Legt alle Körner aus dem Maul auf dem aktuellen Feld ab.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Aufgaben]
+1. `feldLeerFressenUndMelden()`: Frisst das Feld leer und gibt zurück, ob dabei überhaupt ein Korn gefressen wurde.
+2. `fressTour()`: Frisst vom Startfeld in Blickrichtung bis zur Wand **alle** Felder leer – inklusive Start- und letztem Feld.
+3. `ggfEinsFressen()`: Frisst ein Korn – aber nur, wenn wirklich eins da ist.
+4. `gibWennNichtLeer()`: Legt ein Korn ab – aber nur, wenn das Maul nicht leer ist.
+5. `vonJedemEinsFressen()`: Läuft bis zur Mauer und nimmt von jedem Feld ein Korn, falls eins da ist.
+6. `allesMussRaus()`: Legt alle Körner aus dem Maul auf dem aktuellen Feld ab.
+:::
+
+<PythonHamster
+	id="fresstour"
+	welt={`
+		###########
+		#>2.31..2.#
+		###########
+	`}
+	code={codeFressTour}
+	unterHamster={2}
+	maul={1}
+/>
+
+</Nur>
+
+<details>
+<summary>Zusatzaufgaben</summary>
+
+7. `vonJedemAllesFressenUndMelden()`: Frisst auf dem Weg bis zur Mauer alle Felder komplett leer und meldet, ob er unterwegs irgendetwas gefunden hat.
+8. `ueberallFrei()`: Ermittelt, ob alle vier Felder um den Hamster herum frei sind. Er steht danach so wie vorher.
+9. `einKornProFeldBisMauer()`: Läuft bis zur Mauer und sorgt dafür, dass hinterher auf jedem Feld des Wegs **genau ein** Korn liegt. *(mittelschwer)*
+
+</details>
+
+<Nur sprache="python">
+
+**Übungsfeld** für Aufgabe 8:
+
+<PythonHamster
+	id="ueberallfrei"
+	welt={`
+		#######
+		#..#..#
+		#..>..#
+		#.....#
+		#######
+	`}
+	code={codeUeberallFrei}
+/>
+
+</Nur>
+
+<details>
+<summary>Tipp zu fressTour()</summary>
+
+Schau dir den Merke-Kasten „Arbeit mindestens einmal erledigen“ an. Und: `feldLeerFressen()` hast du schon!
+
+</details>
+
+<Nur sprache="java">
+
+<details>
+<summary>Tipp zu ueberallFrei()</summary>
+
+Du brauchst eine Variable, in der du dir merkst, ob bis jetzt überall frei war. Am Anfang hat sie den Wert `true`. Sobald irgendwo nicht frei ist, änderst du den Wert auf `false`.
+
+</details>
+
+</Nur>
+
+<Nur sprache="python">
+
+<details>
+<summary>Tipp zu ueberallFrei()</summary>
+
+Du brauchst eine Variable, in der du dir merkst, ob bis jetzt überall frei war. Am Anfang hat sie den Wert `True`. Sobald irgendwo nicht frei ist, änderst du den Wert auf `False`.
+
+</details>
+
+</Nur>
+
+<details>
+<summary>Tipp zu einKornProFeldBisMauer()</summary>
+
+Wie bekommst du „genau ein Korn“ hin, wenn du nicht weißt, wie viele schon daliegen? Vielleicht erst mal aufräumen …
+
+</details>

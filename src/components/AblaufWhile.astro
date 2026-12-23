@@ -1,0 +1,61 @@
+---
+// Ablaufdiagramm zur while-Schleife (Seite „Die while-Schleife“)
+---
+
+<svg class="not-content" viewBox="0 0 460 330" role="img" aria-label="Ablauf: Die Bedingung vornFrei() wird geprüft. Ist sie wahr, wird vor() ausgeführt und die Bedingung erneut geprüft. Ist sie falsch, geht es hinter der Schleife weiter.">
+	<defs>
+		<marker id="while-pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z"></path></marker>
+	</defs>
+	<g class="linie">
+		<path d="M130 44V76"></path>
+		<path d="M130 164V214"></path>
+		<path d="M60 238H22V120H34"></path>
+		<path d="M226 120H352V264"></path>
+	</g>
+	<rect x="75" y="8" width="110" height="36" rx="18"></rect>
+	<path class="frage" d="M130 78 224 120 130 162 36 120z"></path>
+	<rect x="62" y="216" width="136" height="44" rx="4"></rect>
+	<rect x="252" y="266" width="200" height="44" rx="22"></rect>
+	<text x="130" y="31">Start</text>
+	<text class="code" x="130" y="125">vornFrei()?</text>
+	<text class="code" x="130" y="243"><tspan>vor()</tspan></text>
+	<text x="352" y="293">hinter der Schleife</text>
+	<text class="links" x="140" y="194">wahr</text>
+	<text class="links" x="236" y="110">falsch</text>
+</svg>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		max-width: 30rem;
+		height: auto;
+		margin-block: 1.5rem;
+	}
+	rect,
+	.frage {
+		fill: var(--sl-color-accent-low);
+		stroke: var(--sl-color-text-accent);
+		stroke-width: 2;
+	}
+	.linie path {
+		fill: none;
+		stroke: var(--text);
+		stroke-width: 2;
+		marker-end: url(#while-pfeil);
+	}
+	marker path {
+		fill: var(--text);
+	}
+	text {
+		fill: var(--text);
+		font: 600 16px var(--schrift-text);
+		text-anchor: middle;
+	}
+	.code {
+		font: 600 15px var(--schrift-code);
+	}
+	.links {
+		text-anchor: start;
+	}
+</style>

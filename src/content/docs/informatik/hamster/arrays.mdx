@@ -1,0 +1,1363 @@
+---
+title: "Arrays: Der Vorratsschrank"
+description: "Viele Werte in einer Variablen speichern: Arrays in Java, Listen in Python."
+sidebar:
+  label: "8 · Arrays: Der Vorratsschrank"
+  order: 8
+---
+
+import Sprachwahl from '../../../../components/Sprachwahl.astro';
+import Nur from '../../../../components/Nur.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import PythonHamster from '../../../../components/PythonHamster.astro';
+
+{/* Startcode der Spielfelder. Steht hier oben, weil weiter unten die Einrückung verloren ginge. */}
+
+export const codeListe = `def vorrat():
+    schrank = [3, 0, 5, 2, 7]
+    return schrank[2]
+
+print(vorrat())`;
+
+export const codeBuch = `def koernerZaehlen():
+    reihe = [0] * 5
+    # Schreibe hier weiter
+    return reihe
+
+print(koernerZaehlen())`;
+
+<Sprachwahl />
+
+<Nur sprache="java">
+
+:::tip[Lernziele]
+- Du weißt, was ein Array ist.
+- Du kannst in Java ein Array anlegen – mit Werten oder leer mit `new`.
+- Du kannst mit dem **Index** einen Wert herausholen und ändern.
+- Du weißt, dass die Zählung bei **0** beginnt.
+- Profis: Du kannst mit einer `while`-Schleife durch ein ganzes Array laufen.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::tip[Lernziele]
+- Du weißt, was ein Array ist und dass du dafür in Python eine **Liste** benutzt.
+- Du kannst eine Liste anlegen – mit Werten oder mit Startwerten.
+- Du kannst mit dem **Index** einen Wert herausholen und ändern.
+- Du weißt, dass die Zählung bei **0** beginnt.
+- Profis: Du kannst mit einer `while`-Schleife durch eine ganze Liste laufen.
+:::
+
+</Nur>
+
+## Kurz wiederholt: Datentypen
+
+<Nur sprache="java">
+
+Eine Variable ist ein Merkzettel. Der **Datentyp** legt fest, was draufpasst:
+
+| Datentyp | Was passt rein? | Beispiel |
+| --- | --- | --- |
+| `int` | ganze Zahlen | `int koerner = 5;` |
+| `double` | Kommazahlen | `double gewicht = 0.25;` |
+| `boolean` | wahr oder falsch | `boolean mauerDa = true;` |
+| `char` | ein einzelnes Zeichen | `char buchstabe = 'H';` |
+| `String` | Text | `String name = "Willi";` |
+
+</Nur>
+
+<Nur sprache="python">
+
+Eine Variable ist ein Merkzettel. Jeder Wert darauf hat einen **Datentyp**. Python erkennt ihn selbst:
+
+| Datentyp | Was ist das? | Beispiel |
+| --- | --- | --- |
+| `int` | ganze Zahlen | `koerner = 5` |
+| `float` | Kommazahlen | `gewicht = 0.25` |
+| `bool` | wahr oder falsch | `mauerDa = True` |
+| `str` | Text, auch ein einzelnes Zeichen | `name = "Willi"` |
+
+</Nur>
+
+Auf einen Merkzettel passt aber immer nur **ein** Wert.
+
+## Das Problem: Zu viele Merkzettel
+
+Der Hamster hat einen Vorratsschrank mit 5 Fächern. Er will sich merken, wie viele Körner in jedem Fach liegen. Mit normalen Variablen bräuchte er:
+
+<Nur sprache="java">
+
+```java
+int fach0 = 3;
+int fach1 = 0;
+int fach2 = 5;
+int fach3 = 2;
+int fach4 = 7;
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+fach0 = 3
+fach1 = 0
+fach2 = 5
+fach3 = 2
+fach4 = 7
+```
+
+</Nur>
+
+Das geht noch. Aber was, wenn der Schrank **100 Fächer** hat? 😩
+
+## Die Lösung: ein Array
+
+<Nur sprache="java">
+
+Ein **Array** ist wie ein Schrank mit nummerierten Fächern. Alle Werte stecken in **einer** Variablen:
+
+```java
+int[] schrank = {3, 0, 5, 2, 7};
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+Ein **Array** ist wie ein Schrank mit nummerierten Fächern. In Python heißt so ein Schrank **Liste**. Alle Werte stecken in **einer** Variablen:
+
+```python
+schrank = [3, 0, 5, 2, 7]
+```
+
+</Nur>
+
+So sieht der Schrank aus:
+
+| Index (Fachnummer) | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| **Wert** | 3 | 0 | 5 | 2 | 7 |
+
+:::caution[Achtung: Die Zählung beginnt bei 0!]
+Das **erste** Fach hat die Nummer **0**, nicht 1. Bei 5 Fächern ist das letzte Fach also Nummer **4**.
+:::
+
+## Ein Array anlegen
+
+<Nur sprache="java">
+
+Es gibt zwei Wege, ein Array anzulegen.
+
+</Nur>
+
+<Nur sprache="python">
+
+Es gibt zwei Wege, eine Liste anzulegen.
+
+</Nur>
+
+### Weg 1: Du kennst die Werte schon
+
+<Nur sprache="java">
+
+Dann schreibst du sie direkt in geschweifte Klammern:
+
+```java
+int[] schrank = {3, 0, 5, 2, 7};
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+Dann schreibst du sie direkt in eckige Klammern:
+
+```python
+schrank = [3, 0, 5, 2, 7]
+```
+
+</Nur>
+
+So liest man die Zeile:
+
+<Nur sprache="java">
+
+| Teil | Bedeutung |
+| --- | --- |
+| `int` | Datentyp der Werte in den Fächern |
+| `[]` | „Es ist ein Array, also viele Fächer“ |
+| `schrank` | Name des Arrays (den denkst du dir aus) |
+| `= {3, 0, 5, 2, 7}` | die Werte, getrennt durch Kommas. Java zählt selbst: 5 Werte → 5 Fächer |
+
+</Nur>
+
+<Nur sprache="python">
+
+| Teil | Bedeutung |
+| --- | --- |
+| `schrank` | Name der Liste (den denkst du dir aus) |
+| `=` | Zuweisung, wie bei jeder Variablen |
+| `[3, 0, 5, 2, 7]` | die Werte in eckigen Klammern, getrennt durch Kommas. 5 Werte → 5 Fächer |
+
+</Nur>
+
+Weitere Beispiele:
+
+<Nur sprache="java">
+
+```java
+double[] preise = {0.25, 0.50, 0.75};
+String[] freunde = {"Paul", "Mia", "Ben"};
+boolean[] mauerDa = {false, true, false};
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+preise = [0.25, 0.50, 0.75]
+freunde = ["Paul", "Mia", "Ben"]
+mauerDa = [False, True, False]
+```
+
+</Nur>
+
+### Weg 2: Du weißt nur, wie viele Fächer du brauchst
+
+<Nur sprache="java">
+
+Dann legst du einen **leeren** Schrank mit `new` an und füllst ihn später:
+
+```java
+int[] schrank = new int[5];   // 5 Fächer, alle noch leer
+schrank[0] = 3;
+schrank[1] = 8;
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+Dann legst du einen Schrank an, in dem überall derselbe **Startwert** steht, und füllst ihn später:
+
+```python
+schrank = [0] * 5   # 5 Fächer, in jedem steht eine 0
+schrank[0] = 3
+schrank[1] = 8
+```
+
+</Nur>
+
+| Index | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| **Wert** | 3 | 8 | 0 | 0 | 0 |
+
+<Nur sprache="java">
+
+„Leer“ heißt: In jedem Fach steht ein **Startwert**. Bei `int` ist das `0`, bei `double` `0.0`, bei `boolean` `false`. Bei `String` steht dort `null` – das heißt „hier ist noch gar nichts“.
+
+:::caution[Die Größe ist fest]
+Ein Array kann nicht wachsen oder schrumpfen. Wenn du `new int[5]` schreibst, hat es für immer 5 Fächer.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+Den Startwert suchst du dir selbst aus: Für Zahlen passt `0`, für Ja/Nein-Werte `False` und für Texte `""` (ein leerer Text).
+
+:::note[Listen können wachsen]
+Ein Array in Java hat immer gleich viele Fächer. Eine Python-Liste kann wachsen: `schrank.append(4)` hängt hinten ein neues Fach mit dem Wert 4 an.
+:::
+
+</Nur>
+
+### Wie viele Fächer hat ein Array?
+
+<Nur sprache="java">
+
+Das verrät dir `.length` (ohne Klammern!):
+
+```java
+int[] schrank = {3, 0, 5, 2, 7};
+int anzahl = schrank.length;   // 5
+```
+
+Das letzte Fach hat also immer den Index `schrank.length - 1`.
+
+<Frage>
+
+Welche Zeile legt einen leeren Schrank mit **10** Fächern für Kommazahlen an?
+
+<Antwort feedback="new braucht eckige Klammern mit der Anzahl, keine runden.">`double[] lager = new double(10);`</Antwort>
+<Antwort richtig>`double[] lager = new double[10];`</Antwort>
+<Antwort feedback="Hier steht nur ein einziger Wert, die 10, im Array. Das Array hat also 1 Fach.">`double[] lager = {10};`</Antwort>
+<Antwort feedback="Vorne fehlen die eckigen Klammern – so ist es kein Array.">`double lager = new double[10];`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was gibt diese Methode zurück?
+
+```java
+public int leererSchrank()
+{
+    int[] schrank = new int[5];
+    schrank[0] = 3;
+    schrank[1] = 8;
+    return schrank[0] + schrank[1] + schrank[4];
+}
+```
+
+<Antwort richtig feedback="Genau: 3 + 8 + 0. In Fach 4 steht noch der Startwert 0.">11</Antwort>
+<Antwort feedback="Fach 4 wurde nie gefüllt – es stürzt nicht ab, dort steht der Startwert.">Fehler, weil Fach 4 leer ist</Antwort>
+<Antwort feedback="Fach 4 gibt es: Bei 5 Fächern gehen die Nummern von 0 bis 4.">Fehler, weil es Fach 4 nicht gibt</Antwort>
+<Antwort feedback="Rechne nochmal: 3 + 8 + ?">15</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+Das verrät dir `len()`. Der Name der Liste kommt in die Klammern:
+
+```python
+schrank = [3, 0, 5, 2, 7]
+anzahl = len(schrank)   # 5
+```
+
+Das letzte Fach hat also immer den Index `len(schrank) - 1`.
+
+<Frage>
+
+Welche Zeile legt einen Schrank mit **10** Fächern an, in denen überall `0.0` steht?
+
+<Antwort feedback="Vertauscht: Zuerst kommt der Startwert, dann die Anzahl.">`lager = [10] * 0.0`</Antwort>
+<Antwort richtig>`lager = [0.0] * 10`</Antwort>
+<Antwort feedback="Hier steht nur ein einziger Wert, die 10, in der Liste. Sie hat also 1 Fach.">`lager = [10]`</Antwort>
+<Antwort feedback="Die eckigen Klammern fehlen – so ist es nur eine Rechnung.">`lager = 0.0 * 10`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was gibt diese Methode zurück?
+
+```python
+def leererSchrank():
+    schrank = [0] * 5
+    schrank[0] = 3
+    schrank[1] = 8
+    return schrank[0] + schrank[1] + schrank[4]
+```
+
+<Antwort richtig feedback="Genau: 3 + 8 + 0. In Fach 4 steht noch der Startwert 0.">11</Antwort>
+<Antwort feedback="Fach 4 wurde nie geändert – es stürzt nicht ab, dort steht der Startwert.">Fehler, weil Fach 4 leer ist</Antwort>
+<Antwort feedback="Fach 4 gibt es: Bei 5 Fächern gehen die Nummern von 0 bis 4.">Fehler, weil es Fach 4 nicht gibt</Antwort>
+<Antwort feedback="Rechne nochmal: 3 + 8 + ?">15</Antwort>
+
+</Frage>
+
+</Nur>
+
+## Einen Wert herausholen
+
+<Nur sprache="java">
+
+Mit eckigen Klammern und der Fachnummer holst du einen Wert aus dem Array:
+
+```java
+public int vorrat()
+{
+    int[] schrank = {3, 0, 5, 2, 7};
+    return schrank[2];
+}
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+Mit eckigen Klammern und der Fachnummer holst du einen Wert aus der Liste:
+
+```python
+def vorrat():
+    schrank = [3, 0, 5, 2, 7]
+    return schrank[2]
+```
+
+</Nur>
+
+<Frage>
+
+Was gibt `vorrat()` zurück?
+
+<Antwort feedback="Fast! Die 0 steht in Fach 1. Denk dran: Das erste Fach hat die Nummer 0.">0</Antwort>
+<Antwort richtig feedback="Genau! Fach 0 → 3, Fach 1 → 0, Fach 2 → 5.">5</Antwort>
+<Antwort feedback="2 ist die Fachnummer, nicht der Inhalt.">2</Antwort>
+
+</Frage>
+
+Mit den Werten kannst du ganz normal rechnen:
+
+<Nur sprache="java">
+
+```java
+public int ersteZwei()
+{
+    int[] schrank = {3, 0, 5, 2, 7};
+    return schrank[0] + schrank[1];
+}
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+def ersteZwei():
+    schrank = [3, 0, 5, 2, 7]
+    return schrank[0] + schrank[1]
+```
+
+</Nur>
+
+<Frage>
+
+Was gibt `ersteZwei()` zurück?
+
+<Antwort richtig feedback="Richtig: 3 + 0 = 3.">3</Antwort>
+<Antwort feedback="Das wären Fach 1 und Fach 2 (0 + 5). Gefragt sind Fach 0 und Fach 1.">5</Antwort>
+<Antwort feedback="Es werden die Werte addiert, nicht die Fachnummern.">1</Antwort>
+
+</Frage>
+
+## Einen Wert ändern
+
+Der Hamster legt Körner nach. Dafür schreibst du einen neuen Wert in ein Fach. Das ist eine ganz normale **Zuweisung**:
+
+<Nur sprache="java">
+
+```java
+public int nachfuellen()
+{
+    int[] schrank = {3, 0, 5, 2, 7};
+    schrank[1] = 4;
+    return schrank[1];
+}
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+def nachfuellen():
+    schrank = [3, 0, 5, 2, 7]
+    schrank[1] = 4
+    return schrank[1]
+```
+
+</Nur>
+
+Vorher lag in Fach 1 eine 0, jetzt eine 4. Der alte Wert ist überschrieben, genau wie bei einer normalen Variablen.
+
+| Index | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| **vorher** | 3 | 0 | 5 | 2 | 7 |
+| **nachher** | 3 | **4** | 5 | 2 | 7 |
+
+## Arrays mit Text
+
+<Nur sprache="java">
+
+Arrays gibt es für jeden Datentyp, zum Beispiel auch für `String`:
+
+```java
+public String lieblingsessen()
+{
+    String[] essen = {"Nüsse", "Körner", "Apfel"};
+    return essen[1];
+}
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+Eine Liste kann auch Texte enthalten:
+
+```python
+def lieblingsessen():
+    essen = ["Nüsse", "Körner", "Apfel"]
+    return essen[1]
+```
+
+</Nur>
+
+<Frage>
+
+Was gibt `lieblingsessen()` zurück?
+
+<Antwort feedback="Nüsse liegen in Fach 0.">"Nüsse"</Antwort>
+<Antwort richtig feedback="Genau!">"Körner"</Antwort>
+<Antwort feedback="Der Apfel liegt in Fach 2.">"Apfel"</Antwort>
+
+</Frage>
+
+<Nur sprache="java">
+
+:::caution[Alle Fächer haben denselben Datentyp]
+In ein `int[]` passen nur ganze Zahlen, in ein `String[]` nur Texte. Mischen geht nicht!
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Mischen geht, ist aber selten sinnvoll]
+In Java haben alle Fächer denselben Datentyp. Eine Python-Liste darf verschiedene Typen mischen. Übersichtlicher bleibt es, wenn in allen Fächern dasselbe steht, also nur Zahlen oder nur Texte.
+:::
+
+</Nur>
+
+## Was passiert bei einem Fach, das es nicht gibt?
+
+<Nur sprache="java">
+
+```java
+public int fehler()
+{
+    int[] schrank = {3, 0, 5, 2, 7};
+    return schrank[5];
+}
+```
+
+Der Schrank hat 5 Fächer, Nummer 0 bis 4. Fach 5 gibt es nicht! Das Programm lässt sich zwar kompilieren, stürzt aber beim Ausführen ab:
+
+```
+java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 5
+```
+
+Übersetzt: „Index 5 liegt außerhalb der Grenzen bei Länge 5.“
+
+:::note[Merke: Arrays]
+- Ein **Array** speichert **mehrere Werte vom gleichen Datentyp** in einer Variablen.
+- **Anlegen mit Werten:** `int[] schrank = {3, 0, 5};`
+- **Leer anlegen:** `int[] schrank = new int[3];` → 3 Fächer, alle mit 0
+- **Lesen:** `schrank[0]` → holt den Wert aus Fach 0
+- **Ändern:** `schrank[0] = 9;` → schreibt 9 in Fach 0
+- **Länge:** `schrank.length` → Anzahl der Fächer
+- Die Fachnummer heißt **Index**. Die Zählung beginnt bei **0**, das letzte Fach hat die Nummer `length - 1`.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+def fehler():
+    schrank = [3, 0, 5, 2, 7]
+    return schrank[5]
+```
+
+Der Schrank hat 5 Fächer, Nummer 0 bis 4. Fach 5 gibt es nicht! Das Programm startet zwar, bricht aber an dieser Stelle ab:
+
+```
+IndexError: list index out of range
+```
+
+Übersetzt: „Der Index der Liste liegt außerhalb des Bereichs.“
+
+:::note[Merke: Listen]
+- Eine **Liste** speichert **mehrere Werte** in einer Variablen.
+- **Anlegen mit Werten:** `schrank = [3, 0, 5]`
+- **Anlegen mit Startwert:** `schrank = [0] * 3` → 3 Fächer, alle mit 0
+- **Lesen:** `schrank[0]` → holt den Wert aus Fach 0
+- **Ändern:** `schrank[0] = 9` → schreibt 9 in Fach 0
+- **Länge:** `len(schrank)` → Anzahl der Fächer
+- Die Fachnummer heißt **Index**. Die Zählung beginnt bei **0**, das letzte Fach hat die Nummer `len(schrank) - 1`.
+:::
+
+</Nur>
+
+## Teste dich
+
+<Nur sprache="java">
+
+<Frage>
+
+Welche Zeile legt ein Array mit drei Kommazahlen an?
+
+<Antwort feedback="In ein int-Array passen nur ganze Zahlen.">`int[] gewichte = {0.5, 1.2, 0.8};`</Antwort>
+<Antwort richtig>`double[] gewichte = {0.5, 1.2, 0.8};`</Antwort>
+<Antwort feedback="Die eckigen Klammern fehlen – so wäre es nur eine einzelne Variable.">`double gewichte = {0.5, 1.2, 0.8};`</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Welche Zeile legt eine Liste mit drei Kommazahlen an?
+
+<Antwort feedback="Kommazahlen schreibst du mit Punkt. So sind es sechs ganze Zahlen.">`gewichte = [0,5, 1,2, 0,8]`</Antwort>
+<Antwort richtig>`gewichte = [0.5, 1.2, 0.8]`</Antwort>
+<Antwort feedback="Das ist eine Rechnung. In der Variablen steht danach nur eine einzige Zahl.">`gewichte = 0.5 + 1.2 + 0.8`</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Frage>
+
+Ein Array hat **8** Fächer. Welchen Index hat das **letzte** Fach?
+
+<Antwort feedback="Fach 8 gibt es nicht – das gäbe einen Absturz.">8</Antwort>
+<Antwort richtig feedback="Genau: 0 bis 7 sind 8 Fächer.">7</Antwort>
+<Antwort feedback="Das wäre das erste Fach.">0</Antwort>
+
+</Frage>
+
+<Nur sprache="java">
+
+<Frage>
+
+Was steht nach diesen Zeilen in `zahlen[0]`?
+
+```java
+int[] zahlen = {4, 8, 15};
+zahlen[0] = zahlen[2] - zahlen[1];
+```
+
+<Antwort feedback="Die 4 wird überschrieben.">4</Antwort>
+<Antwort richtig feedback="Richtig: 15 − 8 = 7. Erst wird rechts gerechnet, dann landet das Ergebnis in Fach 0.">7</Antwort>
+<Antwort feedback="Rechne mit den Werten, nicht mit den Fachnummern: zahlen[2] ist 15, zahlen[1] ist 8.">1</Antwort>
+
+</Frage>
+
+<Frage>
+
+`String[] freunde = {"Paul", "Mia", "Ben"};` – Was liefert `freunde[3]`?
+
+<Antwort feedback="Ben steht in Fach 2.">"Ben"</Antwort>
+<Antwort feedback="Paul steht in Fach 0.">"Paul"</Antwort>
+<Antwort richtig feedback="Genau! Es gibt nur die Fächer 0, 1 und 2.">Einen Fehler (`ArrayIndexOutOfBoundsException`)</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Was steht nach diesen Zeilen in `zahlen[0]`?
+
+```python
+zahlen = [4, 8, 15]
+zahlen[0] = zahlen[2] - zahlen[1]
+```
+
+<Antwort feedback="Die 4 wird überschrieben.">4</Antwort>
+<Antwort richtig feedback="Richtig: 15 − 8 = 7. Erst wird rechts gerechnet, dann landet das Ergebnis in Fach 0.">7</Antwort>
+<Antwort feedback="Rechne mit den Werten, nicht mit den Fachnummern: zahlen[2] ist 15, zahlen[1] ist 8.">1</Antwort>
+
+</Frage>
+
+<Frage>
+
+`freunde = ["Paul", "Mia", "Ben"]` – Was liefert `freunde[3]`?
+
+<Antwort feedback="Ben steht in Fach 2.">"Ben"</Antwort>
+<Antwort feedback="Paul steht in Fach 0.">"Paul"</Antwort>
+<Antwort richtig feedback="Genau! Es gibt nur die Fächer 0, 1 und 2.">Einen Fehler (`IndexError`)</Antwort>
+
+</Frage>
+
+</Nur>
+
+## Aufgaben ⭐
+
+<Nur sprache="java">
+
+:::note[Aufgaben in Greenfoot]
+Schreibe die Methoden in deine Hamster-Klasse. Aufrufen kannst du sie mit Rechtsklick auf den Hamster.
+
+1. Schreibe `vorrat()` von oben ab und probiere es aus. Ändere dann die Fachnummer so, dass die **7** zurückgegeben wird.
+2. Schreibe eine Methode `public int summeAlle()`, die alle Körner im Schrank `{3, 0, 5, 2, 7}` zusammenzählt. (Ergebnis: 17)
+3. Schreibe eine Methode `public String freundeHallo()`, die mit dem Array `{"Paul", "Mia", "Ben"}` den Text `"Hallo Ben!"` zurückgibt. Tipp: Texte verbindest du mit `+`.
+4. Provoziere absichtlich den Fehler mit einem Fach, das es nicht gibt. Was steht in der Fehlermeldung?
+5. Lege mit `new` ein leeres `String[]` mit 3 Fächern an. Schreibe in jedes Fach den Namen einer Person aus deiner Klasse und gib das letzte Fach zurück. Benutze dafür `.length`!
+6. Lege ein `boolean[]` an, in dem du dir für drei Felder merkst, ob dort eine Mauer ist. Gib den Wert für das mittlere Feld zurück.
+:::
+
+<details>
+<summary>Lösung Aufgabe 1</summary>
+
+```java
+public int vorrat()
+{
+    int[] schrank = {3, 0, 5, 2, 7};
+    return schrank[4];
+}
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 2</summary>
+
+```java
+public int summeAlle()
+{
+    int[] schrank = {3, 0, 5, 2, 7};
+    return schrank[0] + schrank[1] + schrank[2] + schrank[3] + schrank[4];
+}
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 3</summary>
+
+```java
+public String freundeHallo()
+{
+    String[] freunde = {"Paul", "Mia", "Ben"};
+    return "Hallo " + freunde[2] + "!";
+}
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 5</summary>
+
+```java
+public String klasse()
+{
+    String[] namen = new String[3];
+    namen[0] = "Lea";
+    namen[1] = "Ali";
+    namen[2] = "Tom";
+    return namen[namen.length - 1];
+}
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 6</summary>
+
+```java
+public boolean mitteMauer()
+{
+    boolean[] mauerDa = {false, true, false};
+    return mauerDa[1];
+}
+```
+
+</details>
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Aufgaben]
+Schreibe die Methoden auf dem Spielfeld unten. Das Ergebnis zeigst du mit `print()` an.
+
+1. Schreibe `vorrat()` von oben ab und probiere es aus. Ändere dann die Fachnummer so, dass die **7** zurückgegeben wird.
+2. Schreibe eine Methode `summeAlle()`, die alle Körner im Schrank `[3, 0, 5, 2, 7]` zusammenzählt. (Ergebnis: 17)
+3. Schreibe eine Methode `freundeHallo()`, die mit der Liste `["Paul", "Mia", "Ben"]` den Text `"Hallo Ben!"` zurückgibt. Tipp: Texte verbindest du mit `+`.
+4. Provoziere absichtlich den Fehler mit einem Fach, das es nicht gibt. Was steht in der Fehlermeldung?
+5. Lege mit `[""] * 3` eine Liste mit 3 leeren Texten an. Schreibe in jedes Fach den Namen einer Person aus deiner Klasse und gib das letzte Fach zurück. Benutze dafür `len()`!
+6. Lege eine Liste an, in der du dir mit `True` und `False` für drei Felder merkst, ob dort eine Mauer ist. Gib den Wert für das mittlere Feld zurück.
+:::
+
+<PythonHamster
+	id="liste"
+	welt={`
+		########
+		#>.....#
+		########
+	`}
+	code={codeListe}
+/>
+
+<details>
+<summary>Lösung Aufgabe 1</summary>
+
+```python
+def vorrat():
+    schrank = [3, 0, 5, 2, 7]
+    return schrank[4]
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 2</summary>
+
+```python
+def summeAlle():
+    schrank = [3, 0, 5, 2, 7]
+    return schrank[0] + schrank[1] + schrank[2] + schrank[3] + schrank[4]
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 3</summary>
+
+```python
+def freundeHallo():
+    freunde = ["Paul", "Mia", "Ben"]
+    return "Hallo " + freunde[2] + "!"
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 5</summary>
+
+```python
+def klasse():
+    namen = [""] * 3
+    namen[0] = "Lea"
+    namen[1] = "Ali"
+    namen[2] = "Tom"
+    return namen[len(namen) - 1]
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 6</summary>
+
+```python
+def mitteMauer():
+    mauerDa = [False, True, False]
+    return mauerDa[1]
+```
+
+</details>
+
+</Nur>
+
+## Für Profis: Arrays und die while-Schleife
+
+Bei Aufgabe 2 musstest du jedes Fach einzeln hinschreiben. Bei 100 Fächern wäre das ganz schön mühsam. Mit einer `while`-Schleife kann der Hamster **ein Fach nach dem anderen** abarbeiten. Dafür braucht er eine Zählvariable `i`, die die Fachnummer ist:
+
+<Nur sprache="java">
+
+```java
+public int summe()
+{
+    int[] schrank = {3, 0, 5, 2, 7};
+    int summe = 0;
+    int i = 0;                        // bei Fach 0 anfangen
+    while (i < schrank.length)        // solange es das Fach i gibt
+    {
+        summe = summe + schrank[i];   // Fach i dazuzählen
+        i = i + 1;                    // zum nächsten Fach
+    }
+    return summe;
+}
+```
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+def summe():
+    schrank = [3, 0, 5, 2, 7]
+    summe = 0
+    i = 0                        # bei Fach 0 anfangen
+    while i < len(schrank):        # solange es das Fach i gibt
+        summe = summe + schrank[i]   # Fach i dazuzählen
+        i = i + 1                    # zum nächsten Fach
+    return summe
+```
+
+</Nur>
+
+So läuft das ab:
+
+| Durchlauf | `i` | `schrank[i]` | `summe` danach |
+| --- | --- | --- | --- |
+| 1 | 0 | 3 | 3 |
+| 2 | 1 | 0 | 3 |
+| 3 | 2 | 5 | 8 |
+| 4 | 3 | 2 | 10 |
+| 5 | 4 | 7 | 17 |
+| – | 5 | Schleife endet, weil 5 \< 5 falsch ist | |
+
+<Nur sprache="java">
+
+:::tip[Das Muster zum Merken]
+```java
+int i = 0;
+while (i < array.length)
+{
+    // hier etwas mit array[i] machen
+    i = i + 1;
+}
+```
+
+Warum `<` und nicht `<=`? Bei `i <= schrank.length` würde die Schleife auch mit `i = 5` laufen – und Fach 5 gibt es nicht!
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::tip[Das Muster zum Merken]
+```python
+i = 0
+while i < len(liste):
+    # hier etwas mit liste[i] machen
+    i = i + 1
+```
+
+Warum `<` und nicht `<=`? Bei `i <= len(schrank)` würde die Schleife auch mit `i = 5` laufen – und Fach 5 gibt es nicht!
+:::
+
+</Nur>
+
+Das Schöne: Die Methode funktioniert jetzt für **jeden** Schrank, egal ob er 5 oder 500 Fächer hat.
+
+<Nur sprache="java">
+
+<Frage>
+
+Was gibt diese Methode zurück? (Achtung, genau hinschauen!)
+
+```java
+int[] z = {2, 4, 6, 8};
+int ergebnis = 0;
+int i = 1;
+while (i < z.length)
+{
+    ergebnis = ergebnis + z[i];
+    i = i + 2;
+}
+return ergebnis;
+```
+
+<Antwort feedback="Das wäre die Summe aller Fächer. Hier fängt i aber bei 1 an und springt in Zweierschritten.">20</Antwort>
+<Antwort richtig feedback="Genau: i ist erst 1, dann 3, dann 5 → Schluss. Also z[1] + z[3] = 4 + 8.">12</Antwort>
+<Antwort feedback="Das wären Fach 0 und Fach 2. i fängt aber bei 1 an.">8</Antwort>
+<Antwort feedback="Die Schleife hört rechtzeitig auf: Bei i = 5 ist 5 < 4 falsch.">Fehler, weil Fach 5 nicht existiert</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was passiert, wenn man in `summe()` die Zeile `i = i + 1;` vergisst?
+
+<Antwort feedback="Ohne i = i + 1 bleibt i für immer 0.">Es kommt trotzdem 17 heraus.</Antwort>
+<Antwort richtig feedback="Richtig: i bleibt 0, die Bedingung ist immer wahr – eine Endlosschleife.">Die Schleife hört nie auf.</Antwort>
+<Antwort feedback="Fach 5 wird nie erreicht, weil i gar nicht wächst.">Es gibt eine ArrayIndexOutOfBoundsException.</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Was gibt diese Methode zurück? (Achtung, genau hinschauen!)
+
+```python
+z = [2, 4, 6, 8]
+ergebnis = 0
+i = 1
+while i < len(z):
+    ergebnis = ergebnis + z[i]
+    i = i + 2
+return ergebnis
+```
+
+<Antwort feedback="Das wäre die Summe aller Fächer. Hier fängt i aber bei 1 an und springt in Zweierschritten.">20</Antwort>
+<Antwort richtig feedback="Genau: i ist erst 1, dann 3, dann 5 → Schluss. Also z[1] + z[3] = 4 + 8.">12</Antwort>
+<Antwort feedback="Das wären Fach 0 und Fach 2. i fängt aber bei 1 an.">8</Antwort>
+<Antwort feedback="Die Schleife hört rechtzeitig auf: Bei i = 5 ist 5 < 4 falsch.">Fehler, weil Fach 5 nicht existiert</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was passiert, wenn man in `summe()` die Zeile `i = i + 1` vergisst?
+
+<Antwort feedback="Ohne i = i + 1 bleibt i für immer 0.">Es kommt trotzdem 17 heraus.</Antwort>
+<Antwort richtig feedback="Richtig: i bleibt 0, die Bedingung ist immer wahr – eine Endlosschleife.">Die Schleife hört nie auf.</Antwort>
+<Antwort feedback="Fach 5 wird nie erreicht, weil i gar nicht wächst.">Es gibt einen `IndexError`.</Antwort>
+
+</Frage>
+
+</Nur>
+
+## Aufgaben ⭐⭐ und ⭐⭐⭐
+
+<Nur sprache="java">
+
+:::note[Schwierigere Aufgaben]
+**⭐⭐ 7. Leere Fächer zählen:** Schreibe `public int zaehleLeere()`. Sie zählt, wie viele Fächer im Schrank `{3, 0, 5, 0, 7, 0, 1}` leer sind (also 0 enthalten). Ergebnis: 3
+
+**⭐⭐ 8. Der größte Vorrat:** Schreibe `public int groessterVorrat()`. Sie findet im Schrank `{3, 0, 9, 2, 7}` die größte Zahl. Ergebnis: 9
+
+**⭐⭐ 9. Alles verdoppeln:** Schreibe `public int[] verdoppeln()`. Sie verdoppelt jeden Wert im Schrank `{3, 0, 5, 2, 7}` und gibt das ganze Array zurück. Ergebnis: `{6, 0, 10, 4, 14}`. In Greenfoot kannst du das Ergebnis mit **Inspect** anschauen.
+
+**⭐⭐⭐ 10. Freund suchen:** Schreibe `public int sucheFreund(String name)`. Sie sucht `name` im Array `{"Paul", "Mia", "Ben", "Lea"}` und gibt die Fachnummer zurück. Gibt es den Namen nicht, gibt sie `-1` zurück. Beispiel: `sucheFreund("Ben")` → 2, `sucheFreund("Max")` → -1
+
+**⭐⭐⭐ 11. Rückwärts:** Schreibe `public int[] umdrehen()`. Sie legt mit `new` ein neues Array an, in dem die Werte von `{3, 0, 5, 2, 7}` rückwärts stehen. Ergebnis: `{7, 2, 5, 0, 3}`
+
+**⭐⭐⭐ 12. Der Hamster führt Buch:** Schreibe `public int[] koernerZaehlen()`. Der Hamster untersucht 5 Felder in einer Reihe: sein eigenes Feld und die 4 Felder vor ihm. Auf jedem Feld frisst er alle Körner und schreibt die Anzahl ins passende Fach eines neuen Arrays. Am Ende gibt er das Array zurück. Teste in einer Welt, in der vor dem Hamster mindestens 5 freie Felder sind und unterschiedlich viele Körner liegen.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Schwierigere Aufgaben]
+**⭐⭐ 7. Leere Fächer zählen:** Schreibe `zaehleLeere()`. Sie zählt, wie viele Fächer im Schrank `[3, 0, 5, 0, 7, 0, 1]` leer sind (also 0 enthalten). Ergebnis: 3
+
+**⭐⭐ 8. Der größte Vorrat:** Schreibe `groessterVorrat()`. Sie findet im Schrank `[3, 0, 9, 2, 7]` die größte Zahl. Ergebnis: 9
+
+**⭐⭐ 9. Alles verdoppeln:** Schreibe `verdoppeln()`. Sie verdoppelt jeden Wert im Schrank `[3, 0, 5, 2, 7]` und gibt die ganze Liste zurück. Ergebnis: `[6, 0, 10, 4, 14]`
+
+**⭐⭐⭐ 10. Freund suchen:** Schreibe `sucheFreund(name)`. Sie sucht `name` in der Liste `["Paul", "Mia", "Ben", "Lea"]` und gibt die Fachnummer zurück. Gibt es den Namen nicht, gibt sie `-1` zurück. Beispiel: `sucheFreund("Ben")` → 2, `sucheFreund("Max")` → -1
+
+**⭐⭐⭐ 11. Rückwärts:** Schreibe `umdrehen()`. Sie legt eine neue Liste an, in der die Werte von `[3, 0, 5, 2, 7]` rückwärts stehen. Ergebnis: `[7, 2, 5, 0, 3]`
+
+**⭐⭐⭐ 12. Der Hamster führt Buch:** Schreibe `koernerZaehlen()`. Der Hamster untersucht 5 Felder in einer Reihe: sein eigenes Feld und die 4 Felder vor ihm. Auf jedem Feld frisst er alle Körner und schreibt die Anzahl ins passende Fach einer neuen Liste. Am Ende gibt er die Liste zurück. Auf dem Spielfeld unten ist das Ergebnis `[2, 0, 3, 1, 4]`.
+:::
+
+<PythonHamster
+	id="buch"
+	welt={`
+		#########
+		#>.314..#
+		#########
+	`}
+	code={codeBuch}
+	unterHamster={2}
+/>
+
+</Nur>
+
+<details>
+<summary>Tipp zu 7 (Leere Fächer)</summary>
+
+Nimm eine zweite Variable `leer`, die bei 0 anfängt. Prüfe in der Schleife mit `if`, ob `schrank[i] == 0` ist. Wenn ja: `leer` um 1 erhöhen.
+
+</details>
+
+<details>
+<summary>Tipp zu 8 (Größter Vorrat)</summary>
+
+Merk dir in einer Variablen `groesster` den bisher größten Wert. Am Anfang ist das `schrank[0]`. Dann vergleichst du jedes Fach damit: Ist es größer, wird es der neue `groesster`.
+
+</details>
+
+<Nur sprache="java">
+
+<details>
+<summary>Tipp zu 10 (Freund suchen)</summary>
+
+- Texte vergleichst du in Java **nicht** mit `==`, sondern mit `.equals()`:
+- `if (freunde[i].equals(name))`
+- Hast du den Namen gefunden, kannst du sofort `return i;` schreiben. Wenn die Schleife durchläuft, ohne etwas zu finden, gibst du danach `-1` zurück.
+
+</details>
+
+<details>
+<summary>Tipp zu 11 (Rückwärts)</summary>
+
+Das neue Array legst du mit `new int[schrank.length]` an. Der Wert aus Fach `i` kommt im neuen Array in Fach `schrank.length - 1 - i`. Prüfe das mal für `i = 0`!
+
+</details>
+
+</Nur>
+
+<Nur sprache="python">
+
+<details>
+<summary>Tipp zu 10 (Freund suchen)</summary>
+
+- Texte vergleichst du in Python ganz normal mit `==`: `if freunde[i] == name:`
+- Hast du den Namen gefunden, kannst du sofort `return i` schreiben. Wenn die Schleife durchläuft, ohne etwas zu finden, gibst du danach `-1` zurück.
+
+</details>
+
+<details>
+<summary>Tipp zu 11 (Rückwärts)</summary>
+
+Die neue Liste legst du mit `[0] * len(schrank)` an. Der Wert aus Fach `i` kommt in der neuen Liste in Fach `len(schrank) - 1 - i`. Prüfe das mal für `i = 0`!
+
+</details>
+
+</Nur>
+
+<details>
+<summary>Tipp zu 12 (Buch führen)</summary>
+
+Du brauchst zwei Schleifen ineinander: Die äußere läuft über die 5 Felder (mit `i`), die innere frisst alle Körner auf einem Feld und zählt dabei mit.
+
+</details>
+
+<Nur sprache="java">
+
+<details>
+<summary>Lösung Aufgabe 7</summary>
+
+```java
+public int zaehleLeere()
+{
+    int[] schrank = {3, 0, 5, 0, 7, 0, 1};
+    int leer = 0;
+    int i = 0;
+    while (i < schrank.length)
+    {
+        if (schrank[i] == 0)
+        {
+            leer = leer + 1;
+        }
+        i = i + 1;
+    }
+    return leer;
+}
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 8</summary>
+
+```java
+public int groessterVorrat()
+{
+    int[] schrank = {3, 0, 9, 2, 7};
+    int groesster = schrank[0];
+    int i = 1;
+    while (i < schrank.length)
+    {
+        if (schrank[i] > groesster)
+        {
+            groesster = schrank[i];
+        }
+        i = i + 1;
+    }
+    return groesster;
+}
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 9</summary>
+
+```java
+public int[] verdoppeln()
+{
+    int[] schrank = {3, 0, 5, 2, 7};
+    int i = 0;
+    while (i < schrank.length)
+    {
+        schrank[i] = schrank[i] * 2;
+        i = i + 1;
+    }
+    return schrank;
+}
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 10</summary>
+
+```java
+public int sucheFreund(String name)
+{
+    String[] freunde = {"Paul", "Mia", "Ben", "Lea"};
+    int i = 0;
+    while (i < freunde.length)
+    {
+        if (freunde[i].equals(name))
+        {
+            return i;
+        }
+        i = i + 1;
+    }
+    return -1;
+}
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 11</summary>
+
+```java
+public int[] umdrehen()
+{
+    int[] schrank = {3, 0, 5, 2, 7};
+    int[] neu = new int[schrank.length];
+    int i = 0;
+    while (i < schrank.length)
+    {
+        neu[schrank.length - 1 - i] = schrank[i];
+        i = i + 1;
+    }
+    return neu;
+}
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 12</summary>
+
+```java
+public int[] koernerZaehlen()
+{
+    int[] reihe = new int[5];
+    int i = 0;
+    while (i < 5)
+    {
+        int anzahl = 0;
+        while (kornDa())
+        {
+            nimm();
+            anzahl = anzahl + 1;
+        }
+        reihe[i] = anzahl;
+        vor();
+        i = i + 1;
+    }
+    return reihe;
+}
+```
+Achtung: Nach dem fünften Feld geht der Hamster noch einmal `vor()`. Deshalb braucht er 5 freie Felder vor sich – sonst läuft er gegen die Wand. Wer will, baut ein `if (vornFrei())` vor das `vor()`.
+
+</details>
+
+</Nur>
+
+<Nur sprache="python">
+
+<details>
+<summary>Lösung Aufgabe 7</summary>
+
+```python
+def zaehleLeere():
+    schrank = [3, 0, 5, 0, 7, 0, 1]
+    leer = 0
+    i = 0
+    while i < len(schrank):
+        if schrank[i] == 0:
+            leer = leer + 1
+        i = i + 1
+    return leer
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 8</summary>
+
+```python
+def groessterVorrat():
+    schrank = [3, 0, 9, 2, 7]
+    groesster = schrank[0]
+    i = 1
+    while i < len(schrank):
+        if schrank[i] > groesster:
+            groesster = schrank[i]
+        i = i + 1
+    return groesster
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 9</summary>
+
+```python
+def verdoppeln():
+    schrank = [3, 0, 5, 2, 7]
+    i = 0
+    while i < len(schrank):
+        schrank[i] = schrank[i] * 2
+        i = i + 1
+    return schrank
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 10</summary>
+
+```python
+def sucheFreund(name):
+    freunde = ["Paul", "Mia", "Ben", "Lea"]
+    i = 0
+    while i < len(freunde):
+        if freunde[i] == name:
+            return i
+        i = i + 1
+    return -1
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 11</summary>
+
+```python
+def umdrehen():
+    schrank = [3, 0, 5, 2, 7]
+    neu = [0] * len(schrank)
+    i = 0
+    while i < len(schrank):
+        neu[len(schrank) - 1 - i] = schrank[i]
+        i = i + 1
+    return neu
+```
+
+</details>
+
+<details>
+<summary>Lösung Aufgabe 12</summary>
+
+```python
+def koernerZaehlen():
+    reihe = [0] * 5
+    i = 0
+    while i < 5:
+        anzahl = 0
+        while kornDa():
+            nimm()
+            anzahl = anzahl + 1
+        reihe[i] = anzahl
+        vor()
+        i = i + 1
+    return reihe
+```
+Achtung: Nach dem fünften Feld geht der Hamster noch einmal `vor()`. Deshalb braucht er 5 freie Felder vor sich – sonst läuft er gegen die Wand. Wer will, baut ein `if vornFrei():` vor das `vor()`.
+
+</details>
+
+</Nur>

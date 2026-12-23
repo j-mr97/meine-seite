@@ -21,7 +21,8 @@ export interface Welt {
 
 export class HamsterFehler extends Error {}
 
-export function weltLesen(text: string, maul = 0): Welt {
+/** maul = Körner im Maul, unterHamster = Körner auf dem Startfeld */
+export function weltLesen(text: string, maul = 0, unterHamster = 0): Welt {
 	const zeilen = text.split('\n').map((z) => z.trim()).filter(Boolean);
 	const breite = Math.max(...zeilen.map((z) => z.length));
 	const zeichen = zeilen.flatMap((z) => [...z.padEnd(breite, '#')]);
@@ -36,7 +37,7 @@ export function weltLesen(text: string, maul = 0): Welt {
 			y: Math.floor(ort / breite),
 			winkel: '>v<^'.indexOf(zeichen[ort]) * 90,
 			maul,
-			koerner: zeichen.map((z) => Number(z) || 0),
+			koerner: zeichen.map((z, i) => (i === ort ? unterHamster : Number(z) || 0)),
 		},
 	};
 }
@@ -61,6 +62,8 @@ export function hamsterBefehle(welt: Welt, melde: (z: Zustand) => void) {
 		vornFrei,
 		kornDa: () => z.koerner[feld()] > 0,
 		maulLeer: () => z.maul === 0,
+		getX: () => z.x,
+		getY: () => z.y,
 		vor() {
 			if (!vornFrei()) throw new HamsterFehler('Vor dem Hamster ist kein freies Feld. vor() geht hier nicht.');
 			Object.assign(z, vorne());

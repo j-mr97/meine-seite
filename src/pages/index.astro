@@ -2,6 +2,7 @@
 // Startseite: frei gestaltet, unabhängig vom Starlight-Layout.
 import '../styles/theme.css';
 import FachKachel from '../components/FachKachel.astro';
+import Rechtliches from '../components/Rechtliches.astro';
 ---
 
 <!doctype html>
@@ -53,6 +54,7 @@ import FachKachel from '../components/FachKachel.astro';
 				</svg>
 			</FachKachel>
 		</main>
+		<footer><Rechtliches /></footer>
 	</body>
 </html>
 
@@ -93,6 +95,9 @@ import FachKachel from '../components/FachKachel.astro';
 	header p {
 		margin: 0;
 		font-size: 1.0625rem;
+	}
+	footer {
+		padding: 0.25rem clamp(1.25rem, 4vw, 3rem);
 	}
 	/* Handy: untereinander. Ab iPad-Hochformat: nebeneinander. */
 	main {

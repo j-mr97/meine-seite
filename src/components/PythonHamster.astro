@@ -10,13 +10,15 @@ interface Props {
 	code: string;
 	/** Körner im Maul zu Beginn */
 	maul?: number;
+	/** Körner auf dem Startfeld */
+	unterHamster?: number;
 }
-const { id, welt, code, maul = 0 } = Astro.props;
-const { breite, hoehe, waende } = weltLesen(welt, maul);
+const { id, welt, code, maul = 0, unterHamster = 0 } = Astro.props;
+const { breite, hoehe, waende } = weltLesen(welt);
 const felder = waende.map((wand, i) => ({ wand, x: i % breite, y: Math.floor(i / breite) }));
 ---
 
-<python-hamster class="not-content" id={id} data-welt={welt} data-code={code.trim()} data-maul={maul}>
+<python-hamster class="not-content" id={id} data-welt={welt} data-code={code.trim()} data-maul={maul} data-unter={unterHamster}>
 	<div class="feld">
 		<svg viewBox={`-0.05 -0.05 ${breite + 0.1} ${hoehe + 0.1}`} role="img" aria-label="Spielfeld" style={`max-width: ${breite * 4}rem`}>
 			{
@@ -46,7 +48,7 @@ const felder = waende.map((wand, i) => ({ wand, x: i % breite, y: Math.floor(i /
 		<button type="button" class="original">Code zurücksetzen</button>
 		<label>
 			Tempo
-			<input type="range" min="1" max="10" value="4" autocomplete="off" />
+			<input type="range" min="1" max="30" value="4" autocomplete="off" />
 		</label>
 	</div>
 	<p class="meldung" role="status"></p>
@@ -67,7 +69,11 @@ const felder = waende.map((wand, i) => ({ wand, x: i % breite, y: Math.floor(i /
 	class PythonHamster extends HTMLElement {
 		connectedCallback() {
 			const finde = <T extends Element>(auswahl: string) => this.querySelector<T>(auswahl)!;
-			const welt = weltLesen(this.dataset.welt!, Number(this.dataset.maul));
+			const welt = weltLesen(
+				this.dataset.welt!,
+				Number(this.dataset.maul),
+				Number(this.dataset.unter)
+			);
 			const vorlage = this.dataset.code! + '\n';
 			const schluessel = `hamster:${location.pathname}:${this.id}`;
 			const hamster = finde<SVGGElement>('.hamster');

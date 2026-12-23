@@ -1,0 +1,316 @@
+---
+// Feld zum Schreiben: auf dem Tablet mit dem Stift, am PC mit der Tastatur.
+// Beim Stift scrollt der Finger, bis man ihn zum Schreiben freigibt.
+// Das Geschriebene bleibt nur im Browser dieses Geräts gespeichert.
+interface Props {
+	/** Eindeutiger Name auf der Seite. Darunter wird gespeichert. */
+	id: string;
+	/** Höhe bei einer gedachten Breite von 800 */
+	hoehe?: number;
+	muster?: 'linien' | 'karo';
+	/** Text, der beim Schreiben mit der Tastatur schon dasteht */
+	vorlage?: string;
+}
+const { id, hoehe = 300, muster = 'linien', vorlage = '' } = Astro.props;
+---
+
+<schreib-feld class="not-content" id={id} data-hoehe={hoehe} data-vorlage={vorlage}>
+	<div class="knoepfe art" role="group" aria-label="Womit möchtest du schreiben?">
+		<button type="button" data-art="stift">Tablet: mit Stift</button>
+		<button type="button" data-art="tastatur">PC: mit Tastatur</button>
+	</div>
+	<div class="tastatur"></div>
+	<canvas class={muster} style={`aspect-ratio: 800 / ${hoehe}`} role="img" aria-label="Feld zum Schreiben mit dem Stift"></canvas>
+	<div class="knoepfe werkzeuge">
+		<button type="button" class="stift" aria-pressed="true">Schreiben</button>
+		<button type="button" class="radierer" aria-pressed="false">Radierer</button>
+		<button type="button" class="zurueck" disabled>Rückgängig</button>
+		<button type="button" class="leeren">Alles löschen</button>
+		<button type="button" class="finger" aria-pressed="false">Mit Finger schreiben</button>
+	</div>
+</schreib-feld>
+
+<script>
+	import { minimalSetup } from 'codemirror';
+	import { EditorView, keymap, lineNumbers } from '@codemirror/view';
+	import { indentWithTab } from '@codemirror/commands';
+	import { indentUnit } from '@codemirror/language';
+
+	/** Ein Strich: x, y, Dicke, x, y, Dicke, … bei einer gedachten Breite von 800 */
+	type Strich = number[];
+
+	const BREITE = 800;
+	const RADIUS = 12;
+
+	const lesen = (schluessel: string) => {
+		try {
+			return localStorage.getItem(schluessel);
+		} catch {
+			return null;
+		}
+	};
+	const schreiben = (schluessel: string, wert: string) => {
+		try {
+			localStorage.setItem(schluessel, wert);
+		} catch {}
+	};
+
+	// Stift oder Tastatur gilt für alle Felder. Vorauswahl: Geräte mit Touchscreen bekommen den Stift.
+	const artWaehlen = (art: string) => {
+		document.querySelectorAll<HTMLElement>('schreib-feld').forEach((feld) => {
+			feld.dataset.art = art;
+			feld.querySelectorAll<HTMLElement>('[data-art]').forEach((knopf) => {
+				knopf.ariaPressed = String(knopf.dataset.art === art);
+			});
+		});
+	};
+
+	class SchreibFeld extends HTMLElement {
+		connectedCallback() {
+			const finde = <T extends HTMLElement>(auswahl: string) => this.querySelector<T>(auswahl)!;
+			const canvas = finde<HTMLCanvasElement>('canvas');
+			const stift = canvas.getContext('2d')!;
+			const schluessel = `zeichnung:${location.pathname}:${this.id}`;
+			const zurueck = finde<HTMLButtonElement>('.zurueck');
+			const finger = finde('.finger');
+
+			let striche: Strich[] = JSON.parse(lesen(schluessel) ?? '[]');
+			const verlauf: Strich[][] = [];
+			let radieren = false;
+			let aktiv: { zeiger: number; strich?: Strich; vorher: Strich[] } | undefined;
+			let letzterZeiger = '';
+
+			const linie = (s: Strich, ab = 0) => {
+				stift.strokeStyle = '#1a2f8a';
+				stift.lineCap = 'round';
+				for (let i = ab; i < s.length; i += 3) {
+					const v = Math.max(0, i - 3);
+					stift.lineWidth = s[i + 2];
+					stift.beginPath();
+					stift.moveTo(s[v], s[v + 1]);
+					stift.lineTo(s[i], s[i + 1]);
+					stift.stroke();
+				}
+			};
+			const malen = () => {
+				const breite = canvas.clientWidth;
+				if (!breite) return; // gerade ausgeblendet
+				canvas.width = Math.round(breite * devicePixelRatio);
+				canvas.height = Math.round((canvas.width * Number(this.dataset.hoehe)) / BREITE);
+				const faktor = canvas.width / BREITE;
+				stift.setTransform(faktor, 0, 0, faktor, 0, 0);
+				striche.forEach((s) => linie(s));
+			};
+			const speichern = () => {
+				zurueck.disabled = verlauf.length === 0;
+				schreiben(schluessel, JSON.stringify(striche));
+			};
+			const merken = (vorher: Strich[]) => {
+				verlauf.push(vorher);
+				if (verlauf.length > 50) verlauf.shift();
+			};
+
+			const punkt = (e: PointerEvent) => {
+				const r = canvas.getBoundingClientRect();
+				const f = BREITE / r.width;
+				const dicke = e.pointerType === 'pen' ? 1.2 + 3 * e.pressure : 2.6;
+				return [(e.clientX - r.left) * f, (e.clientY - r.top) * f, dicke].map(
+					(n) => Math.round(n * 10) / 10
+				);
+			};
+			const wegradieren = (e: PointerEvent) => {
+				const [x, y] = punkt(e);
+				const rest = striche.filter((s) => {
+					for (let i = 0; i < s.length; i += 3) {
+						if (Math.hypot(s[i] - x, s[i + 1] - y) < RADIUS) return false;
+					}
+					return true;
+				});
+				if (rest.length === striche.length) return;
+				striche = rest;
+				malen();
+			};
+
+			canvas.addEventListener('pointerdown', (e) => {
+				letzterZeiger = e.pointerType;
+				const mitFinger = finger.getAttribute('aria-pressed') === 'true';
+				if (aktiv || e.button > 0 || (e.pointerType === 'touch' && !mitFinger)) return;
+				canvas.setPointerCapture(e.pointerId);
+				aktiv = { zeiger: e.pointerId, vorher: striche };
+				if (radieren) return wegradieren(e);
+				aktiv.strich = punkt(e);
+				striche = [...striche, aktiv.strich];
+				linie(aktiv.strich);
+			});
+			canvas.addEventListener('pointermove', (e) => {
+				if (aktiv?.zeiger !== e.pointerId) return;
+				const { strich } = aktiv;
+				const zwischen = e.getCoalescedEvents?.() ?? [];
+				for (const z of zwischen.length ? zwischen : [e]) {
+					if (!strich) wegradieren(z);
+					else {
+						strich.push(...punkt(z));
+						linie(strich, strich.length - 3);
+					}
+				}
+			});
+			const ende = (e: PointerEvent) => {
+				if (aktiv?.zeiger !== e.pointerId) return;
+				if (striche !== aktiv.vorher) {
+					merken(aktiv.vorher);
+					speichern();
+				}
+				aktiv = undefined;
+			};
+			canvas.addEventListener('pointerup', ende);
+			canvas.addEventListener('pointercancel', ende);
+			// Der Stift soll schreiben und nicht die Seite verschieben
+			canvas.addEventListener(
+				'touchstart',
+				(e) => {
+					if (letzterZeiger === 'pen') e.preventDefault();
+				},
+				{ passive: false }
+			);
+
+			const werkzeug = (radierer: boolean) => {
+				radieren = radierer;
+				finde('.stift').ariaPressed = String(!radierer);
+				finde('.radierer').ariaPressed = String(radierer);
+			};
+			finde('.stift').addEventListener('click', () => werkzeug(false));
+			finde('.radierer').addEventListener('click', () => werkzeug(true));
+			finger.addEventListener('click', () => {
+				const an = finger.getAttribute('aria-pressed') !== 'true';
+				finger.setAttribute('aria-pressed', String(an));
+				canvas.style.touchAction = an ? 'none' : '';
+			});
+			zurueck.addEventListener('click', () => {
+				striche = verlauf.pop() ?? striche;
+				malen();
+				speichern();
+			});
+			finde('.leeren').addEventListener('click', () => {
+				if (!striche.length) return;
+				merken(striche);
+				striche = [];
+				malen();
+				speichern();
+			});
+			new ResizeObserver(malen).observe(canvas);
+
+			const textSchluessel = `text:${location.pathname}:${this.id}`;
+			new EditorView({
+				parent: finde('.tastatur'),
+				doc: lesen(textSchluessel) ?? this.dataset.vorlage,
+				extensions: [
+					minimalSetup,
+					lineNumbers(),
+					indentUnit.of('    '),
+					keymap.of([indentWithTab]),
+					EditorView.lineWrapping,
+					EditorView.contentAttributes.of({ 'aria-label': 'Feld zum Schreiben mit der Tastatur' }),
+					EditorView.updateListener.of((u) => {
+						if (u.docChanged) schreiben(textSchluessel, u.state.doc.toString());
+					}),
+				],
+			});
+			this.querySelectorAll<HTMLElement>('[data-art]').forEach((knopf) => {
+				knopf.addEventListener('click', () => {
+					artWaehlen(knopf.dataset.art!);
+					schreiben('schreibart', knopf.dataset.art!);
+				});
+			});
+		}
+	}
+	customElements.define('schreib-feld', SchreibFeld);
+	artWaehlen(
+		lesen('schreibart') ?? (matchMedia('(any-pointer: coarse)').matches ? 'stift' : 'tastatur')
+	);
+</script>
+
+<style>
+	schreib-feld {
+		display: block;
+		margin-block: 1.5rem;
+	}
+	schreib-feld[data-art='stift'] .tastatur,
+	schreib-feld[data-art='tastatur'] :is(canvas, .werkzeuge) {
+		display: none;
+	}
+	.art {
+		margin: 0 0 0.5rem;
+	}
+	.tastatur {
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 6px;
+		overflow: hidden;
+		background: white;
+		color: #17181c;
+	}
+	.tastatur :global(.cm-editor) {
+		font-size: 16px;
+	}
+	.tastatur :global(.cm-scroller) {
+		min-height: 12rem;
+		font-family: var(--schrift-code);
+	}
+	canvas {
+		display: block;
+		width: 100%;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 6px;
+		/* Papier bleibt auch in der dunklen Ansicht hell */
+		background-color: white;
+		cursor: crosshair;
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
+	}
+	.linien {
+		background-image: linear-gradient(transparent calc(100% - 1px), #c3cbe0 0);
+		background-size: 100% 2.25rem;
+	}
+	.karo {
+		background-image:
+			linear-gradient(#d5dbea 1px, transparent 0), linear-gradient(90deg, #d5dbea 1px, transparent 0);
+		background-size: 1.25rem 1.25rem;
+	}
+	.knoepfe {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 0.5rem;
+	}
+	button {
+		min-height: 44px;
+		padding: 0 1rem;
+		border: 2px solid var(--sl-color-text-accent);
+		border-radius: 6px;
+		background: transparent;
+		color: var(--sl-color-text-accent);
+		font: 600 1rem var(--schrift-titel);
+		cursor: pointer;
+	}
+	button[aria-pressed='true'] {
+		border-color: var(--akzent);
+		background: var(--akzent);
+		color: white;
+	}
+	button:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+	button:focus-visible {
+		outline: 3px solid var(--text);
+		outline-offset: 2px;
+	}
+	.finger {
+		display: none;
+	}
+	@media (any-pointer: coarse) {
+		.finger {
+			display: block;
+		}
+	}
+</style>

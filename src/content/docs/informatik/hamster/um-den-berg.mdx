@@ -1,0 +1,375 @@
+---
+title: "Um den Berg: kombinierte Bedingungen"
+description: "Bedingungen mit und/oder verknüpfen, if, else if und else, in Java und Python."
+sidebar:
+  label: "6 · Um den Berg: kombinierte Bedingungen"
+  order: 6
+---
+
+import Schreibfeld from '../../../../components/Schreibfeld.astro';
+import Sprachwahl from '../../../../components/Sprachwahl.astro';
+import Nur from '../../../../components/Nur.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import PythonHamster from '../../../../components/PythonHamster.astro';
+
+{/* Startcode der Spielfelder. Steht hier oben, weil weiter unten die Einrückung verloren ginge. */}
+
+export const codeBerg = `def rechtsUm():
+    linksUm()
+    linksUm()
+    linksUm()
+
+def linksFrei():
+    # Kopiere deine Methode hierher
+    return False
+
+def umDenBerg_1():
+    while True:
+        # Schreibe hier deine Entscheidungen
+        vor()
+
+umDenBerg_1()`;
+
+<Sprachwahl />
+
+<Nur sprache="java">
+
+:::tip[Lernziele]
+- Du planst ein Programm, indem du alle möglichen Situationen in einer Tabelle sammelst.
+- Du kannst Bedingungen mit `&&` (und) sowie `||` (oder) verknüpfen.
+- Du kennst `else` und `else if`.
+- Du weißt, wann eine Endlosschleife sogar gewollt ist.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::tip[Lernziele]
+- Du planst ein Programm, indem du alle möglichen Situationen in einer Tabelle sammelst.
+- Du kannst Bedingungen mit `and` (und) sowie `or` (oder) verknüpfen.
+- Du kennst `else:` und `elif`.
+- Du weißt, wann eine Endlosschleife sogar gewollt ist.
+:::
+
+</Nur>
+
+## Die Aufgabe
+
+Der Hamster soll einen **beliebig geformten** Mauerberg umrunden – mit Höhlen, Ausbuchtungen und Sackgassen. Am Anfang hat er ein Mauerfeld links neben sich. Er soll den Berg gegen den Uhrzeigersinn umrunden, und zwar **ohne jemals anzuhalten**.
+
+Als „Sensoren“ hat er nur `vornFrei()` und `linksFrei()`.
+
+:::caution[Erst denken, dann tippen!]
+Diese Aufgabe kann man nicht einfach drauflos programmieren. Plant sie zuerst auf Papier.
+:::
+
+## Schritt 1: Welche Situationen gibt es?
+
+<Nur sprache="java">
+
+Mit zwei Sensoren, die jeweils `true` oder `false` liefern, gibt es genau **vier** Situationen. Überlegt für jede: Was muss der Hamster tun, damit er die Mauer links von sich behält?
+
+| | `vornFrei()` ist `true` | `vornFrei()` ist `false` |
+| --- | --- | --- |
+| **`linksFrei()` ist `true`** | ? | ? |
+| **`linksFrei()` ist `false`** | ? | ? |
+
+</Nur>
+
+<Nur sprache="python">
+
+Mit zwei Sensoren, die jeweils `True` oder `False` liefern, gibt es genau **vier** Situationen. Überlegt für jede: Was muss der Hamster tun, damit er die Mauer links von sich behält?
+
+| | `vornFrei()` ist `True` | `vornFrei()` ist `False` |
+| --- | --- | --- |
+| **`linksFrei()` ist `True`** | ? | ? |
+| **`linksFrei()` ist `False`** | ? | ? |
+
+</Nur>
+
+Fülle die Tabelle hier aus. **Tablet:** Zeichne sie mit dem Stift ab, am besten mit einer kleinen Skizze zu jedem Feld. **PC:** Ergänze die Zeilen mit der Tastatur.
+
+<Schreibfeld id="berg-tabelle" hoehe={360} muster="karo" vorlage={"links frei,  vorne frei:  \nlinks frei,  vorne Mauer: \nlinks Mauer, vorne frei:  \nlinks Mauer, vorne Mauer: "} />
+
+Zwei der vier Felder haben übrigens dieselbe Antwort. Findet ihr sie?
+
+## Schritt 2: Bedingungen verknüpfen
+
+<Nur sprache="java">
+
+Jedes Feld der Tabelle hat **zwei** Bedingungen gleichzeitig. Die kannst du in Java verbinden:
+
+:::note[Merke: und, oder]
+- `&&` heißt **und**: Das Ganze ist nur wahr, wenn **beide** Teile wahr sind.
+- `||` heißt **oder**: Das Ganze ist wahr, wenn **mindestens ein** Teil wahr ist.
+
+```java
+if ((linksFrei() == false) && (vornFrei() == true))
+{
+    // ...
+}
+```
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+Jedes Feld der Tabelle hat **zwei** Bedingungen gleichzeitig. Die kannst du in Python verbinden:
+
+:::note[Merke: und, oder]
+- `and` heißt **und**: Das Ganze ist nur wahr, wenn **beide** Teile wahr sind.
+- `or` heißt **oder**: Das Ganze ist wahr, wenn **mindestens ein** Teil wahr ist.
+
+```python
+if (linksFrei() == False) and (vornFrei() == True):
+    # ...
+```
+:::
+
+</Nur>
+
+Setz jeden Teil in eigene Klammern – dann siehst du sofort, was zusammengehört.
+
+## Schritt 3: Sonst … – else
+
+Statt vier einzelne `if` untereinander zu schreiben, kannst du auch sagen: „Wenn das, dann … sonst, wenn das, dann … sonst …“
+
+<Nur sprache="java">
+
+:::note[Merke: if – else if – else]
+```java
+if (Bedingung1)
+{
+    // wenn Bedingung1 wahr ist
+}
+else if (Bedingung2)
+{
+    // sonst, wenn Bedingung2 wahr ist
+}
+else
+{
+    // in allen anderen Fällen
+}
+```
+
+Es wird immer **genau ein** Zweig ausgeführt – der erste, der passt.
+:::
+
+Mit `else` brauchst du oft gar keine kombinierten Bedingungen mehr. Ist Geschmackssache, was du einfacher findest!
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Merke: if – elif – else]
+```python
+if Bedingung1:
+    # wenn Bedingung1 wahr ist
+elif Bedingung2:
+    # sonst, wenn Bedingung2 wahr ist
+else:
+    # in allen anderen Fällen
+```
+
+Es wird immer **genau ein** Zweig ausgeführt – der erste, der passt.
+:::
+
+Mit `else:` brauchst du oft gar keine kombinierten Bedingungen mehr. Ist Geschmackssache, was du einfacher findest!
+
+</Nur>
+
+## Schritt 4: Nie anhalten
+
+Damit der Hamster das alles immer wieder macht, braucht es eine Schleife drumherum. Und weil er **nie** anhalten soll, muss die Bedingung immer wahr sein:
+
+<Nur sprache="java">
+
+```java
+while (true)
+{
+    // ...
+}
+```
+
+:::note[Endlosschleife mit Absicht]
+Bisher war eine Endlosschleife ein Fehler. Hier ist sie genau das, was wir wollen. `while (1 == 1)` würde übrigens auch gehen – `1 == 1` ist ja immer wahr.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+while True:
+    # ...
+```
+
+:::note[Endlosschleife mit Absicht]
+Bisher war eine Endlosschleife ein Fehler. Hier ist sie genau das, was wir wollen. `while 1 == 1:` würde übrigens auch gehen – `1 == 1` ist ja immer wahr.
+:::
+
+</Nur>
+
+## Teste dich
+
+<Nur sprache="java">
+
+<Frage>
+
+Links ist **frei** – egal, wie es vorne aussieht. Was muss der Hamster tun, um die Mauer links zu behalten?
+
+<Antwort feedback="Dann verliert er die Mauer – die Mauer hört ja gerade links auf.">`vor();`</Antwort>
+<Antwort richtig feedback="Genau: Die Mauer macht einen Knick, also hinterher.">`linksUm(); vor();`</Antwort>
+<Antwort feedback="Dann läuft er von der Mauer weg.">`rechtsUm();`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Links ist **Mauer**, vorne ist **Mauer**. Was tut der Hamster?
+
+<Antwort feedback="Vorne ist doch Mauer!">`vor();`</Antwort>
+<Antwort feedback="Links ist doch Mauer!">`linksUm(); vor();`</Antwort>
+<Antwort richtig feedback="Richtig – er steht in einer Ecke und muss sich nach rechts wegdrehen.">`rechtsUm();`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Wann ist `(linksFrei() == false) && (vornFrei() == true)` wahr?
+
+<Antwort richtig>Wenn links Mauer ist **und** vorne frei ist.</Antwort>
+<Antwort feedback="Bei && müssen beide Teile wahr sein, nicht nur einer.">Wenn links Mauer ist **oder** vorne frei ist.</Antwort>
+<Antwort feedback="Lies die Vergleiche nochmal genau.">Wenn links frei ist **und** vorne Mauer ist.</Antwort>
+
+</Frage>
+
+<Frage mehrere>
+
+`a` ist `true`, `b` ist `false`. Welche Ausdrücke sind **wahr**?
+
+<Antwort feedback="Bei && müssen beide wahr sein.">`a && b`</Antwort>
+<Antwort richtig>`a || b`</Antwort>
+<Antwort richtig>`a && (b == false)`</Antwort>
+<Antwort feedback="Beide Teile sind falsch – also ist auch das Oder falsch.">`(a == false) || b`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Wie viele Zweige werden bei `if … else if … else` höchstens ausgeführt?
+
+<Antwort richtig feedback="Genau – der erste passende, alle anderen werden übersprungen.">genau einer</Antwort>
+<Antwort feedback="Das wäre bei mehreren einzelnen if-Anweisungen so.">alle, deren Bedingung wahr ist</Antwort>
+<Antwort feedback="else fängt alle übrigen Fälle auf – einer läuft immer.">keiner, wenn mehrere Bedingungen wahr sind</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Links ist **frei** – egal, wie es vorne aussieht. Was muss der Hamster tun, um die Mauer links zu behalten?
+
+<Antwort feedback="Dann verliert er die Mauer – die Mauer hört ja gerade links auf.">`vor()`</Antwort>
+<Antwort richtig feedback="Genau: Die Mauer macht einen Knick, also hinterher.">`linksUm(); vor()`</Antwort>
+<Antwort feedback="Dann läuft er von der Mauer weg.">`rechtsUm()`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Links ist **Mauer**, vorne ist **Mauer**. Was tut der Hamster?
+
+<Antwort feedback="Vorne ist doch Mauer!">`vor()`</Antwort>
+<Antwort feedback="Links ist doch Mauer!">`linksUm(); vor()`</Antwort>
+<Antwort richtig feedback="Richtig – er steht in einer Ecke und muss sich nach rechts wegdrehen.">`rechtsUm()`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Wann ist `(linksFrei() == False) and (vornFrei() == True)` wahr?
+
+<Antwort richtig>Wenn links Mauer ist **und** vorne frei ist.</Antwort>
+<Antwort feedback="Bei and müssen beide Teile wahr sein, nicht nur einer.">Wenn links Mauer ist **oder** vorne frei ist.</Antwort>
+<Antwort feedback="Lies die Vergleiche nochmal genau.">Wenn links frei ist **und** vorne Mauer ist.</Antwort>
+
+</Frage>
+
+<Frage mehrere>
+
+`a` ist `True`, `b` ist `False`. Welche Ausdrücke sind **wahr**?
+
+<Antwort feedback="Bei and müssen beide wahr sein.">`a and b`</Antwort>
+<Antwort richtig>`a or b`</Antwort>
+<Antwort richtig>`a and (b == False)`</Antwort>
+<Antwort feedback="Beide Teile sind falsch – also ist auch das Oder falsch.">`(a == False) or b`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Wie viele Zweige werden bei `if … elif … else` höchstens ausgeführt?
+
+<Antwort richtig feedback="Genau – der erste passende, alle anderen werden übersprungen.">genau einer</Antwort>
+<Antwort feedback="Das wäre bei mehreren einzelnen if-Anweisungen so.">alle, deren Bedingung wahr ist</Antwort>
+<Antwort feedback="else fängt alle übrigen Fälle auf – einer läuft immer.">keiner, wenn mehrere Bedingungen wahr sind</Antwort>
+
+</Frage>
+
+</Nur>
+
+## Aufgaben
+
+<Nur sprache="java">
+
+:::note[Aufgaben in deinem InfHamster]
+1. `umDenBerg_1()`: Der Hamster umrundet den Berg endlos. Löse die Aufgabe mit `if – else if – else`.
+2. `umDenBerg_2()`: Dieselbe Aufgabe, aber diesmal mit einzelnen `if` und kombinierten Bedingungen (`&&`).
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Aufgaben]
+1. `umDenBerg_1()`: Der Hamster umrundet den Berg endlos. Löse die Aufgabe mit `if – elif – else`.
+2. `umDenBerg_2()`: Dieselbe Aufgabe, aber diesmal mit einzelnen `if` und kombinierten Bedingungen (`and`).
+
+Deine Methode `linksFrei()` brauchst du auch hier. Kopiere sie von der Seite [4 · Variablen](/informatik/hamster/variablen/). Auf dem Spielfeld hält das Programm nach 3000 Schritten von selbst an, vorher hilft **Stopp**.
+:::
+
+<PythonHamster
+	id="berg"
+	welt={`
+		############
+		#..........#
+		#..##.###..#
+		#..#####...#
+		#..###.##..#
+		#..#....#..#
+		#..##..##..#
+		#..>.......#
+		############
+	`}
+	code={codeBerg}
+/>
+
+</Nur>
+
+:::note[Vergleicht]
+Welche der beiden Lösungen findet ihr leichter zu lesen? Warum?
+:::
+
+<details>
+<summary>Tipp zur Planung</summary>
+
+Fang mit der Tabelle in Schritt 1 an. Jedes Feld der Tabelle wird zu einem `if`.
+
+</details>

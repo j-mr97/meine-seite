@@ -1,0 +1,12 @@
+---
+// Zeigt den Inhalt nur, wenn die passende Sprache gewählt ist (siehe Sprachwahl.astro).
+// Mitten im Satz: <Nur inline sprache="java">…</Nur>
+interface Props {
+	sprache: 'java' | 'python';
+	inline?: boolean;
+}
+const { sprache, inline = false } = Astro.props;
+const Element = inline ? 'span' : 'div';
+---
+
+<Element data-nur={sprache}><slot /></Element>

@@ -1,49 +1,28 @@
-# Starlight Starter Kit: Basics
+# Informatik & Musik
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+Unterrichtswebsite, gebaut mit [Astro](https://docs.astro.build) und [Starlight](https://starlight.astro.build). Benötigt Node.js 22.23.4 oder neuer.
 
-```
-npm create astro@latest -- --template starlight
-```
+| Befehl            | Wirkung                                           |
+| ----------------- | ------------------------------------------------- |
+| `npm install`     | Abhängigkeiten installieren                       |
+| `npm run dev`     | Vorschau beim Bearbeiten, `http://localhost:4321` |
+| `npm run build`   | Fertige Website in `dist/` erzeugen               |
+| `npm run preview` | Fertige Website lokal ansehen                     |
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Neue Seite anlegen
 
-## 🚀 Project Structure
+Eine `.md`-Datei in `src/content/docs/musik/` oder in einem Kapitelordner wie `src/content/docs/informatik/hamster/` ablegen. Sie erscheint automatisch in der Seitenleiste. Neue Kapitelordner in `astro.config.mjs` unter `sidebar` eintragen.
 
-Inside of your Astro + Starlight project, you'll see the following folders and files:
+```md
+---
+title: Titel der Seite
+sidebar:
+  order: 2
+---
 
-```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   └── docs/
-│   └── content.config.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
+Hier steht der Text.
 ```
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+Für Komponenten wie die Klaviatur die Endung `.mdx` verwenden, siehe `src/content/docs/musik/klaviatur.mdx`.
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
-
-Static assets, like favicons, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+Für Seiten in Java und Python sowie für Quizfragen siehe `src/content/docs/informatik/hamster/erste-schritte.mdx`. Ein Link mit `?sprache=python` am Ende öffnet die Seite direkt in Python.

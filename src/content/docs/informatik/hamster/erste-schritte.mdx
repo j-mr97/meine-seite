@@ -1,0 +1,306 @@
+---
+title: Erste Schritte mit dem Hamster
+description: Die Grundbefehle und Sensoren des Hamsters und die Methode act(), in Java und Python.
+sidebar:
+  label: 1 · Erste Schritte
+  order: 1
+---
+
+import Sprachwahl from '../../../../components/Sprachwahl.astro';
+import Nur from '../../../../components/Nur.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import PythonHamster from '../../../../components/PythonHamster.astro';
+import Download from '../../../../components/Download.astro';
+
+{/* Startcode der Spielfelder. Steht hier oben, weil weiter unten die Einrückung verloren ginge. */}
+
+export const codeAct = `def act():
+    vor()
+    vor()
+    vor()
+
+act()`;
+
+export const codeBefehle = `def act():
+    # Schreibe hier deine Befehle
+    vor()
+
+act()`;
+
+export const codeLabyrinth = `def act():
+    vor()
+    vor()
+
+act()`;
+
+<Sprachwahl />
+
+:::tip[Lernziele]
+- Du kennst die Grundbefehle und die Sensoren des Hamsters.
+- Du weißt, was eine **Klasse** und ein **Exemplar** ist.
+- Du kannst eine einfache Befehlsfolge in `act()` schreiben und testen.
+:::
+
+## Die Hamster-Welt
+
+<Nur sprache="java">
+
+Lade zuerst das Hamster-Projekt herunter. **Entpacke** die ZIP-Datei und öffne dann die Datei `project.greenfoot` mit Greenfoot.
+
+<Download datei="/dateien/hamster/java-hamster.zip" titel="Hamster-Projekt herunterladen" />
+
+<small>Autor: Urs Lautebach, aufbauend auf dem Java-Hamster von Dietrich Boles. Lizenz: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de), bearbeitet.</small>
+
+Greenfoot zeigt dir zwei Dinge:
+
+- **Links das Spielfeld** mit den Figuren, die gerade unterwegs sind. Das sind die **Exemplare** (Fachwort: *Instanzen*).
+- **Rechts die Arten von Spielfiguren**, also die Baupläne. Das sind die **Klassen**.
+
+Aus einer Klasse kannst du beliebig viele Exemplare erzeugen: Rechtsklick auf die Klasse → `new …` → auf dem Spielfeld absetzen.
+
+</Nur>
+
+<Nur sprache="python">
+
+In der Hamster-Welt gibt es zwei Dinge:
+
+- Die Figuren, die gerade auf dem Spielfeld unterwegs sind. Das sind die **Exemplare** (Fachwort: *Instanzen*).
+- Die Arten von Spielfiguren, also die Baupläne. Das sind die **Klassen**.
+
+Aus einer Klasse kannst du beliebig viele Exemplare erzeugen. In Python schreibst du dafür den Namen der Klasse mit Klammern:
+
+```python
+paul = Schulhamster()
+```
+
+Auf dieser Seite musst du das nicht selbst tun: Auf jedem Spielfeld wartet schon ein Hamster auf deine Befehle.
+
+</Nur>
+
+Zwischen Klassen gibt es **„ist-ein“-Beziehungen**: Dein eigener Hamster *ist ein* Schulhamster. Er kann also alles, was ein Schulhamster kann – und alles, was du ihm zusätzlich beibringst. Das nennt man **Vererbung**.
+
+<Nur sprache="java">
+
+:::caution[Achtung]
+Erzeuge deine eigene Hamster-Klasse immer als Unterklasse von **Schulhamster**. Sonst funktioniert z. B. der Geschwindigkeitsregler nicht.
+:::
+
+</Nur>
+
+## Der Wortschatz des Hamsters
+
+Der Hamster versteht von Haus aus nur wenige Wörter. Es gibt zwei Sorten.
+
+**Befehle** – der Hamster *tut* etwas:
+
+| Befehl | Was passiert? |
+| --- | --- |
+| `vor()` | ein Feld nach vorne |
+| `linksUm()` | 90° nach links drehen |
+| `nimm()` | ein Korn aufnehmen |
+| `gib()` | ein Korn ablegen |
+
+**Sensoren** – der Hamster *beantwortet eine Frage*:
+
+| Sensor | Frage |
+| --- | --- |
+| `vornFrei()` | Ist vor mir frei? |
+| `kornDa()` | Liegt hier ein Korn? |
+| `maulLeer()` | Ist mein Maul leer? |
+
+Die Antwort ist immer <Nur inline sprache="java">`true` (wahr) oder `false` (falsch)</Nur><Nur inline sprache="python">`True` (wahr) oder `False` (falsch), in Python mit großem Anfangsbuchstaben</Nur>.
+
+<Nur sprache="java">
+
+:::note[Merke: Methoden]
+- **Methode** = Befehl an den Hamster.
+- **Name + Klammern `()`** = Aufruf.
+- **`{ }`** = was dabei passiert.
+- Jeder Aufruf endet mit einem **Semikolon** `;`.
+:::
+
+</Nur>
+
+<Nur sprache="python">
+
+:::note[Merke: Methoden]
+- **Methode** = Befehl an den Hamster.
+- **Name + Klammern `()`** = Aufruf.
+- **Doppelpunkt `:` und Einrückung** = was dabei passiert.
+- Jeder Aufruf steht in einer **eigenen Zeile**, ohne Semikolon.
+:::
+
+</Nur>
+
+## Die Methode act()
+
+Wenn du `act()` aufrufst, arbeitet der Hamster alles ab, was <Nur inline sprache="java">zwischen den geschweiften Klammern steht</Nur><Nur inline sprache="python">unter `def` eingerückt steht</Nur> – von oben nach unten, Zeile für Zeile.
+
+<Nur sprache="java">
+
+```java
+public void act()
+{
+    vor();
+    vor();
+    vor();
+}
+```
+
+Danach: **kompilieren** → Hamster erzeugen → Rechtsklick auf den Hamster → `act()` aufrufen.
+
+</Nur>
+
+<Nur sprache="python">
+
+```python
+def act():
+    vor()
+    vor()
+    vor()
+
+act()
+```
+
+Mit `def act():` bringst du dem Hamster die Methode bei. Die letzte Zeile `act()` ruft sie auf, erst dann läuft er los. Drücke auf **Start** und verändere danach den Code:
+
+<PythonHamster
+	id="act"
+	welt={`
+		##########
+		#>.......#
+		#........#
+		##########
+	`}
+	code={codeAct}
+/>
+
+</Nur>
+
+## Teste dich
+
+<Frage>
+
+Wie oft musst du `linksUm()` aufrufen, damit sich der Hamster einmal komplett um sich selbst dreht?
+
+<Antwort feedback="Das sind nur 90°.">1-mal</Antwort>
+<Antwort feedback="Damit schaut er in die entgegengesetzte Richtung (180°).">2-mal</Antwort>
+<Antwort feedback="Fast! Damit schaut er nach rechts (270°).">3-mal</Antwort>
+<Antwort richtig feedback="Genau: 4 · 90° = 360°.">4-mal</Antwort>
+
+</Frage>
+
+<Frage mehrere>
+
+Welche dieser Methoden sind **Sensoren**, liefern also „wahr“ oder „falsch“?
+
+<Antwort richtig>`vornFrei()`</Antwort>
+<Antwort feedback="vor() ist ein Befehl – der Hamster tut etwas.">`vor()`</Antwort>
+<Antwort richtig>`kornDa()`</Antwort>
+<Antwort feedback="nimm() ist ein Befehl.">`nimm()`</Antwort>
+<Antwort richtig>`maulLeer()`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Der Hamster hat ein leeres Maul und steht auf einem Feld mit einem Korn. Er ruft `nimm()` auf. Was liefert danach `maulLeer()`?
+
+<Antwort feedback="Er hat das Korn ja gerade ins Maul genommen."><Nur inline sprache="java">`true`</Nur><Nur inline sprache="python">`True`</Nur></Antwort>
+<Antwort richtig feedback="Richtig – jetzt ist ein Korn im Maul."><Nur inline sprache="java">`false`</Nur><Nur inline sprache="python">`False`</Nur></Antwort>
+
+</Frage>
+
+<Nur sprache="java">
+
+<Frage>
+
+Was stimmt?
+
+<Antwort feedback="Andersherum!">Links in Greenfoot stehen die Klassen, rechts die Exemplare.</Antwort>
+<Antwort richtig>Eine Klasse ist der Bauplan, ein Exemplar ist eine Figur, die nach diesem Bauplan erzeugt wurde.</Antwort>
+<Antwort feedback="Aus einer Klasse kannst du beliebig viele Exemplare erzeugen.">Von jeder Klasse kann es nur ein Exemplar geben.</Antwort>
+
+</Frage>
+
+</Nur>
+
+<Nur sprache="python">
+
+<Frage>
+
+Was stimmt?
+
+<Antwort feedback="Andersherum!">Ein Exemplar ist der Bauplan, eine Klasse ist eine einzelne Figur.</Antwort>
+<Antwort richtig>Eine Klasse ist der Bauplan, ein Exemplar ist eine Figur, die nach diesem Bauplan erzeugt wurde.</Antwort>
+<Antwort feedback="Aus einer Klasse kannst du beliebig viele Exemplare erzeugen.">Von jeder Klasse kann es nur ein Exemplar geben.</Antwort>
+
+</Frage>
+
+</Nur>
+
+## Aufgaben
+
+<Nur sprache="java">
+
+:::note[Arbeitsblatt „Erste Schritte“]
+Bearbeite das Arbeitsblatt in Greenfoot. Du findest es auf Moodle, das Hamster-Projekt kannst du oben auf dieser Seite herunterladen.
+
+- Probiere jeden Befehl einzeln per Rechtsklick aus.
+- Lass den Hamster genau 3 Schritte laufen, sich einmal um sich selbst drehen und ein Korn transportieren.
+- Steuere ihn durchs Labyrinth.
+:::
+
+<details>
+<summary>Tipp, wenn nichts passiert</summary>
+
+Hast du nach dem Ändern **kompiliert**? Und hast du danach einen **neuen** Hamster erzeugt? Alte Exemplare kennen deinen neuen Code noch nicht.
+
+</details>
+
+</Nur>
+
+<Nur sprache="python">
+
+### Aufgabe 1: Alle Befehle
+
+Probiere jeden Befehl einmal aus. Lass den Hamster dann genau 3 Schritte laufen und sich einmal um sich selbst drehen. Danach soll er das Korn nehmen und es ein Feld weiter wieder ablegen.
+
+<PythonHamster
+	id="befehle"
+	welt={`
+		##########
+		#>..1....#
+		#........#
+		##########
+	`}
+	code={codeBefehle}
+/>
+
+### Aufgabe 2: Durchs Labyrinth
+
+Steuere den Hamster zum Korn und lass ihn das Korn nehmen. Zum Rechtsdrehen brauchst du einen Trick, denn der Hamster kennt nur `linksUm()`.
+
+<PythonHamster
+	id="labyrinth"
+	welt={`
+		#########
+		#>..#...#
+		###.#.#.#
+		#...#.#.#
+		#.###.#.#
+		#.....#1#
+		#########
+	`}
+	code={codeLabyrinth}
+/>
+
+<details>
+<summary>Tipp, wenn nichts passiert</summary>
+
+Hast du `act()` in der letzten Zeile auch **aufgerufen**? Prüfe außerdem, ob alle Befehle darunter **gleich weit eingerückt** sind.
+
+</details>
+
+</Nur>

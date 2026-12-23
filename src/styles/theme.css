@@ -1,0 +1,63 @@
+/* Zentrale Gestaltung: Schriften und Farben der ganzen Website. */
+
+/* Schriftdateien kommen aus node_modules und werden mit der Website ausgeliefert. */
+@import '@fontsource-variable/gabarito/index.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+
+/* ---------- Hier anpassen ---------- */
+:root {
+	/* Eine Akzentfarbe pro Fach. Weiße Schrift muss darauf lesbar sein. */
+	--farbe-musik: #c8321a;
+	--farbe-informatik: #1f4fd1;
+	--farbe-neutral: #4d5566;
+
+	--schrift-titel: 'Gabarito Variable', system-ui, sans-serif;
+	--schrift-text: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+	--schrift-code: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+	/* Dunkle Ansicht */
+	--hintergrund: #17181c;
+	--text: #ffffff;
+}
+
+:root[data-theme='light'] {
+	--hintergrund: #ffffff;
+	--text: #17181c;
+}
+
+/* ---------- Ab hier: Verbindung zu Starlight ---------- */
+:root {
+	--akzent: var(--farbe-neutral);
+
+	--sl-font: var(--schrift-text);
+	--sl-font-mono: var(--schrift-code);
+	--sl-color-black: var(--hintergrund);
+	--sl-color-white: var(--text);
+
+	/* Hellere und dunklere Töne werden aus der Akzentfarbe berechnet. */
+	--sl-color-accent-low: color-mix(in oklab, var(--akzent) 40%, black);
+	--sl-color-accent: var(--akzent);
+	--sl-color-accent-high: color-mix(in oklab, var(--akzent) 40%, white);
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: color-mix(in oklab, var(--akzent) 12%, white);
+	--sl-color-accent-high: color-mix(in oklab, var(--akzent) 65%, black);
+}
+
+/* Das Fach steht im Seitenkopf, siehe src/fach.ts. */
+:root:has(meta[name='fach'][content='musik']) {
+	--akzent: var(--farbe-musik);
+}
+:root:has(meta[name='fach'][content='informatik']) {
+	--akzent: var(--farbe-informatik);
+}
+
+h1,
+h2,
+h3,
+h4,
+.site-title {
+	font-family: var(--schrift-titel);
+}

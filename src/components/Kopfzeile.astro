@@ -1,0 +1,10 @@
+---
+// Ersetzt die Kopfzeile von Starlight: Original plus Fortschrittsbalken.
+import Original from '@astrojs/starlight/components/Header.astro';
+import Fortschritt from './Fortschritt.astro';
+
+const istFachseite = /^(informatik|musik)\//.test(Astro.locals.starlightRoute.id);
+---
+
+{istFachseite && <Fortschritt titel={Astro.locals.starlightRoute.entry.data.title} />}
+<Original />

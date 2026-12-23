@@ -1,0 +1,72 @@
+---
+// Eine Antwort innerhalb von <Frage>. "feedback" erscheint, wenn sie gewählt und geprüft wurde.
+interface Props {
+	richtig?: boolean;
+	feedback?: string;
+}
+const { richtig = false, feedback } = Astro.props;
+---
+
+<div class="antwort" data-richtig={richtig ? '' : undefined}>
+	<label>
+		<input type="checkbox" autocomplete="off" />
+		<span class="text"><slot /></span>
+	</label>
+	{feedback && <p class="feedback">{feedback}</p>}
+</div>
+
+<style>
+	.antwort {
+		margin: 0.5rem 0 0;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 6px;
+	}
+	label {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-height: 44px;
+		padding: 0.5rem 0.875rem;
+		line-height: 1.45;
+		cursor: pointer;
+	}
+	input {
+		flex: none;
+		width: 1.25rem;
+		height: 1.25rem;
+		margin: 0;
+		accent-color: var(--akzent);
+	}
+	.text {
+		flex: 1;
+		min-width: 0;
+		margin: 0;
+	}
+	.feedback {
+		display: none;
+		margin: 0;
+		padding: 0 0.875rem 0.75rem 2.875rem;
+		line-height: 1.45;
+	}
+	[data-stand] .feedback {
+		display: block;
+	}
+	[data-stand='richtig'] {
+		border-color: var(--sl-color-green-high);
+		background: var(--sl-color-green-low);
+	}
+	[data-stand='falsch'] {
+		border-color: var(--sl-color-orange-high);
+		background: var(--sl-color-orange-low);
+	}
+	[data-stand] label::after {
+		margin: 0;
+		font-weight: 700;
+	}
+	[data-stand='richtig'] label::after {
+		content: '✓' / 'richtig';
+	}
+	[data-stand='falsch'] label::after {
+		content: '✗' / 'falsch';
+	}
+</style>

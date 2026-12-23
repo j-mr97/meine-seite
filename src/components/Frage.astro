@@ -1,0 +1,106 @@
+---
+// Quizfrage mit beliebig vielen Versuchen. Antworten: siehe Antwort.astro.
+// <Frage> = genau eine Antwort wählbar, <Frage mehrere> = mehrere wählbar
+interface Props {
+	mehrere?: boolean;
+}
+const { mehrere = false } = Astro.props;
+---
+
+<quiz-frage role="group" aria-label="Quizfrage" data-mehrere={mehrere ? '' : undefined}>
+	<slot />
+	{mehrere && <p class="hinweis">Mehrere Antworten können richtig sein.</p>}
+	<div class="fuss">
+		<button type="button">Prüfen</button>
+		<p class="ergebnis" role="status"></p>
+	</div>
+</quiz-frage>
+
+<script>
+	let nummer = 0;
+
+	class QuizFrage extends HTMLElement {
+		connectedCallback() {
+			const mehrere = 'mehrere' in this.dataset;
+			const ergebnis = this.querySelector('.ergebnis')!;
+			const antworten = [...this.querySelectorAll<HTMLElement>('.antwort')].map((element) => ({
+				element,
+				feld: element.querySelector('input')!,
+				richtig: 'richtig' in element.dataset,
+			}));
+			const name = `frage-${nummer++}`;
+
+			const zuruecksetzen = () => {
+				ergebnis.textContent = '';
+				antworten.forEach(({ element }) => delete element.dataset.stand);
+			};
+			antworten.forEach(({ feld }) => {
+				feld.type = mehrere ? 'checkbox' : 'radio';
+				feld.name = name;
+				feld.addEventListener('change', zuruecksetzen);
+			});
+
+			this.querySelector('button')!.addEventListener('click', () => {
+				zuruecksetzen();
+				const gewaehlt = antworten.filter(({ feld }) => feld.checked);
+				if (gewaehlt.length === 0) {
+					ergebnis.textContent = 'Wähle zuerst eine Antwort aus.';
+					return;
+				}
+				// Nur gewählte Antworten bewerten, damit die Lösung nicht verraten wird
+				gewaehlt.forEach(({ element, richtig }) => {
+					element.dataset.stand = richtig ? 'richtig' : 'falsch';
+				});
+				const falsche = gewaehlt.some(({ richtig }) => !richtig);
+				const fehlt = antworten.some(({ feld, richtig }) => richtig && !feld.checked);
+				if (falsche) ergebnis.textContent = 'Noch nicht richtig. Versuche es noch einmal.';
+				else if (fehlt) ergebnis.textContent = 'Bisher richtig, aber es fehlt noch etwas.';
+				else ergebnis.textContent = 'Richtig!';
+			});
+		}
+	}
+	customElements.define('quiz-frage', QuizFrage);
+</script>
+
+<style>
+	quiz-frage {
+		display: block;
+		padding: 1.25rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 8px;
+	}
+	/* Abstand zwischen zwei Fragen, auch wenn eine davon in <Nur> steht */
+	:global(.sl-markdown-content) quiz-frage {
+		margin-block: 1.5rem;
+	}
+	.hinweis {
+		margin: 0.75rem 0 0;
+		font-size: var(--sl-text-sm);
+	}
+	.fuss {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1rem;
+		margin-top: 1rem;
+	}
+	.fuss button {
+		margin: 0;
+		min-height: 44px;
+		padding: 0 1.5rem;
+		border: 0;
+		border-radius: 6px;
+		background: var(--akzent);
+		color: white;
+		font: 600 1.0625rem var(--schrift-titel);
+		cursor: pointer;
+	}
+	.fuss button:focus-visible {
+		outline: 3px solid var(--text);
+		outline-offset: 2px;
+	}
+	.ergebnis {
+		margin: 0;
+		font-weight: 600;
+	}
+</style>

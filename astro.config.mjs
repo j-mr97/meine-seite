@@ -6,20 +6,25 @@ import starlight from '@astrojs/starlight';
 export default defineConfig({
 	integrations: [
 		starlight({
-			title: 'My Docs',
-			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/withastro/starlight' }],
+			title: 'Informatik & Musik',
+			// Deutsch als einzige Sprache, ohne /de/ in der Adresse
+			locales: { root: { label: 'Deutsch', lang: 'de' } },
+			customCss: ['./src/styles/theme.css'],
+			routeMiddleware: './src/fach.ts',
+			components: { Header: './src/components/Kopfzeile.astro' },
+			// Neue Dateien in einem Ordner mit "autogenerate" erscheinen automatisch in der Seitenleiste
 			sidebar: [
 				{
-					label: 'Guides',
+					label: 'Informatik',
 					items: [
-						// Each item here is one entry in the navigation menu.
-						{ label: 'Example Guide', slug: 'guides/example' },
+						{
+							label: '🐹 Programmieren mit dem Hamster',
+							items: [{ autogenerate: { directory: 'informatik/hamster' } }],
+						},
+						{ slug: 'informatik/binaerzahlen' },
 					],
 				},
-				{
-					label: 'Reference',
-					items: [{ autogenerate: { directory: 'reference' } }],
-				},
+				{ label: 'Musik', items: [{ autogenerate: { directory: 'musik' } }] },
 			],
 		}),
 	],

@@ -1,0 +1,329 @@
+---
+// Hamster-Spielfeld mit Python-Editor, läuft komplett im Browser.
+// Zeichen für die Welt: siehe src/hamster/welt.ts
+import { weltLesen } from '../hamster/welt';
+
+interface Props {
+	/** Eindeutiger Name. Darunter merkt sich der Browser den Code. */
+	id: string;
+	welt: string;
+	code: string;
+	/** Körner im Maul zu Beginn */
+	maul?: number;
+}
+const { id, welt, code, maul = 0 } = Astro.props;
+const { breite, hoehe, waende } = weltLesen(welt, maul);
+const felder = waende.map((wand, i) => ({ wand, x: i % breite, y: Math.floor(i / breite) }));
+---
+
+<python-hamster class="not-content" id={id} data-welt={welt} data-code={code.trim()} data-maul={maul}>
+	<div class="feld">
+		<svg viewBox={`-0.05 -0.05 ${breite + 0.1} ${hoehe + 0.1}`} role="img" aria-label="Spielfeld" style={`max-width: ${breite * 4}rem`}>
+			{
+				felder.map(({ wand, x, y }) => (
+					<rect class={wand ? 'wand' : 'boden'} x={x} y={y} width="1" height="1" />
+				))
+			}
+			<g class="koerner"></g>
+			<g class="hamster">
+				{/* Blick nach rechts */}
+				<ellipse class="fell" cx="-0.05" cy="0" rx="0.34" ry="0.27"></ellipse>
+				<circle class="ohr" cx="0.1" cy="-0.24" r="0.09"></circle>
+				<circle class="ohr" cx="0.1" cy="0.24" r="0.09"></circle>
+				<ellipse class="fell" cx="0.2" cy="0" rx="0.2" ry="0.21"></ellipse>
+				<ellipse class="bauch" cx="-0.12" cy="0" rx="0.18" ry="0.12"></ellipse>
+				<circle class="auge" cx="0.26" cy="-0.1" r="0.035"></circle>
+				<circle class="auge" cx="0.26" cy="0.1" r="0.035"></circle>
+				<circle class="nase" cx="0.4" cy="0" r="0.045"></circle>
+			</g>
+		</svg>
+	</div>
+	<p class="maul"></p>
+	<div class="editor"></div>
+	<div class="knoepfe">
+		<button type="button" class="start">Start</button>
+		<button type="button" class="zurueck">Spielfeld zurücksetzen</button>
+		<button type="button" class="original">Code zurücksetzen</button>
+		<label>
+			Tempo
+			<input type="range" min="1" max="10" value="4" autocomplete="off" />
+		</label>
+	</div>
+	<p class="meldung" role="status"></p>
+	<pre class="ausgabe" hidden aria-label="Ausgabe"></pre>
+</python-hamster>
+
+<script>
+	import { basicSetup } from 'codemirror';
+	import { EditorView, keymap } from '@codemirror/view';
+	import { indentWithTab } from '@codemirror/commands';
+	import { indentUnit } from '@codemirror/language';
+	import { python } from '@codemirror/lang-python';
+	import { weltLesen, type Zustand } from '../hamster/welt';
+	import { ausfuehren } from '../hamster/python';
+
+	const SVG = 'http://www.w3.org/2000/svg';
+
+	class PythonHamster extends HTMLElement {
+		connectedCallback() {
+			const finde = <T extends Element>(auswahl: string) => this.querySelector<T>(auswahl)!;
+			const welt = weltLesen(this.dataset.welt!, Number(this.dataset.maul));
+			const vorlage = this.dataset.code! + '\n';
+			const schluessel = `hamster:${location.pathname}:${this.id}`;
+			const hamster = finde<SVGGElement>('.hamster');
+			const koerner = finde<SVGGElement>('.koerner');
+			const maul = finde('.maul');
+			const meldung = finde<HTMLElement>('.meldung');
+			const ausgabe = finde<HTMLElement>('.ausgabe');
+			const start = finde<HTMLButtonElement>('.start');
+			const tempo = finde<HTMLInputElement>('input');
+
+			let gespeichert: string | null = null;
+			try {
+				gespeichert = localStorage.getItem(schluessel);
+			} catch {}
+
+			const editor = new EditorView({
+				parent: finde('.editor'),
+				doc: gespeichert ?? vorlage,
+				extensions: [
+					basicSetup,
+					python(),
+					indentUnit.of('    '),
+					keymap.of([indentWithTab]),
+					EditorView.contentAttributes.of({ 'aria-label': 'Python-Code' }),
+					EditorView.updateListener.of((u) => {
+						if (!u.docChanged) return;
+						try {
+							localStorage.setItem(schluessel, u.state.doc.toString());
+						} catch {}
+					}),
+				],
+			});
+
+			const zeigen = (z: Zustand) => {
+				hamster.style.transform = `translate(${z.x + 0.5}px, ${z.y + 0.5}px) rotate(${z.winkel}deg)`;
+				koerner.replaceChildren();
+				z.koerner.forEach((anzahl, i) => {
+					if (!anzahl) return;
+					const x = i % welt.breite;
+					const y = Math.floor(i / welt.breite);
+					const korn = document.createElementNS(SVG, 'ellipse');
+					korn.setAttribute('cx', String(x + 0.5));
+					korn.setAttribute('cy', String(y + 0.5));
+					korn.setAttribute('rx', '0.13');
+					korn.setAttribute('ry', '0.2');
+					koerner.append(korn);
+					if (anzahl > 1) {
+						const zahl = document.createElementNS(SVG, 'text');
+						zahl.setAttribute('x', String(x + 0.93));
+						zahl.setAttribute('y', String(y + 0.92));
+						zahl.textContent = String(anzahl);
+						koerner.append(zahl);
+					}
+				});
+				maul.textContent = `Körner im Maul: ${z.maul}`;
+			};
+
+			const melden = (text: string, fehler = false) => {
+				meldung.textContent = text;
+				meldung.classList.toggle('fehler', fehler);
+			};
+
+			// Jeder Lauf hat eine Nummer. Stopp und Zurücksetzen erhöhen sie und beenden so den alten Lauf.
+			let lauf = 0;
+			const beenden = () => {
+				lauf++;
+				start.textContent = 'Start';
+			};
+			const leeren = () => {
+				zeigen(welt.start);
+				melden('');
+				ausgabe.textContent = '';
+				ausgabe.hidden = true;
+			};
+
+			start.addEventListener('click', async () => {
+				if (start.textContent === 'Stopp') {
+					beenden();
+					melden('Angehalten.');
+					return;
+				}
+				const dieser = ++lauf;
+				leeren();
+				start.textContent = 'Stopp';
+				const pause = () =>
+					new Promise((r) => setTimeout(r, 1000 / Number(tempo.value)));
+				try {
+					const code = editor.state.doc.toString();
+					const { ereignisse, fehler } = await ausfuehren(code, welt);
+					let bewegt = false;
+					for (const e of ereignisse) {
+						if ('ausgabe' in e) {
+							if (dieser !== lauf) return;
+							ausgabe.hidden = false;
+							ausgabe.textContent += e.ausgabe;
+							continue;
+						}
+						await pause();
+						if (dieser !== lauf) return;
+						bewegt = true;
+						zeigen(e.zustand);
+					}
+					if (dieser !== lauf) return;
+					if (fehler) {
+						melden((fehler.zeile ? `Zeile ${fehler.zeile}: ` : '') + fehler.text, true);
+					} else if (ereignisse.length === 0 && /^\s*def\s/m.test(code)) {
+						melden('Der Hamster hat nichts getan. Hast du deine Methode auch aufgerufen?');
+					} else {
+						melden(bewegt ? 'Fertig.' : 'Fertig. Der Hamster hat sich nicht bewegt.');
+					}
+				} catch (e) {
+					if (dieser !== lauf) return;
+					melden(e instanceof Error ? e.message : String(e), true);
+				}
+				beenden();
+			});
+
+			finde('.zurueck').addEventListener('click', () => {
+				beenden();
+				leeren();
+			});
+			finde('.original').addEventListener('click', () => {
+				// Lässt sich im Editor mit Strg/Cmd+Z rückgängig machen
+				editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: vorlage } });
+			});
+
+			zeigen(welt.start);
+		}
+	}
+	customElements.define('python-hamster', PythonHamster);
+</script>
+
+<style>
+	python-hamster {
+		display: block;
+		margin-block: 1.5rem;
+	}
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.boden {
+		fill: #d9e8b4;
+		stroke: #b3c787;
+		stroke-width: 0.03;
+	}
+	.wand {
+		fill: #7a5c48;
+		stroke: #5f4636;
+		stroke-width: 0.03;
+	}
+	.koerner :global(ellipse) {
+		fill: #e0a100;
+		stroke: #7a5600;
+		stroke-width: 0.03;
+	}
+	.koerner :global(text) {
+		fill: #17181c;
+		font: 700 0.32px var(--schrift-titel);
+		text-anchor: end;
+	}
+	.hamster {
+		transition: transform 0.12s linear;
+	}
+	.fell {
+		fill: #c9772b;
+	}
+	.ohr {
+		fill: #8a4a14;
+	}
+	.bauch {
+		fill: #f3d9b5;
+	}
+	.auge {
+		fill: #17181c;
+	}
+	.nase {
+		fill: #e58a8a;
+	}
+	p {
+		margin: 0.5rem 0;
+	}
+	.editor {
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 6px;
+		overflow: hidden;
+		/* Der Editor bleibt auch in der dunklen Ansicht hell */
+		background: white;
+		color: #17181c;
+	}
+	.editor :global(.cm-editor) {
+		/* 16px: sonst zoomt das iPad beim Antippen hinein */
+		font-size: 16px;
+		max-height: 28rem;
+	}
+	.editor :global(.cm-scroller) {
+		font-family: var(--schrift-code);
+	}
+	.knoepfe {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+	}
+	button {
+		min-height: 44px;
+		padding: 0 1rem;
+		border: 2px solid var(--sl-color-text-accent);
+		border-radius: 6px;
+		background: transparent;
+		color: var(--sl-color-text-accent);
+		font: 600 1rem var(--schrift-titel);
+		cursor: pointer;
+	}
+	.start {
+		min-width: 6rem;
+		border-color: var(--akzent);
+		background: var(--akzent);
+		color: white;
+	}
+	button:focus-visible {
+		outline: 3px solid var(--text);
+		outline-offset: 2px;
+	}
+	label {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 44px;
+	}
+	input {
+		width: 7rem;
+		accent-color: var(--akzent);
+	}
+	.meldung {
+		min-height: 1.75em;
+		font-weight: 600;
+	}
+	.meldung.fehler {
+		color: var(--sl-color-red-high);
+	}
+	.ausgabe {
+		margin: 0;
+		padding: 0.75rem 1rem;
+		max-height: 12rem;
+		overflow: auto;
+		border-radius: 6px;
+		background: var(--sl-color-gray-6);
+		color: var(--text);
+		font-family: var(--schrift-code);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.hamster {
+			transition: none;
+		}
+	}
+</style>

@@ -1,0 +1,98 @@
+---
+// Große Kachel auf der Startseite. Führt zur ersten Seite des Fachs.
+import { getCollection } from 'astro:content';
+
+interface Props {
+	fach: 'musik' | 'informatik';
+	titel: string;
+	text: string;
+}
+const { fach, titel, text } = Astro.props;
+
+const seiten = await getCollection('docs', ({ id }) => id.startsWith(`${fach}/`));
+const rang = (s: (typeof seiten)[number]) => s.data.sidebar.order ?? Infinity;
+seiten.sort((a, b) => (rang(a) === rang(b) ? a.id.localeCompare(b.id) : rang(a) - rang(b)));
+if (!seiten[0]) throw new Error(`Im Ordner src/content/docs/${fach} liegt noch keine Seite.`);
+---
+
+<a class:list={['kachel', fach]} href={`/${seiten[0].id}/`}>
+	<slot />
+	<h2>{titel}</h2>
+	<p>{text}</p>
+</a>
+
+<style>
+	.kachel {
+		position: relative;
+		box-sizing: border-box;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		min-width: 0;
+		min-height: 17rem;
+		padding: clamp(1.25rem, 4vw, 3rem);
+		background: var(--fachfarbe);
+		color: white;
+		text-decoration: none;
+	}
+	.musik {
+		--fachfarbe: var(--farbe-musik);
+	}
+	.informatik {
+		--fachfarbe: var(--farbe-informatik);
+	}
+	.kachel :global(svg) {
+		position: absolute;
+		top: 7%;
+		right: 6%;
+		width: auto;
+		height: 46%;
+		max-width: 80%;
+		fill: color-mix(in oklab, var(--fachfarbe) 50%, white);
+		transition: transform 0.25s ease-out;
+	}
+	h2 {
+		position: relative;
+		margin: 0;
+		font-size: clamp(2.75rem, 7.5vw, 6.5rem);
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.02em;
+	}
+	p {
+		position: relative;
+		margin: 0.75rem 0 0;
+		max-width: 28rem;
+		font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
+		line-height: 1.4;
+	}
+	/* Nebeneinander: immer zwei Textzeilen freihalten, damit die Titel auf einer Höhe stehen */
+	@media (min-width: 42rem) {
+		.kachel :global(svg) {
+			height: 56%;
+		}
+		p {
+			min-height: 2.8em;
+		}
+	}
+	.kachel:focus-visible {
+		outline: 4px solid white;
+		outline-offset: -10px;
+	}
+	@media (hover: hover) {
+		.kachel:hover :global(svg) {
+			transform: translateY(-3%) scale(1.04);
+		}
+		.kachel:hover h2 {
+			text-decoration: underline;
+			text-decoration-thickness: 0.06em;
+			text-underline-offset: 0.12em;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.kachel :global(svg) {
+			transition: none;
+		}
+	}
+</style>

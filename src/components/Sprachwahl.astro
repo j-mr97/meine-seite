@@ -1,0 +1,86 @@
+---
+// Umschalter Java/Python. Die Wahl gilt für alle Seiten und wird im Browser gemerkt.
+// Ein Link mit ?sprache=python öffnet die Seite direkt in Python.
+// Inhalte für nur eine Sprache stehen in <Nur sprache="java"> … </Nur>.
+---
+
+<script is:inline>
+	// Läuft sofort, damit nicht kurz die falsche Sprache aufblitzt
+	{
+		const erlaubt = ['java', 'python'];
+		let wahl = new URLSearchParams(location.search).get('sprache');
+		try {
+			if (erlaubt.includes(wahl)) localStorage.setItem('sprache', wahl);
+			else wahl = localStorage.getItem('sprache');
+		} catch {}
+		document.documentElement.dataset.sprache = erlaubt.includes(wahl) ? wahl : 'java';
+	}
+</script>
+
+<sprach-wahl role="group" aria-label="Programmiersprache">
+	<button type="button" data-wahl="java">Java</button>
+	<button type="button" data-wahl="python">Python</button>
+</sprach-wahl>
+
+<script>
+	const wurzel = document.documentElement;
+
+	function markieren() {
+		document.querySelectorAll<HTMLElement>('sprach-wahl button').forEach((knopf) => {
+			knopf.setAttribute('aria-pressed', String(knopf.dataset.wahl === wurzel.dataset.sprache));
+		});
+	}
+
+	document.querySelectorAll<HTMLElement>('sprach-wahl button').forEach((knopf) => {
+		knopf.addEventListener('click', () => {
+			wurzel.dataset.sprache = knopf.dataset.wahl;
+			try {
+				localStorage.setItem('sprache', knopf.dataset.wahl!);
+			} catch {}
+			// Sonst würde ein ?sprache=… beim Neuladen die neue Wahl überschreiben
+			const adresse = new URL(location.href);
+			if (adresse.searchParams.has('sprache')) {
+				adresse.searchParams.delete('sprache');
+				history.replaceState(history.state, '', adresse);
+			}
+			markieren();
+		});
+	});
+	markieren();
+</script>
+
+<style>
+	sprach-wahl {
+		display: flex;
+		width: fit-content;
+		border: 2px solid var(--sl-color-text-accent);
+		border-radius: 8px;
+		overflow: hidden;
+	}
+	button {
+		margin: 0;
+		min-width: 6.5rem;
+		min-height: 44px;
+		padding: 0 1.25rem;
+		border: 0;
+		background: transparent;
+		color: var(--sl-color-text-accent);
+		font: 600 1.0625rem var(--schrift-titel);
+		cursor: pointer;
+	}
+	button[aria-pressed='true'] {
+		background: var(--sl-color-text-accent);
+		color: var(--hintergrund);
+	}
+	button:focus-visible {
+		outline: 3px solid var(--text);
+		outline-offset: -5px;
+	}
+</style>
+
+<style is:global>
+	:root[data-sprache='java'] [data-nur='python'],
+	:root[data-sprache='python'] [data-nur='java'] {
+		display: none;
+	}
+</style>

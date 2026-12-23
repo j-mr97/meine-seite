@@ -1,0 +1,108 @@
+---
+// Startseite: frei gestaltet, unabhängig vom Starlight-Layout.
+import '../styles/theme.css';
+import FachKachel from '../components/FachKachel.astro';
+---
+
+<!doctype html>
+<html lang="de" data-theme="light">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Informatik & Musik</title>
+		<meta name="description" content="Unterrichtsmaterial für Informatik und Musik." />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<script is:inline>
+			// Übernimmt die Hell/Dunkel-Wahl von den Unterrichtsseiten.
+			{
+				let wahl = null;
+				try {
+					wahl = localStorage.getItem('starlight-theme');
+				} catch {}
+				const dunkel = matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.dataset.theme = wahl || (dunkel ? 'dark' : 'light');
+			}
+		</script>
+	</head>
+	<body>
+		<header>
+			<h1>Informatik & Musik</h1>
+			<p>Material für den Unterricht</p>
+		</header>
+		<main>
+			<FachKachel
+				fach="informatik"
+				titel="Informatik"
+				text="Alles rund um die Informatik."
+			>
+				<svg viewBox="0 0 160 112" aria-hidden="true">
+					{/* Bildschirm mit Rahmen, darin >_ ; darunter die Tastaturhälfte */}
+					<path
+						fill-rule="evenodd"
+						d="M28 4 H132 A8 8 0 0 1 140 12 V84 H20 V12 A8 8 0 0 1 28 4 Z M30 14 V76 H130 V14 Z"
+					></path>
+					<path d="M44 29 L51 22 L70 41 L51 60 L44 53 L56 41 Z M74 52 H100 V61 H74 Z"></path>
+					<path d="M4 90 H62 A5 5 0 0 0 67 95 H93 A5 5 0 0 0 98 90 H156 V96 A10 10 0 0 1 146 106 H14 A10 10 0 0 1 4 96 Z"></path>
+				</svg>
+			</FachKachel>
+			<FachKachel fach="musik" titel="Musik" text="Musiktheorie und mehr.">
+				<svg viewBox="0 0 140 135" aria-hidden="true">
+					<path d="M44 26 L138 6 V32 L54 50 V113 H44 Z M128 28 H138 V95 H128 Z"></path>
+					<ellipse cx="30" cy="112" rx="26" ry="18" transform="rotate(-20 30 112)"></ellipse>
+					<ellipse cx="114" cy="94" rx="26" ry="18" transform="rotate(-20 114 94)"></ellipse>
+				</svg>
+			</FachKachel>
+		</main>
+	</body>
+</html>
+
+<style>
+	* {
+		box-sizing: border-box;
+	}
+	html {
+		color-scheme: light;
+		-webkit-text-size-adjust: 100%;
+	}
+	html[data-theme='dark'] {
+		color-scheme: dark;
+	}
+	body {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+		min-height: 100svh;
+		margin: 0;
+		background: var(--hintergrund);
+		color: var(--text);
+		font-family: var(--schrift-text);
+	}
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.25rem 1.5rem;
+		padding: 1.25rem clamp(1.25rem, 4vw, 3rem);
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+		line-height: 1.2;
+	}
+	header p {
+		margin: 0;
+		font-size: 1.0625rem;
+	}
+	/* Handy: untereinander. Ab iPad-Hochformat: nebeneinander. */
+	main {
+		flex: 1;
+		display: grid;
+		grid-auto-rows: 1fr;
+	}
+	@media (min-width: 42rem) {
+		main {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>

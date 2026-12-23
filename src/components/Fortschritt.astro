@@ -1,0 +1,179 @@
+---
+// Fortschrittsbalken: ein Stück pro Abschnitt (h2), so breit wie der Abschnitt lang ist.
+// Füllt sich beim Scrollen. Ein Klick springt zum Abschnitt.
+interface Props {
+	/** Beschriftung für den Teil vor der ersten Überschrift */
+	titel: string;
+}
+const { titel } = Astro.props;
+---
+
+<fortschritts-balken
+	class="print:hidden"
+	data-titel={titel}
+	role="progressbar"
+	aria-label="Fortschritt auf dieser Seite"
+	aria-valuemin="0"
+	aria-valuemax="100"
+	aria-valuenow="0"></fortschritts-balken>
+
+<script>
+	interface Abschnitt {
+		titel: string;
+		/** Fehlt beim Teil vor der ersten Überschrift */
+		ziel?: HTMLElement;
+		stueck: HTMLElement;
+		fuellung: HTMLElement;
+		start: number;
+		ende: number;
+	}
+
+	class FortschrittsBalken extends HTMLElement {
+		connectedCallback() {
+			// Die Kopfzeile steht im HTML vor dem Text
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', () => this.einrichten());
+			} else this.einrichten();
+		}
+
+		einrichten() {
+			const inhalt = document.querySelector<HTMLElement>('main .sl-markdown-content');
+			if (!inhalt) return;
+
+			const neu = (titel: string, ziel?: HTMLElement): Abschnitt => {
+				const stueck = document.createElement('div');
+				stueck.className = 'stueck';
+				stueck.title = titel;
+				const fuellung = document.createElement('div');
+				fuellung.className = 'fuellung';
+				const text = document.createElement('span');
+				text.textContent = titel;
+				stueck.append(fuellung, text);
+				stueck.addEventListener('click', () => {
+					const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+					const behavior = ruhig ? 'instant' : 'smooth';
+					if (ziel) ziel.scrollIntoView({ behavior });
+					else scrollTo({ top: 0, behavior });
+				});
+				this.append(stueck);
+				return { titel, ziel, stueck, fuellung, start: 0, ende: 0 };
+			};
+			const abschnitte = [
+				neu(this.dataset.titel!),
+				...[...inhalt.querySelectorAll('h2')].map((h) => neu(h.textContent!.trim(), h)),
+			];
+
+			// Leselinie: am Seitenanfang knapp unter der Kopfzeile, am Seitenende am unteren Rand.
+			// So ist der Balken genau dann voll, wenn man ganz unten ist.
+			const kopf = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 8;
+
+			const fuellen = () => {
+				const max = document.documentElement.scrollHeight - innerHeight;
+				const anteil = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 1;
+				const linie = scrollY + kopf() + anteil * (innerHeight - kopf());
+				let gelesen = 0;
+				let gesamt = 0;
+				for (const a of abschnitte) {
+					const laenge = a.ende - a.start;
+					if (laenge <= 0) continue;
+					const teil = Math.min(1, Math.max(0, (linie - a.start) / laenge));
+					a.fuellung.style.transform = `scaleX(${teil})`;
+					gelesen += teil * laenge;
+					gesamt += laenge;
+				}
+				this.ariaValueNow = String(Math.round((gelesen / (gesamt || 1)) * 100));
+			};
+
+			const vermessen = () => {
+				const sichtbar = abschnitte.filter((a) => !a.ziel || a.ziel.getClientRects().length > 0);
+				const oben = (el: HTMLElement) => el.getBoundingClientRect().top + scrollY;
+				sichtbar.forEach((a, i) => {
+					a.start = a.ziel ? oben(a.ziel) : kopf();
+					const naechster = sichtbar[i + 1]?.ziel;
+					a.ende = naechster ? oben(naechster) : inhalt.getBoundingClientRect().bottom + scrollY;
+				});
+				abschnitte.forEach((a) => {
+					a.stueck.hidden = !sichtbar.includes(a);
+					a.stueck.style.flexGrow = String(Math.max(1, a.ende - a.start));
+				});
+				fuellen();
+			};
+
+			// Neu vermessen, wenn sich der Text ändert, z. B. beim Wechsel zwischen Java und Python
+			new ResizeObserver(vermessen).observe(inhalt);
+			addEventListener('resize', vermessen);
+			addEventListener('scroll', fuellen, { passive: true });
+			vermessen();
+		}
+	}
+	customElements.define('fortschritts-balken', FortschrittsBalken);
+</script>
+
+<style is:global>
+	/* Platz für den Balken über der Kopfzeile */
+	:root {
+		--balken-hoehe: 1.5rem;
+	}
+	:root:has(fortschritts-balken) {
+		--sl-nav-height: calc(3.5rem + var(--balken-hoehe));
+	}
+	@media (min-width: 50em) {
+		:root:has(fortschritts-balken) {
+			--sl-nav-height: calc(4rem + var(--balken-hoehe));
+		}
+	}
+	:root:has(fortschritts-balken) header.header {
+		padding-top: calc(var(--sl-nav-pad-y) + var(--balken-hoehe));
+	}
+	/* Menüknopf auf dem Handy: mittig in der Zeile unter dem Balken */
+	:root:has(fortschritts-balken) button[popovertarget='starlight__sidebar'] {
+		top: calc((var(--sl-nav-height) + var(--balken-hoehe) - var(--sl-menu-button-size)) / 2);
+	}
+
+	fortschritts-balken {
+		position: absolute;
+		inset: 0 0 auto;
+		display: flex;
+		gap: 2px;
+		height: var(--balken-hoehe);
+		padding: 2px 2px 0;
+		--balken-voll: color-mix(in oklab, var(--akzent) 45%, white);
+	}
+	:root[data-theme='dark'] fortschritts-balken {
+		--balken-voll: var(--akzent);
+	}
+	fortschritts-balken .stueck {
+		position: relative;
+		flex: 1 1 0;
+		min-width: 4px;
+		overflow: hidden;
+		border-radius: 3px;
+		background: var(--sl-color-gray-5);
+		cursor: pointer;
+	}
+	:root[data-theme='light'] fortschritts-balken .stueck {
+		background: #dcdee4;
+	}
+	fortschritts-balken .stueck[hidden] {
+		display: none;
+	}
+	fortschritts-balken .fuellung {
+		position: absolute;
+		inset: 0;
+		background: var(--balken-voll);
+		transform: scaleX(0);
+		transform-origin: left;
+	}
+	fortschritts-balken span {
+		position: relative;
+		display: block;
+		padding-inline: 0.375rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--text);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: calc(var(--balken-hoehe) - 2px);
+	}
+</style>

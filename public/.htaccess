@@ -1,0 +1,15 @@
+# Einstellungen für den Webserver (Apache bei Hetzner)
+
+# Eigene Fehlerseite bei falscher Adresse
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+	# Browser fragen bei jedem Besuch nach, ob es eine neue Fassung gibt.
+	# Unveränderte Dateien werden dabei nicht noch einmal geladen.
+	Header set Cache-Control "no-cache"
+
+	# Dateien in _astro bekommen bei jeder Änderung einen neuen Namen und dürfen lange bleiben.
+	<If "%{REQUEST_URI} =~ m#^/_astro/#">
+		Header set Cache-Control "public, max-age=31536000, immutable"
+	</If>
+</IfModule>

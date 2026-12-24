@@ -1,0 +1,95 @@
+---
+title: Kadenz und Funktionen
+description: Tonika, Subdominante und Dominante bilden und hören.
+sidebar:
+  label: "6 · Kadenz und Funktionen"
+  order: 6
+---
+
+import Klaviatur from '../../../../components/Klaviatur.astro';
+import Quintenzirkel from '../../../../components/Quintenzirkel.astro';
+import Gehoertrainer from '../../../../components/Gehoertrainer.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import Textfrage from '../../../../components/Textfrage.astro';
+
+## Ein Dreiklang auf jeder Stufe
+
+Auf jedem Ton der C-Dur-Tonleiter lässt sich ein Dreiklang bauen. Man nummeriert sie mit römischen Ziffern:
+
+| I | II | III | IV | V | VI | VII |
+| --- | --- | --- | --- | --- | --- | --- |
+| **C-Dur** | d-Moll | e-Moll | **F-Dur** | **G-Dur** | a-Moll | H vermindert |
+
+Nur drei davon sind Dur-Akkorde. Sie sind die wichtigsten der Tonart:
+
+:::note[Merke: Die Hauptfunktionen]
+- **Tonika (T)**, Stufe I: das Zuhause, hier ist die Musik angekommen
+- **Subdominante (S)**, Stufe IV: entfernt sich, öffnet
+- **Dominante (D)**, Stufe V: erzeugt Spannung, will zurück zur Tonika
+:::
+
+## Die Kadenz
+
+Die Folge **T – S – D – T** heißt **Kadenz**. Spiel sie in C-Dur: **C – F – G – C**. Hörst du, wie der G-Dur-Akkord nach Auflösung verlangt?
+
+<Klaviatur modus="akkord" auswahl={['dur', 'd7']} />
+
+## Der Dominantseptakkord
+
+Mit einer kleinen Septime wird die Dominante noch spannender. In C-Dur ist das **G⁷: G – H – D – F**. Zwei Töne wollen sich auflösen:
+
+- **H** will einen Halbton hinauf zum C. Das ist der **Leitton**, die 7. Stufe der Tonleiter.
+- **F** will einen Halbton hinunter zum E.
+
+## Der Quintenzirkel
+
+Von Feld zu Feld geht es im Uhrzeigersinn eine **Quinte** aufwärts, und ein Kreuz kommt dazu. Gegen den Uhrzeigersinn kommt ein b dazu. Links neben jeder Dur-Tonart liegt ihre **Subdominante**, rechts ihre **Dominante**. Tippst du eine Dur-Tonart an, hörst du ihre Kadenz.
+
+<Quintenzirkel />
+
+## Gehörtraining
+
+Du hörst eine Kadenz in einer zufälligen Tonart und nach einer Pause einen einzelnen Akkord. Welche Funktion hat er?
+
+<Gehoertrainer typ="funktion" stufen={[{ name: 'Funktionen', auswahl: ['T', 'S', 'D'] }]} />
+
+**Tipp:** Die Tonika klingt fertig. Bei der Dominante muss unbedingt noch etwas kommen. Die Subdominante klingt offen, drängt aber weniger.
+
+## Teste dich
+
+<Frage>
+
+Welche Akkorde sind **T, S und D in G-Dur**?
+
+<Antwort richtig feedback="Genau: Stufe I, IV und V von G aus.">G-Dur, C-Dur, D-Dur</Antwort>
+<Antwort feedback="Das sind T, S und D in C-Dur.">C-Dur, F-Dur, G-Dur</Antwort>
+<Antwort feedback="Die Subdominante liegt auf Stufe IV, nicht auf II.">G-Dur, a-Moll, D-Dur</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was ist die **Dominante in F-Dur**?
+
+<Antwort feedback="B-Dur ist die Subdominante (Stufe IV).">B-Dur</Antwort>
+<Antwort richtig feedback="F, G, A, B, C: Stufe V ist C.">C-Dur</Antwort>
+<Antwort feedback="G ist Stufe II und in F-Dur ein Moll-Akkord.">G-Dur</Antwort>
+
+</Frage>
+
+<Frage>
+
+Welcher Ton ist in **G-Dur** der **Leitton**?
+
+<Antwort richtig feedback="Richtig: Stufe 7, einen Halbton unter G.">Fis</Antwort>
+<Antwort feedback="H ist der Leitton in C-Dur.">H</Antwort>
+<Antwort feedback="D ist der Grundton der Dominante.">D</Antwort>
+
+</Frage>
+
+<Textfrage breit loesung="C E G B">
+
+Aus welchen Tönen besteht der **Dominantseptakkord in F-Dur**? Beginne mit dem Grundton.
+
+</Textfrage>

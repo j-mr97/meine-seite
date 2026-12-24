@@ -1,0 +1,89 @@
+---
+title: Töne und Klaviatur
+description: Stammtöne, Halbton und Ganzton, Kreuz und b.
+sidebar:
+  label: "1 · Töne und Klaviatur"
+  order: 1
+---
+
+import Klaviatur from '../../../../components/Klaviatur.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import Textfrage from '../../../../components/Textfrage.astro';
+
+## Die Stammtöne
+
+Die weißen Tasten heißen **C, D, E, F, G, A, H**. Danach geht es wieder mit C los. Das C liegt immer **links neben den zwei schwarzen Tasten**.
+
+<Klaviatur />
+
+:::note[H oder B?]
+Im Englischen heißt unser H **B**, zum Beispiel in Songbooks und Apps. Bei uns ist **B** die schwarze Taste links neben dem H.
+:::
+
+## Halbton und Ganzton
+
+- **Halbton:** von einer Taste zur direkt benachbarten, egal ob weiß oder schwarz
+- **Ganzton:** zwei Halbtöne
+
+Zwischen **E und F** und zwischen **H und C** fehlt die schwarze Taste. Dort liegt nur ein Halbton.
+
+## Vorzeichen
+
+| Vorzeichen | Wirkung | Endung | Beispiele |
+| --- | --- | --- | --- |
+| ♯ Kreuz | Halbton **höher** | **-is** | C → Cis, F → Fis |
+| ♭ b | Halbton **tiefer** | **-es** | D → Des, G → Ges |
+
+**Ausnahmen beim ♭:** E → **Es**, A → **As**, H → **B**.
+
+Jede schwarze Taste hat also zwei Namen, zum Beispiel **Cis** und **Des**. Das nennt man **enharmonische Verwechslung**.
+
+## Teste dich
+
+<Frage mehrere>
+
+Zwischen welchen Stammtönen liegt nur ein **Halbton**?
+
+<Antwort feedback="Dazwischen liegt Cis/Des, das ist ein Ganzton.">C – D</Antwort>
+<Antwort richtig>E – F</Antwort>
+<Antwort feedback="Dazwischen liegt Gis/As.">G – A</Antwort>
+<Antwort richtig>H – C</Antwort>
+
+</Frage>
+
+<Frage>
+
+Wie heißt der Ton **E mit ♭**?
+
+<Antwort feedback="Bei Vokalen fällt das „e“ weg.">Ees</Antwort>
+<Antwort richtig>Es</Antwort>
+<Antwort feedback="Eis wäre E mit Kreuz.">Eis</Antwort>
+
+</Frage>
+
+<Frage>
+
+Wie heißt der Ton **H mit ♭**?
+
+<Antwort feedback="Das wäre die regelmäßige Bildung, aber H ist eine Ausnahme.">Hes</Antwort>
+<Antwort richtig>B</Antwort>
+<Antwort feedback="A liegt noch einen Halbton tiefer.">A</Antwort>
+
+</Frage>
+
+<Frage>
+
+Welcher Ton ist dieselbe Taste wie **Gis**?
+
+<Antwort feedback="Ges liegt einen Halbton unter G, Gis einen darüber.">Ges</Antwort>
+<Antwort richtig feedback="Genau, die schwarze Taste zwischen G und A.">As</Antwort>
+<Antwort feedback="Das ist der Ton über Gis.">A</Antwort>
+
+</Frage>
+
+<Textfrage loesung="12">
+
+Wie viele **Halbtöne** liegen zwischen C und dem nächsthöheren C? Probiere es am Klavier aus.
+
+</Textfrage>

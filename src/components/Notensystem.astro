@@ -1,0 +1,30 @@
+---
+// Noten mit Namen im Violin- oder Bassschlüssel.
+// von/bis: Nummer der Stammtöne, eingestrichenes C = 28, siehe src/musik/notensystem.ts
+import { systemSvg, type Schluessel } from '../musik/notensystem';
+
+interface Props {
+	schluessel: Schluessel;
+	von: number;
+	bis: number;
+}
+const { schluessel, von, bis } = Astro.props;
+const noten = Array.from({ length: bis - von + 1 }, (_, i) => ({ stufe: von + i }));
+---
+
+<div class="system not-content" set:html={systemSvg(schluessel, noten, true)} />
+
+<style>
+	.system {
+		margin-block: 1rem;
+	}
+	.system :global(svg) {
+		display: block;
+		width: 100%;
+		max-width: 36rem;
+		height: auto;
+	}
+	.system :global(text) {
+		font-family: var(--schrift-titel);
+	}
+</style>

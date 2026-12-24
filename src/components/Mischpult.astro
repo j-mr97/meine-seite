@@ -1,0 +1,164 @@
+---
+// Klang-Mischpult: Eine Melodie läuft im Kreis, die Parameter lassen sich dabei verändern.
+import '../styles/uebung.css';
+
+const FARBEN = [
+	['weich', 'weich'],
+	['hohl', 'hohl'],
+	['scharf', 'scharf'],
+	['gezupft', 'gezupft'],
+];
+---
+
+<klang-mischpult class="uebung not-content">
+	<div class="reihe">
+		<button type="button" class="knopf haupt start">▶ Abspielen</button>
+		<button type="button" class="knopf zurueck">Zurücksetzen</button>
+	</div>
+	<div class="regler">
+		<label for="misch-tempo">Tempo</label>
+		<input id="misch-tempo" type="range" min="50" max="200" step="2" value="110" autocomplete="off" />
+		<output for="misch-tempo"></output>
+		<label for="misch-dynamik">Dynamik</label>
+		<input id="misch-dynamik" type="range" min="0" max="5" value="3" autocomplete="off" />
+		<output for="misch-dynamik"></output>
+		<label for="misch-artikulation">Artikulation</label>
+		<input id="misch-artikulation" type="range" min="0" max="2" value="2" autocomplete="off" />
+		<output for="misch-artikulation"></output>
+		<label for="misch-lage">Tonlage</label>
+		<input id="misch-lage" type="range" min="-2" max="2" value="0" autocomplete="off" />
+		<output for="misch-lage"></output>
+	</div>
+	<div class="reihe" role="group" aria-label="Klangfarbe">
+		<strong>Klangfarbe</strong>
+		{
+			FARBEN.map(([wert, name], i) => (
+				<button type="button" class="knopf" data-farbe={wert} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
+			))
+		}
+	</div>
+</klang-mischpult>
+
+<script>
+	import { farbigerTon, jetzt, neueWiedergabe, stille, ton, wiedergabeNummer, type Farbe } from '../musik/klang';
+
+	// Beethoven, „Ode an die Freude“: Tonhöhe und Länge in Schlägen
+	const MELODIE = [
+		[64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1],
+		[60, 1], [60, 1], [62, 1], [64, 1], [64, 1.5], [62, 0.5], [62, 2],
+		[64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1],
+		[60, 1], [60, 1], [62, 1], [64, 1], [62, 1.5], [60, 0.5], [60, 2],
+	];
+	const DYNAMIK = [
+		['pp, sehr leise', 0.06], ['p, leise', 0.14], ['mp, mittelleise', 0.27],
+		['mf, mittellaut', 0.45], ['f, laut', 0.7], ['ff, sehr laut', 1],
+	] as const;
+	const ARTIKULATION = [['staccato, kurz', 0.3], ['non legato, getrennt', 0.7], ['legato, gebunden', 1]] as const;
+	const LAGE = ['sehr tief', 'tief', 'mittel', 'hoch', 'sehr hoch'];
+
+	class KlangMischpult extends HTMLElement {
+		connectedCallback() {
+			const finde = <T extends HTMLElement>(a: string) => this.querySelector<T>(a)!;
+			const start = finde('.start');
+			const regler = [...this.querySelectorAll('input')];
+			const [tempo, dynamik, artikulation, lage] = regler;
+			const farbe = () => finde('[data-farbe][aria-pressed=true]').dataset.farbe!;
+			let takt = 0;
+
+			const beschriften = () => {
+				const texte = [
+					`${tempo.value} bpm`,
+					DYNAMIK[Number(dynamik.value)][0],
+					ARTIKULATION[Number(artikulation.value)][0],
+					LAGE[Number(lage.value) + 2],
+				];
+				regler.forEach((r, i) => {
+					(r.nextElementSibling as HTMLOutputElement).value = texte[i];
+					r.ariaValueText = texte[i];
+				});
+			};
+			const beenden = () => {
+				clearInterval(takt);
+				takt = 0;
+				start.textContent = '▶ Abspielen';
+			};
+
+			start.addEventListener('click', () => {
+				if (takt) {
+					beenden();
+					stille();
+					return;
+				}
+				let naechster = neueWiedergabe();
+				const meine = wiedergabeNummer();
+				let i = 0;
+				// Töne erst kurz vorher einplanen, damit die Regler sofort wirken
+				const planen = () => {
+					// Eine andere Übung spielt oder die Seite liegt im Hintergrund
+					if (wiedergabeNummer() !== meine) return beenden();
+					if (naechster < jetzt() - 0.5) naechster = jetzt() + 0.05;
+					while (naechster < jetzt() + 0.15) {
+						const [hoehe, laenge] = MELODIE[i];
+						const dauer = (laenge * 60) / Number(tempo.value);
+						const laut = DYNAMIK[Number(dynamik.value)][1];
+						const klang = dauer * ARTIKULATION[Number(artikulation.value)][1];
+						const midi = hoehe + 12 * Number(lage.value);
+						if (farbe() === 'gezupft') ton(midi, naechster, klang, laut * 1.6);
+						else farbigerTon(midi, naechster, klang, farbe() as Farbe, laut);
+						naechster += dauer;
+						i = (i + 1) % MELODIE.length;
+					}
+				};
+				start.textContent = '■ Stopp';
+				takt = window.setInterval(planen, 40);
+				planen();
+			});
+
+			const farbeWaehlen = (wert: string) =>
+				this.querySelectorAll<HTMLElement>('[data-farbe]').forEach(
+					(k) => (k.ariaPressed = String(k.dataset.farbe === wert))
+				);
+			this.querySelectorAll<HTMLElement>('[data-farbe]').forEach((k) =>
+				k.addEventListener('click', () => farbeWaehlen(k.dataset.farbe!))
+			);
+			finde('.zurueck').addEventListener('click', () => {
+				regler.forEach((r) => (r.value = r.defaultValue));
+				farbeWaehlen('weich');
+				beschriften();
+			});
+			this.addEventListener('input', beschriften);
+			beschriften();
+		}
+	}
+	customElements.define('klang-mischpult', KlangMischpult);
+</script>
+
+<style>
+	.regler {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) 11rem;
+		align-items: center;
+		gap: 0.25rem 1rem;
+		margin-block: 1rem !important;
+	}
+	.regler label {
+		font-weight: 600;
+	}
+	.regler input {
+		width: 100%;
+		min-height: 44px;
+		margin: 0;
+		accent-color: var(--akzent);
+	}
+	/* Handy: Name und Wert nebeneinander, darunter der Regler */
+	@media (max-width: 35rem) {
+		.regler {
+			grid-template-columns: 1fr auto;
+			grid-auto-flow: dense;
+			gap: 0 1rem;
+		}
+		.regler input {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

@@ -27,7 +27,12 @@ export default defineConfig({
 						{ slug: 'informatik/binaerzahlen' },
 					],
 				},
-				{ label: 'Musik', items: [{ autogenerate: { directory: 'musik' } }] },
+				{
+					label: 'Musik',
+					items: [
+						{ label: '📖 Musiktheorie', items: [{ autogenerate: { directory: 'musik/musiktheorie' } }] },
+					],
+				},
 			],
 		}),
 	],

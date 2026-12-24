@@ -1,105 +1,181 @@
 ---
-// Anklickbare Klaviatur (c' bis c'') mit Ton.
-// Verwendung in einer .mdx-Datei: <Klaviatur /> oder <Klaviatur namen={false} />
+// Klaviatur mit Ton.
+// <Klaviatur />                       einfach spielen
+// <Klaviatur namen={false} />         ohne Tonnamen, zum Abfragen
+// <Klaviatur modus="intervall" />     zwei Tasten anklicken: zählt die Halbtöne
+// <Klaviatur modus="tonleiter" />     Grundton anklicken: spielt Dur oder Moll
+// <Klaviatur modus="akkord" auswahl={['dur', 'moll']} />
+// <Klaviatur modus="antwort" />       ohne Ton, meldet nur die gedrückte Taste (für andere Übungen)
+import '../styles/uebung.css';
+import { AKKORDE, TONLEITERN, type Akkord } from '../musik/theorie';
+
 interface Props {
+	modus?: 'frei' | 'intervall' | 'tonleiter' | 'akkord' | 'antwort';
+	auswahl?: Akkord[];
 	/** Tonnamen auf den weißen Tasten anzeigen (Standard: ja) */
 	namen?: boolean;
 }
-const { namen = true } = Astro.props;
+const { modus = 'frei', auswahl = ['dur', 'moll'], namen = true } = Astro.props;
 
-// midi = Tonnummer; links = Anzahl weißer Tasten links von der schwarzen Taste
-const tasten: { name: string; midi: number; links?: number }[] = [
-	{ name: 'C', midi: 60 },
-	{ name: 'Cis / Des', midi: 61, links: 1 },
-	{ name: 'D', midi: 62 },
-	{ name: 'Dis / Es', midi: 63, links: 2 },
-	{ name: 'E', midi: 64 },
-	{ name: 'F', midi: 65 },
-	{ name: 'Fis / Ges', midi: 66, links: 4 },
-	{ name: 'G', midi: 67 },
-	{ name: 'Gis / As', midi: 68, links: 5 },
-	{ name: 'A', midi: 69 },
-	{ name: 'Ais / B', midi: 70, links: 6 },
-	{ name: 'H', midi: 71 },
-	{ name: 'C', midi: 72 },
-];
+const NAMEN = ['C', 'Cis/Des', 'D', 'Dis/Es', 'E', 'F', 'Fis/Ges', 'G', 'Gis/As', 'A', 'Ais/B', 'H'];
+const oktaven = modus === 'tonleiter' || modus === 'akkord' ? 2 : 1;
+const weisse = oktaven * 7 + 1;
+let links = 0;
+const tasten = Array.from({ length: oktaven * 12 + 1 }, (_, i) => {
+	const name = NAMEN[i % 12];
+	const schwarz = name.includes('/');
+	return { midi: 60 + i, name, schwarz, links: schwarz ? links : links++ };
+});
+const arten =
+	modus === 'tonleiter'
+		? Object.entries(TONLEITERN).map(([art, { name }]) => ({ art, name }))
+		: modus === 'akkord'
+			? auswahl.map((art) => ({ art, name: AKKORDE[art].name }))
+			: [];
+const hinweis = {
+	frei: 'Tippe auf eine Taste.',
+	intervall: 'Tippe nacheinander auf zwei Tasten.',
+	tonleiter: 'Tippe auf einen Grundton.',
+	akkord: 'Tippe auf einen Grundton.',
+	antwort: '',
+}[modus];
 ---
 
-<klavier-tastatur class="not-content">
-	<div class="tasten" role="group" aria-label="Klaviatur">
-		{
-			tasten.map(({ name, midi, links }) => (
-				<button
-					type="button"
-					class={links ? 'schwarz' : 'weiss'}
-					style={links ? `left: ${(links * 100) / 8}%` : undefined}
-					data-midi={midi}
-					data-name={name}
-					aria-label={midi === 72 ? 'hohes C' : name}
-				>
-					{namen && !links && name}
-				</button>
-			))
-		}
+<klavier-tastatur class:list={['not-content', { uebung: modus !== 'antwort' }]} data-modus={modus} data-hinweis={hinweis}>
+	{
+		arten.length > 0 && (
+			<div class="reihe" role="group" aria-label="Art">
+				{arten.map(({ art, name }, i) => (
+					<button type="button" class="knopf" data-art={art} aria-pressed={i === 0 ? 'true' : 'false'}>
+						{name}
+					</button>
+				))}
+			</div>
+		)
+	}
+	<div class="rahmen">
+		<div class="tasten" role="group" aria-label="Klaviatur" style={`min-width: ${weisse * (oktaven > 1 ? 2.4 : 2)}rem`}>
+			{
+				tasten.map(({ midi, name, schwarz, links }) => (
+					<button
+						type="button"
+						class={schwarz ? 'schwarz' : 'weiss'}
+						style={schwarz ? `left: ${(links * 100) / weisse}%; width: ${62 / weisse}%` : undefined}
+						data-midi={midi}
+						data-name={name}
+						aria-label={midi >= 72 ? `hohes ${name}` : name}
+					>
+						{namen && !schwarz && name}
+					</button>
+				))
+			}
+		</div>
 	</div>
-	{namen && <p aria-live="polite">Tippe auf eine Taste.</p>}
+	{namen && modus !== 'antwort' && <p class="meldung" aria-live="polite">{hinweis}</p>}
 </klavier-tastatur>
 
 <script>
-	let audio: AudioContext | undefined;
-
-	function spiele(midi: number) {
-		if (!audio) {
-			// Auf iPad und iPhone auch bei stumm geschaltetem Gerät abspielen (falls unterstützt)
-			const sitzung = (navigator as { audioSession?: { type: string } }).audioSession;
-			if (sitzung) sitzung.type = 'playback';
-			audio = new AudioContext();
-		}
-		void audio.resume();
-
-		// Grundton plus leisere Obertöne, die wie bei einer Saite ausklingen
-		const start = audio.currentTime;
-		const frequenz = 440 * 2 ** ((midi - 69) / 12);
-		[0.3, 0.1, 0.04].forEach((lautstaerke, i) => {
-			const ton = audio!.createOscillator();
-			const huelle = audio!.createGain();
-			const dauer = 1.8 / (i + 1);
-			ton.frequency.value = frequenz * (i + 1);
-			huelle.gain.setValueAtTime(0, start);
-			huelle.gain.linearRampToValueAtTime(lautstaerke, start + 0.008);
-			huelle.gain.exponentialRampToValueAtTime(0.0001, start + dauer);
-			ton.connect(huelle).connect(audio!.destination);
-			ton.start(start);
-			ton.stop(start + dauer);
-		});
-	}
+	import { neueWiedergabe, ton, tonFreigeben } from '../musik/klang';
+	import { AKKORDE, INTERVALLE, TONLEITERN, tonnamen, type Akkord, type Tonleiter } from '../musik/theorie';
 
 	class KlavierTastatur extends HTMLElement {
 		connectedCallback() {
-			const anzeige = this.querySelector('p');
-			this.querySelectorAll('button').forEach((taste) => {
+			const modus = this.dataset.modus;
+			const meldung = this.querySelector('.meldung');
+			const melden = (text: string) => meldung && (meldung.textContent = text);
+			const tasten = new Map(
+				[...this.querySelectorAll<HTMLElement>('[data-midi]')].map((t) => [Number(t.dataset.midi), t])
+			);
+			let timer: number[] = [];
+			let erster: number | undefined;
+
+			const loeschen = () => {
+				timer.forEach(clearTimeout);
+				timer = [];
+				tasten.forEach((t) => t.classList.remove('aktiv'));
+			};
+			const spaeter = (ms: number, tun: () => void) => timer.push(window.setTimeout(tun, ms));
+			const markieren = (midi: number) => tasten.get(midi)?.classList.add('aktiv');
+			const art = () => this.querySelector<HTMLElement>('[aria-pressed=true]')!.dataset.art!;
+
+			const anschlagen = (midi: number) => {
+				if (modus === 'antwort') {
+					this.dispatchEvent(new CustomEvent('taste', { detail: midi, bubbles: true }));
+					return;
+				}
+				const start = neueWiedergabe();
+				loeschen();
+				const name = tasten.get(midi)!.dataset.name!;
+
+				if (modus === 'frei') {
+					ton(midi, start);
+					markieren(midi);
+					spaeter(250, loeschen);
+					melden(`Gespielt: ${name}`);
+				} else if (modus === 'intervall') {
+					if (erster === undefined) {
+						erster = midi;
+						ton(midi, start);
+						markieren(midi);
+						melden(`${name} → … Tippe auf die zweite Taste.`);
+					} else {
+						const abstand = Math.abs(midi - erster);
+						ton(erster, start);
+						ton(midi, start + 0.5);
+						[erster, midi].forEach(markieren);
+						melden(
+							`${tasten.get(erster)!.dataset.name} → ${name}: ${abstand} ${abstand === 1 ? 'Halbton' : 'Halbtöne'}, ${INTERVALLE[abstand]}`
+						);
+						erster = undefined;
+					}
+				} else if (modus === 'tonleiter') {
+					const leiter = TONLEITERN[art() as Tonleiter];
+					// Grundtöne aus der oberen Hälfte eine Oktave tiefer spielen, damit die Tonleiter passt
+					const grundton = midi >= 72 ? midi - 12 : midi;
+					const namen = tonnamen(grundton, leiter);
+					leiter.halbtoene.forEach((h, i) => {
+						ton(grundton + h, start + i * 0.35);
+						spaeter(i * 350, () => markieren(grundton + h));
+					});
+					melden(`${art() === 'moll' ? namen[0].toLowerCase() : namen[0]}-${leiter.name}: ${namen.join(' ')}`);
+				} else {
+					const akkord = AKKORDE[art() as Akkord];
+					const grundton = midi >= 72 ? midi - 12 : midi;
+					const namen = tonnamen(grundton, akkord);
+					akkord.halbtoene.forEach((h) => {
+						ton(grundton + h, start, 1.8, 0.7);
+						markieren(grundton + h);
+					});
+					const titel =
+						art() === 'dur' ? `${namen[0]}-Dur`
+						: art() === 'moll' ? `${namen[0].toLowerCase()}-Moll`
+						: art() === 'd7' ? `${namen[0]}⁷`
+						: `${namen[0]} ${akkord.name}`;
+					melden(`${titel}: ${namen.join(' – ')}`);
+				}
+			};
+
+			this.querySelectorAll<HTMLElement>('[data-art]').forEach((knopf) => {
+				knopf.addEventListener('click', () => {
+					this.querySelectorAll('[data-art]').forEach((k) => (k.ariaPressed = String(k === knopf)));
+					loeschen();
+					melden(this.dataset.hinweis!);
+				});
+			});
+			tasten.forEach((taste, midi) => {
 				let perZeiger = false;
-				let timer = 0;
-				const anschlagen = () => {
-					spiele(Number(taste.dataset.midi));
-					if (anzeige) anzeige.textContent = `Gespielt: ${taste.dataset.name}`;
-					taste.classList.add('aktiv');
-					clearTimeout(timer);
-					timer = window.setTimeout(() => taste.classList.remove('aktiv'), 250);
-				};
 				// Finger und Maus: sofort beim Drücken klingen
 				taste.addEventListener('pointerdown', (e) => {
 					if (e.button !== 0) return;
 					perZeiger = true;
-					anschlagen();
+					anschlagen(midi);
 				});
 				taste.addEventListener('pointercancel', () => (perZeiger = false));
 				taste.addEventListener('pointerleave', () => (perZeiger = false));
-				// iOS gibt den Ton erst beim Loslassen frei
-				taste.addEventListener('pointerup', () => void audio?.resume());
+				taste.addEventListener('pointerup', tonFreigeben);
 				// Enter, Leertaste und Vorlesehilfen lösen nur "click" aus
 				taste.addEventListener('click', (e) => {
-					if (!perZeiger && e.detail === 0) anschlagen();
+					if (!perZeiger && e.detail === 0) anschlagen(midi);
 					perZeiger = false;
 				});
 			});
@@ -111,21 +187,27 @@ const tasten: { name: string; midi: number; links?: number }[] = [
 <style>
 	klavier-tastatur {
 		display: block;
-		margin-block: 1.5rem;
+	}
+	/* Zwei Oktaven sind auf dem Handy breiter als der Bildschirm und lassen sich verschieben */
+	.rahmen {
+		overflow-x: auto;
+		padding-bottom: 4px;
+	}
+	.reihe + .rahmen {
+		margin-top: 1rem;
 	}
 	.tasten {
 		position: relative;
 		display: flex;
-		height: clamp(10rem, 34vw, 15rem);
-		max-width: 40rem;
+		height: clamp(9rem, 30vw, 13rem);
 		border-top: 6px solid var(--akzent);
 		user-select: none;
 		-webkit-user-select: none;
 	}
-	button {
+	.tasten button {
 		margin: 0;
 		padding: 0 0 0.75rem;
-		font: 600 1.125rem var(--schrift-titel);
+		font: 600 1.0625rem var(--schrift-titel);
 		cursor: pointer;
 		touch-action: manipulation;
 		-webkit-touch-callout: none;
@@ -150,23 +232,22 @@ const tasten: { name: string; midi: number; links?: number }[] = [
 		position: absolute;
 		top: 0;
 		z-index: 1;
-		width: 7.8%;
 		height: 60%;
 		transform: translateX(-50%);
 		border: 1px solid #17181c;
 		border-radius: 0 0 5px 5px;
 		background: #17181c;
 	}
-	button.aktiv {
+	.tasten button.aktiv {
 		background: var(--akzent);
 		color: white;
 	}
-	button:focus-visible {
+	.tasten button:focus-visible {
 		z-index: 2;
-		outline: 3px solid var(--akzent);
-		outline-offset: 2px;
+		outline-offset: -4px;
+		outline-color: var(--sl-color-blue);
 	}
-	p {
-		margin: 0.75rem 0 0;
+	.meldung {
+		margin-top: 0.75rem;
 	}
 </style>

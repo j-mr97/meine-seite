@@ -1,0 +1,178 @@
+---
+// Quintenzirkel zum Anklicken: außen Dur, innen die parallele Moll-Tonart
+import '../styles/uebung.css';
+
+const DUR = ['C', 'G', 'D', 'A', 'E', 'H', 'Fis/Ges', 'Des', 'As', 'Es', 'B', 'F'];
+const MOLL = ['a', 'e', 'h', 'fis', 'cis', 'gis', 'dis/es', 'b', 'f', 'c', 'g', 'd'];
+const zeichen = (i: number) => (i === 0 ? '–' : i < 6 ? `${i}♯` : i === 6 ? '6♯/6♭' : `${12 - i}♭`);
+
+const ort = (radius: number, stunde: number) => {
+	const w = (stunde * Math.PI) / 6 - Math.PI / 2;
+	return [radius * Math.cos(w), radius * Math.sin(w)].map((n) => n.toFixed(2));
+};
+const stueck = (innen: number, aussen: number, i: number) => {
+	const [a, b, c, d] = [ort(aussen, i - 0.5), ort(aussen, i + 0.5), ort(innen, i + 0.5), ort(innen, i - 0.5)];
+	return `M${a}A${aussen} ${aussen} 0 0 1 ${b}L${c}A${innen} ${innen} 0 0 0 ${d}Z`;
+};
+---
+
+<quinten-zirkel class="uebung not-content">
+	<svg viewBox="-172 -172 344 344" role="group" aria-label="Quintenzirkel">
+		{DUR.map((_, i) => <text class="zeichen" x={ort(158, i)[0]} y={ort(158, i)[1]}>{zeichen(i)}</text>)}
+		{
+			DUR.map((name, i) => (
+				<g role="button" tabindex="0" data-art="dur" data-i={i} aria-label={`${name}-Dur`}>
+					<path d={stueck(96, 143, i)} />
+					<text x={ort(120, i)[0]} y={ort(120, i)[1]}>{name}</text>
+				</g>
+			))
+		}
+		{
+			MOLL.map((name, i) => (
+				<g role="button" tabindex="0" data-art="moll" data-i={i} aria-label={`${name}-Moll`}>
+					<path d={stueck(52, 94, i)} />
+					<text class="moll" x={ort(74, i)[0]} y={ort(74, i)[1]}>{name}</text>
+				</g>
+			))
+		}
+		<text class="mitte" y="-9">außen Dur</text>
+		<text class="mitte" y="9">innen Moll</text>
+	</svg>
+	<p class="meldung" role="status">Tippe auf eine Tonart.</p>
+</quinten-zirkel>
+
+<script>
+	import { neueWiedergabe, ton } from '../musik/klang';
+
+	const DUR = ['C', 'G', 'D', 'A', 'E', 'H', 'Fis/Ges', 'Des', 'As', 'Es', 'B', 'F'];
+	const MOLL = ['a', 'e', 'h', 'fis', 'cis', 'gis', 'dis/es', 'b', 'f', 'c', 'g', 'd'];
+	const KREUZE = ['Fis', 'Cis', 'Gis', 'Dis', 'Ais', 'Eis'];
+	const BES = ['B', 'Es', 'As', 'Des', 'Ges', 'Ces'];
+
+	class QuintenZirkel extends HTMLElement {
+		connectedCallback() {
+			const meldung = this.querySelector('.meldung')!;
+			const felder = [...this.querySelectorAll<SVGGElement>('g[data-i]')];
+			let timer: number[] = [];
+			const feld = (art: string, i: number) =>
+				felder.find((f) => f.dataset.art === art && Number(f.dataset.i) === (i + 12) % 12)!;
+
+			const waehlen = (art: string, i: number) => {
+				timer.forEach(clearTimeout);
+				timer = [];
+				felder.forEach((f) => f.classList.remove('gewaehlt', 'verwandt', 'klingt'));
+				feld(art, i).classList.add('gewaehlt');
+
+				const vorzeichen =
+					i === 0 ? 'keine Vorzeichen'
+					: i === 6 ? '6 Kreuze oder 6 b'
+					: i < 6 ? `${i} Kreuz${i > 1 ? 'e' : ''} (${KREUZE.slice(0, i).join(', ')})`
+					: `${12 - i} b (${BES.slice(0, 12 - i).join(', ')})`;
+				const start = neueWiedergabe();
+				const grundton = 55 + ((((i * 7 - 7) % 12) + 12) % 12);
+
+				if (art === 'moll') {
+					feld('dur', i).classList.add('verwandt');
+					meldung.textContent = `${MOLL[i]}-Moll: ${vorzeichen}. Parallele Dur-Tonart: ${DUR[i]}-Dur.`;
+					const moll = grundton - 3;
+					[0, 3, 7, 12].forEach((h) => ton(moll + h, start, 1.8, 0.7));
+					return;
+				}
+				[feld('dur', i - 1), feld('dur', i + 1), feld('moll', i)].forEach((f) => f.classList.add('verwandt'));
+				// Nachbarn von Fis/Ges mit passender Schreibweise: Dominante von H ist Fis, Subdominante von Des ist Ges
+				const subdominante = { 6: 'H/Ces', 7: 'Ges' }[i] ?? DUR[(i + 11) % 12];
+				const dominante = { 5: 'Fis', 6: 'Cis/Des' }[i] ?? DUR[(i + 1) % 12];
+				meldung.textContent =
+					`${DUR[i]}-Dur: ${vorzeichen}. Subdominante ${subdominante}-Dur, Dominante ${dominante}-Dur, parallel ${MOLL[i]}-Moll.`;
+				// Kadenz T – S – D – T, das klingende Feld leuchtet mit
+				const KADENZ: [number, number[]][] = [[0, [-12, 0, 4, 7]], [-1, [-7, 0, 5, 9]], [1, [-5, -1, 2, 7]], [0, [-12, 0, 4, 7]]];
+				KADENZ.forEach(([versatz, toene], n) => {
+					toene.forEach((h) => ton(grundton + h, start + n * 0.8, 1.8, 0.6));
+					timer.push(
+						window.setTimeout(() => {
+							felder.forEach((f) => f.classList.remove('klingt'));
+							feld('dur', i + versatz).classList.add('klingt');
+						}, n * 800)
+					);
+				});
+				timer.push(window.setTimeout(() => felder.forEach((f) => f.classList.remove('klingt')), 4400));
+			};
+
+			felder.forEach((f) => {
+				const los = () => waehlen(f.dataset.art!, Number(f.dataset.i));
+				f.addEventListener('click', los);
+				f.addEventListener('keydown', (e) => {
+					if (e.key !== 'Enter' && e.key !== ' ') return;
+					e.preventDefault();
+					los();
+				});
+			});
+		}
+	}
+	customElements.define('quinten-zirkel', QuintenZirkel);
+</script>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		max-width: 30rem;
+		margin-inline: auto;
+	}
+	text {
+		fill: var(--text);
+		font: 700 17px var(--schrift-titel);
+		text-anchor: middle;
+		dominant-baseline: central;
+		pointer-events: none;
+	}
+	.moll {
+		font-size: 14px;
+	}
+	.zeichen {
+		font-size: 12px;
+		font-weight: 600;
+	}
+	.mitte {
+		font-size: 13px;
+		font-weight: 600;
+	}
+	g {
+		cursor: pointer;
+		outline: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+	path {
+		fill: var(--sl-color-gray-6);
+		stroke: var(--sl-color-gray-4);
+		stroke-width: 1;
+	}
+	g:hover path {
+		fill: var(--sl-color-gray-5);
+	}
+	g:is(.verwandt) path {
+		fill: var(--sl-color-accent-low);
+	}
+	g:is(.gewaehlt, .klingt) path {
+		fill: var(--akzent);
+	}
+	g:is(.gewaehlt, .klingt) text {
+		fill: white;
+	}
+	/* Beim Abspielen der Kadenz leuchtet nur der klingende Akkord */
+	svg:has(.klingt) .gewaehlt:not(.klingt) path {
+		fill: var(--sl-color-accent-low);
+	}
+	svg:has(.klingt) .gewaehlt:not(.klingt) text {
+		fill: var(--text);
+	}
+	g:focus-visible path {
+		stroke: var(--text);
+		stroke-width: 3;
+	}
+	.meldung {
+		min-height: 3.5em;
+		margin-top: 0.75rem;
+		text-align: center;
+	}
+</style>

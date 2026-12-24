@@ -1,0 +1,146 @@
+---
+// Rhythmusdiktat: einen Takt hören und unter vier notierten Takten finden
+import '../styles/uebung.css';
+---
+
+<rhythmus-diktat class="uebung not-content">
+	<div class="reihe" role="group" aria-label="Stufe">
+		<button type="button" class="knopf stufe" aria-pressed="true">1: Ganze, Halbe, Viertel</button>
+		<button type="button" class="knopf stufe" aria-pressed="false">2: Achtel und Pausen</button>
+		<button type="button" class="knopf stufe" aria-pressed="false">3: Punktierungen</button>
+	</div>
+	<div class="reihe">
+		<button type="button" class="knopf haupt hoeren">▶ Anhören</button>
+		<button type="button" class="knopf weiter" disabled>Nächste Aufgabe</button>
+		<label>Tempo <input type="range" min="50" max="120" value="80" autocomplete="off" /></label>
+		<span class="punkte" aria-live="polite"></span>
+	</div>
+	<div class="takte" role="group" aria-label="Antworten"></div>
+	<p class="meldung" role="status">Du hörst vier Einzähler und dann den Takt.</p>
+</rhythmus-diktat>
+
+<script>
+	import { lesen, taktSpielen, taktSvg } from '../musik/rhythmus';
+
+	// Jeder Takt besteht aus zwei Hälften. So entstehen ähnliche, aber unterscheidbare Antworten.
+	const kombinieren = (haelften: string[]) => haelften.flatMap((a) => haelften.map((b) => `${a} ${b}`));
+	const TAKTE = [
+		['16', '8 8', '8 4 4', '4 4 8', '4 8 4', '4 4 4 4'],
+		kombinieren(['8', '4 4', '2 2 4', '4 2 2', '2 2 2 2', '4 p4', 'p4 4']),
+		kombinieren(['6 2', '4 4', '2 2 4', 'p2 2 4', '4 p2 2', '2 2 2 2']).concat('12 4', '4 12'),
+	];
+	/** Zeitpunkte, an denen ein Ton beginnt. Nur daran erkennt man den Rhythmus sicher. */
+	const einsaetze = (takt: string) => {
+		let zeit = 0;
+		return lesen(takt).flatMap(({ pause, dauer }) => {
+			const jetzt = zeit;
+			zeit += dauer;
+			return pause ? [] : [jetzt];
+		});
+	};
+	const mischen = <T,>(liste: T[]) =>
+		liste.map((wert) => ({ wert, rang: Math.random() })).sort((a, b) => a.rang - b.rang).map(({ wert }) => wert);
+
+	class RhythmusDiktat extends HTMLElement {
+		connectedCallback() {
+			const finde = <T extends HTMLElement>(a: string) => this.querySelector<T>(a)!;
+			const hoeren = finde('.hoeren');
+			const weiter = finde<HTMLButtonElement>('.weiter');
+			const takte = finde('.takte');
+			const meldung = finde('.meldung');
+			const punkte = finde('.punkte');
+			const tempo = finde<HTMLInputElement>('input');
+			let stufe = 0;
+			let loesung = '';
+			let versuche = 0;
+			let gespielt = 0;
+			let richtige = 0;
+
+			const spielen = () => taktSpielen(loesung, Number(tempo.value), true);
+
+			const neueAufgabe = () => {
+				const vorher = loesung;
+				const auswahl: string[] = [];
+				for (const takt of mischen(TAKTE[stufe])) {
+					const neu = !auswahl.some((a) => String(einsaetze(a)) === String(einsaetze(takt)));
+					if (neu && !(auswahl.length === 0 && takt === vorher)) auswahl.push(takt);
+					if (auswahl.length === 4) break;
+				}
+				loesung = auswahl[0];
+				versuche = 0;
+				weiter.disabled = true;
+				hoeren.textContent = '↻ Nochmal hören';
+				meldung.textContent = 'Welcher Takt war das?';
+				takte.replaceChildren(
+					...mischen(auswahl).map((takt) => {
+						const knopf = document.createElement('button');
+						knopf.type = 'button';
+						knopf.className = 'knopf';
+						knopf.dataset.takt = takt;
+						knopf.innerHTML = taktSvg(takt);
+						knopf.addEventListener('click', () => {
+							versuche++;
+							const stimmt = takt === loesung;
+							knopf.classList.add(stimmt ? 'richtig' : 'falsch');
+							if (!stimmt) {
+								knopf.disabled = true;
+								meldung.textContent = '✗ Noch nicht. Zähl beim Hören laut mit.';
+								return;
+							}
+							gespielt++;
+							if (versuche === 1) richtige++;
+							punkte.textContent = `${richtige} von ${gespielt} auf Anhieb`;
+							meldung.textContent = '✓ Richtig!';
+							takte.querySelectorAll('button').forEach((b) => (b.disabled = true));
+							weiter.disabled = false;
+						});
+						return knopf;
+					})
+				);
+				spielen();
+			};
+
+			hoeren.addEventListener('click', () => (loesung ? spielen() : neueAufgabe()));
+			weiter.addEventListener('click', neueAufgabe);
+			this.querySelectorAll<HTMLElement>('.stufe').forEach((knopf, i, alle) => {
+				knopf.addEventListener('click', () => {
+					alle.forEach((k) => (k.ariaPressed = String(k === knopf)));
+					stufe = i;
+					loesung = '';
+					gespielt = richtige = 0;
+					punkte.textContent = '';
+					weiter.disabled = true;
+					hoeren.textContent = '▶ Anhören';
+					meldung.textContent = 'Du hörst vier Einzähler und dann den Takt.';
+					takte.replaceChildren();
+				});
+			});
+		}
+	}
+	customElements.define('rhythmus-diktat', RhythmusDiktat);
+</script>
+
+<style>
+	label {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 44px;
+	}
+	input {
+		width: 7rem;
+		accent-color: var(--akzent);
+	}
+	.takte {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+		gap: 0.5rem;
+		margin-block: 1rem 0.5rem;
+	}
+	.takte :global(svg) {
+		display: block;
+		max-width: 100%;
+		height: auto;
+		margin-inline: auto;
+	}
+</style>

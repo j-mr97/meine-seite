@@ -1,0 +1,61 @@
+---
+// Tabelle mit Rhythmen zum Ansehen und Anhören. Schreibweise der Takte: siehe src/musik/rhythmus.ts
+import '../styles/uebung.css';
+import { taktSvg } from '../musik/rhythmus';
+
+interface Props {
+	zeilen: { name: string; dauer: string; takt: string }[];
+}
+const { zeilen } = Astro.props;
+---
+
+<rhythmus-hoeren class="uebung not-content">
+	{
+		zeilen.map(({ name, dauer, takt }) => (
+			<div class="zeile">
+				<button type="button" class="knopf" data-takt={takt} aria-label={`${name} anhören`}>▶</button>
+				<div>
+					<strong>{name}</strong>
+					<br />
+					{dauer}
+				</div>
+				<div class="noten" set:html={taktSvg(takt)} />
+			</div>
+		))
+	}
+</rhythmus-hoeren>
+
+<script>
+	import { taktSpielen } from '../musik/rhythmus';
+
+	document.querySelectorAll<HTMLElement>('rhythmus-hoeren [data-takt]').forEach((knopf) => {
+		knopf.addEventListener('click', () => taktSpielen(knopf.dataset.takt!, 90, false));
+	});
+</script>
+
+<style>
+	.zeile {
+		display: grid;
+		grid-template-columns: auto minmax(8.5rem, 1fr) minmax(0, 2fr);
+		align-items: center;
+		gap: 0.25rem 1rem;
+		padding-block: 0.625rem;
+		line-height: 1.4;
+	}
+	.zeile + .zeile {
+		border-top: 1px solid var(--sl-color-gray-5);
+	}
+	.noten :global(svg) {
+		display: block;
+		max-width: 100%;
+		height: auto;
+	}
+	@media (max-width: 35rem) {
+		.zeile {
+			grid-template-columns: auto 1fr;
+		}
+		.noten {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

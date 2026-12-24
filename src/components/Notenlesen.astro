@@ -1,0 +1,122 @@
+---
+// Noten lesen: Note sehen, richtige Taste drücken. Die Oktave ist egal.
+import '../styles/uebung.css';
+import Klaviatur from './Klaviatur.astro';
+---
+
+<noten-lesen class="uebung not-content">
+	<div class="reihe" role="group" aria-label="Schlüssel">
+		<button type="button" class="knopf" data-schluessel="violin" aria-pressed="true">Violinschlüssel</button>
+		<button type="button" class="knopf" data-schluessel="bass" aria-pressed="false">Bassschlüssel</button>
+	</div>
+	<div class="reihe" role="group" aria-label="Stufe">
+		<button type="button" class="knopf" data-stufe="0" aria-pressed="true">1: Im System</button>
+		<button type="button" class="knopf" data-stufe="1" aria-pressed="false">2: Hilfslinien</button>
+		<button type="button" class="knopf" data-stufe="2" aria-pressed="false">3: Vorzeichen</button>
+	</div>
+	<div class="note"></div>
+	<Klaviatur modus="antwort" />
+	<div class="reihe">
+		<p class="meldung" role="status">Welche Taste ist das?</p>
+		<span class="punkte" aria-live="polite"></span>
+	</div>
+</noten-lesen>
+
+<script>
+	import { neueWiedergabe, ton } from '../musik/klang';
+	import { notenhoehe, notenname, systemSvg, UNTERSTE, type Note, type Schluessel } from '../musik/notensystem';
+
+	const ganzzahl = (von: number, bis: number) => von + Math.floor(Math.random() * (bis - von + 1));
+
+	class NotenLesen extends HTMLElement {
+		connectedCallback() {
+			const finde = <T extends HTMLElement>(a: string) => this.querySelector<T>(a)!;
+			const feld = finde('.note');
+			const meldung = finde('.meldung');
+			const punkte = finde('.punkte');
+			let schluessel: Schluessel = 'violin';
+			let stufe = 0;
+			let note: Note = { stufe: 0 };
+			let versuche = 0;
+			let gelesen = 0;
+			let richtige = 0;
+			let timer = 0;
+			let fertig = false;
+
+			const neueNote = () => {
+				clearTimeout(timer);
+				const unten = UNTERSTE[schluessel];
+				let neu: Note;
+				do {
+					// Stufe 2 geht je eine Hilfslinie über das System hinaus
+					neu = { stufe: stufe === 1 ? ganzzahl(unten - 2, unten + 10) : ganzzahl(unten, unten + 8) };
+					if (stufe === 2) {
+						// Nur Vorzeichen, die auf eine schwarze Taste führen
+						const stamm = neu.stufe % 7;
+						const moeglich = [1, -1].filter((v) => !(v > 0 ? [2, 6] : [0, 3]).includes(stamm));
+						neu.vorzeichen = moeglich[ganzzahl(0, moeglich.length - 1)];
+					}
+				} while (neu.stufe === note.stufe && neu.vorzeichen === note.vorzeichen);
+				note = neu;
+				versuche = 0;
+				fertig = false;
+				feld.innerHTML = systemSvg(schluessel, [note]);
+				meldung.textContent = 'Welche Taste ist das?';
+			};
+
+			this.addEventListener('taste', (e) => {
+				const taste = (e as CustomEvent<number>).detail;
+				if (fertig) return;
+				versuche++;
+				const hoehe = notenhoehe(note);
+				const start = neueWiedergabe();
+				if (taste % 12 !== hoehe % 12) {
+					ton(taste, start);
+					meldung.textContent = '✗ Noch nicht. Zähl von einer Note aus, die du kennst.';
+					return;
+				}
+				fertig = true;
+				ton(hoehe, start);
+				gelesen++;
+				if (versuche === 1) richtige++;
+				punkte.textContent = `${richtige} von ${gelesen} auf Anhieb`;
+				meldung.textContent = `✓ Richtig: ${notenname(note)}`;
+				timer = window.setTimeout(neueNote, 1200);
+			});
+
+			this.querySelectorAll<HTMLElement>('[data-schluessel], [data-stufe]').forEach((knopf) => {
+				knopf.addEventListener('click', () => {
+					knopf.parentElement!.querySelectorAll('button').forEach((k) => (k.ariaPressed = String(k === knopf)));
+					if (knopf.dataset.schluessel) schluessel = knopf.dataset.schluessel as Schluessel;
+					else stufe = Number(knopf.dataset.stufe);
+					gelesen = richtige = 0;
+					punkte.textContent = '';
+					neueNote();
+				});
+			});
+			neueNote();
+		}
+	}
+	customElements.define('noten-lesen', NotenLesen);
+</script>
+
+<style>
+	.note {
+		/* Platz freihalten, damit beim Laden nichts springt */
+		min-height: 11rem;
+		margin-block: 0.5rem;
+	}
+	.note :global(svg) {
+		display: block;
+		height: 11rem;
+		width: auto;
+		margin-inline: auto;
+	}
+	.reihe {
+		justify-content: flex-start;
+	}
+	klavier-tastatur + .reihe {
+		justify-content: space-between;
+		margin-top: 0.75rem;
+	}
+</style>

@@ -1,0 +1,103 @@
+---
+title: Intervalle
+description: Abstände zwischen Tönen bestimmen und hören.
+sidebar:
+  label: "3 · Intervalle"
+  order: 3
+---
+
+import Klaviatur from '../../../../components/Klaviatur.astro';
+import Gehoertrainer from '../../../../components/Gehoertrainer.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import Textfrage from '../../../../components/Textfrage.astro';
+
+Ein **Intervall** ist der Abstand zwischen zwei Tönen. Nacheinander gespielt heißt es **melodisch**, gleichzeitig **harmonisch**.
+
+## Stammtöne zählen
+
+Der Name zählt die Stammtöne, der Anfangston zählt mit. Von C nach E sind es drei (C, D, E), also eine **Terz**.
+
+| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Prime | Sekunde | Terz | Quarte | Quinte | Sexte | Septime | Oktave |
+
+## Halbtöne zählen
+
+C – E ist eine Terz, C – Es aber auch. Erst die **Halbtöne** zeigen den Unterschied:
+
+<Klaviatur modus="intervall" />
+
+| Halbtöne | Intervall | Merklied |
+| --- | --- | --- |
+| 1 | kleine Sekunde | „Der weiße Hai“ |
+| 2 | große Sekunde | „Alle meine Entchen“ |
+| 3 | kleine Terz | „Kuckuck, Kuckuck“ (abwärts) |
+| 4 | große Terz | „Oh When the Saints“ |
+| 5 | reine Quarte | „O Tannenbaum“ |
+| 6 | Tritonus | „Die Simpsons“ |
+| 7 | reine Quinte | „Morgen kommt der Weihnachtsmann“ |
+| 8 | kleine Sexte | „When Israel Was in Egypt’s Land“ |
+| 9 | große Sexte | „My Bonnie Is Over the Ocean“ |
+| 10 | kleine Septime | „Star Trek“ (Originalserie) |
+| 11 | große Septime | „Take on Me“ |
+| 12 | Oktave | „Somewhere Over the Rainbow“ |
+
+:::note[Merke]
+- **Rein:** Prime, Quarte, Quinte, Oktave
+- **Groß oder klein:** Sekunde, Terz, Sexte, Septime. Das kleine Intervall hat einen Halbton weniger.
+:::
+
+## Gehörtraining
+
+Sing beim Hören leise die Merklieder mit.
+
+<Gehoertrainer
+	typ="intervall"
+	stufen={[
+		{ name: 'Stufe 1', auswahl: [0, 4, 7, 12] },
+		{ name: 'Stufe 2', auswahl: [3, 4, 5, 7] },
+		{ name: 'Stufe 3', auswahl: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+		{ name: 'Profi', auswahl: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], richtung: 'gemischt' },
+	]}
+/>
+
+Bei „Profi“ hörst du die Töne aufwärts, abwärts oder gleichzeitig.
+
+## Teste dich
+
+<Frage>
+
+Wie viele Halbtöne hat eine **große Terz**?
+
+<Antwort feedback="Das ist die kleine Terz.">3</Antwort>
+<Antwort richtig>4</Antwort>
+<Antwort feedback="Das ist die reine Quarte.">5</Antwort>
+
+</Frage>
+
+<Frage>
+
+Welches Intervall ist **D → A**?
+
+<Antwort feedback="Zähl nochmal: D, E, F, G, A – das sind fünf Stammtöne.">Quarte</Antwort>
+<Antwort richtig feedback="Genau: 7 Halbtöne.">reine Quinte</Antwort>
+<Antwort feedback="Zähl die Stammtöne: D, E, F, G, A.">große Sexte</Antwort>
+
+</Frage>
+
+<Frage>
+
+Welches Intervall ist **E → G**?
+
+<Antwort feedback="E–F ist nur ein Halbton, F–G ein Ganzton. Das ergibt 3 Halbtöne.">große Terz</Antwort>
+<Antwort richtig>kleine Terz</Antwort>
+<Antwort feedback="Von E bis G sind es nur drei Stammtöne.">Quarte</Antwort>
+
+</Frage>
+
+<Textfrage loesung="6">
+
+Wie viele Halbtöne liegen zwischen **F und dem H darüber**?
+
+</Textfrage>

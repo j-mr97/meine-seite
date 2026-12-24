@@ -1,0 +1,64 @@
+/* Gemeinsames Aussehen der Musik-Übungen */
+.uebung {
+	display: block;
+	margin-block: 1.5rem;
+	padding: 1.25rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 8px;
+}
+.uebung :is(p, div) {
+	margin: 0;
+}
+.uebung .reihe {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+.uebung .reihe + .reihe,
+.uebung .reihe + p,
+.uebung p + .reihe {
+	margin-top: 1rem;
+}
+.uebung button.knopf {
+	margin: 0;
+	min-height: 44px;
+	padding: 0.25rem 1rem;
+	border: 2px solid var(--sl-color-text-accent);
+	border-radius: 6px;
+	background: transparent;
+	color: var(--sl-color-text-accent);
+	font: 600 1rem/1.25 var(--schrift-titel);
+	cursor: pointer;
+}
+.uebung button.knopf:is(.haupt, [aria-pressed='true']) {
+	border-color: var(--akzent);
+	background: var(--akzent);
+	color: white;
+}
+.uebung button.knopf:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+.uebung button:focus-visible {
+	outline: 3px solid var(--text);
+	outline-offset: 2px;
+}
+.uebung button.richtig,
+.uebung button.richtig:disabled {
+	border-color: var(--sl-color-green-high);
+	background: var(--sl-color-green-low);
+	color: var(--text);
+	opacity: 1;
+}
+.uebung button.falsch,
+.uebung button.falsch:disabled {
+	border-color: var(--sl-color-orange-high);
+	background: var(--sl-color-orange-low);
+	color: var(--text);
+	opacity: 1;
+}
+.uebung .meldung {
+	min-height: 1.75em;
+	font-weight: 600;
+}

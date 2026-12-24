@@ -1,0 +1,157 @@
+---
+// Gehörtraining: hören, antworten, nächste Aufgabe.
+// typ="intervall": auswahl = Halbtöne, richtung = "auf" oder "gemischt"
+// typ="akkord":    auswahl = dur, moll, verm, ueber
+// typ="funktion":  auswahl = T, S, D (nach einer Kadenz in zufälliger Tonart)
+import '../styles/uebung.css';
+import { AKKORDE, INTERVALLE, type Akkord } from '../musik/theorie';
+
+interface Stufe {
+	name: string;
+	auswahl: (string | number)[];
+	richtung?: 'auf' | 'gemischt';
+}
+interface Props {
+	typ: 'intervall' | 'akkord' | 'funktion';
+	stufen: Stufe[];
+}
+const { typ, stufen } = Astro.props;
+const FUNKTIONEN: Record<string, string> = { T: 'Tonika', S: 'Subdominante', D: 'Dominante' };
+const beschriftung = (wert: string | number) =>
+	typ === 'intervall' ? INTERVALLE[Number(wert)] : typ === 'akkord' ? AKKORDE[wert as Akkord].name : FUNKTIONEN[wert];
+const daten = stufen.map((s) => ({ ...s, auswahl: s.auswahl.map((wert) => ({ wert, text: beschriftung(wert) })) }));
+---
+
+<gehoer-trainer class="uebung not-content" data-typ={typ} data-stufen={JSON.stringify(daten)}>
+	{
+		stufen.length > 1 && (
+			<div class="reihe" role="group" aria-label="Stufe">
+				{stufen.map(({ name }, i) => (
+					<button type="button" class="knopf stufe" aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
+				))}
+			</div>
+		)
+	}
+	<div class="reihe">
+		<button type="button" class="knopf haupt hoeren">▶ Anhören</button>
+		<button type="button" class="knopf weiter" disabled>Nächste Aufgabe</button>
+		<span class="punkte" aria-live="polite"></span>
+	</div>
+	<div class="reihe antworten" role="group" aria-label="Antworten"></div>
+	<p class="meldung" role="status">Drücke auf „Anhören“.</p>
+</gehoer-trainer>
+
+<script>
+	import { neueWiedergabe, ton } from '../musik/klang';
+	import { AKKORDE, type Akkord } from '../musik/theorie';
+
+	type Daten = { auswahl: { wert: string | number; text: string }[]; richtung?: string };
+	const zufall = <T,>(liste: T[]) => liste[Math.floor(Math.random() * liste.length)];
+	// Akkorde der Kadenz dicht beieinander, Abstand zum Grundton der Tonart
+	const KADENZ: Record<string, number[]> = { T: [-12, 4, 7, 12], S: [-7, 5, 9, 12], D: [-5, 2, 7, 11] };
+
+	class GehoerTrainer extends HTMLElement {
+		connectedCallback() {
+			const typ = this.dataset.typ!;
+			const stufen: Daten[] = JSON.parse(this.dataset.stufen!);
+			const finde = <T extends HTMLElement>(a: string) => this.querySelector<T>(a)!;
+			const hoeren = finde('.hoeren');
+			const weiter = finde<HTMLButtonElement>('.weiter');
+			const antworten = finde('.antworten');
+			const meldung = finde('.meldung');
+			const punkte = finde('.punkte');
+			let stufe = stufen[0];
+			let aufgabe: { loesung: string; spielen: () => void } | undefined;
+			let versuche = 0;
+			let gespielt = 0;
+			let richtige = 0;
+
+			const neueAufgabe = () => {
+				const { wert } = zufall(stufe.auswahl);
+				const grundton = 57 + Math.floor(Math.random() * 10);
+				let spielen: () => void;
+				if (typ === 'intervall') {
+					const weg = stufe.richtung === 'gemischt' ? zufall(['auf', 'ab', 'zugleich']) : 'auf';
+					const toene = [grundton, grundton + Number(wert)];
+					if (weg === 'ab') toene.reverse();
+					spielen = () => {
+						const start = neueWiedergabe();
+						toene.forEach((m, i) => ton(m, start + (weg === 'zugleich' ? 0 : i * 0.7)));
+					};
+				} else if (typ === 'akkord') {
+					spielen = () => {
+						const start = neueWiedergabe();
+						AKKORDE[wert as Akkord].halbtoene.forEach((h) => ton(grundton + h, start, 1.8, 0.8));
+					};
+				} else {
+					spielen = () => {
+						const start = neueWiedergabe();
+						const akkord = (f: string, wann: number) =>
+							KADENZ[f].forEach((h) => ton(grundton + h, start + wann, 1.8, 0.6));
+						['T', 'S', 'D', 'T'].forEach((f, i) => akkord(f, i * 0.8));
+						akkord(String(wert), 5);
+					};
+				}
+				aufgabe = { loesung: String(wert), spielen };
+				versuche = 0;
+				weiter.disabled = true;
+				hoeren.textContent = '↻ Nochmal hören';
+				antworten.querySelectorAll('button').forEach((b) => {
+					b.disabled = false;
+					b.classList.remove('richtig', 'falsch');
+				});
+				meldung.textContent =
+					typ === 'funktion' ? 'Erst kommt die Kadenz, dann der gesuchte Akkord.' : 'Was hörst du?';
+				spielen();
+			};
+
+			const antwortenZeigen = () => {
+				antworten.replaceChildren(
+					...stufe.auswahl.map(({ wert, text }) => {
+						const knopf = document.createElement('button');
+						knopf.type = 'button';
+						knopf.className = 'knopf';
+						knopf.textContent = text;
+						knopf.disabled = true;
+						knopf.addEventListener('click', () => {
+							if (!aufgabe) return;
+							versuche++;
+							const stimmt = String(wert) === aufgabe.loesung;
+							knopf.classList.add(stimmt ? 'richtig' : 'falsch');
+							if (!stimmt) {
+								knopf.disabled = true;
+								meldung.textContent = '✗ Noch nicht. Hör noch einmal hin.';
+								return;
+							}
+							gespielt++;
+							if (versuche === 1) richtige++;
+							punkte.textContent = `${richtige} von ${gespielt} auf Anhieb`;
+							meldung.textContent = `✓ Richtig: ${text}`;
+							antworten.querySelectorAll('button').forEach((b) => (b.disabled = true));
+							weiter.disabled = false;
+						});
+						return knopf;
+					})
+				);
+			};
+
+			hoeren.addEventListener('click', () => (aufgabe ? aufgabe.spielen() : neueAufgabe()));
+			weiter.addEventListener('click', neueAufgabe);
+			this.querySelectorAll<HTMLElement>('.stufe').forEach((knopf, i, alle) => {
+				knopf.addEventListener('click', () => {
+					alle.forEach((k) => (k.ariaPressed = String(k === knopf)));
+					stufe = stufen[i];
+					aufgabe = undefined;
+					gespielt = richtige = 0;
+					punkte.textContent = '';
+					weiter.disabled = true;
+					hoeren.textContent = '▶ Anhören';
+					meldung.textContent = 'Drücke auf „Anhören“.';
+					antwortenZeigen();
+				});
+			});
+			antwortenZeigen();
+		}
+	}
+	customElements.define('gehoer-trainer', GehoerTrainer);
+</script>

@@ -1,0 +1,206 @@
+---
+title: Musikalische Parameter
+description: Musik mit Fachbegriffen genau beschreiben.
+sidebar:
+  label: "8 · Musikalische Parameter"
+  order: 8
+---
+
+import Hoerprofil from '../../../../components/Hoerprofil.astro';
+import Mischpult from '../../../../components/Mischpult.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+„Klingt cool“ reicht nicht, um Musik zu beschreiben. Dafür zerlegt man sie in Bausteine, die **musikalischen Parameter**. Sie ergeben sich aus den **vier Eigenschaften**, die jeder Ton hat:
+
+| Eigenschaft | Parameter | Frage |
+| --- | --- | --- |
+| **Tondauer** | Rhythmus, Tempo, Metrum | Wie lang und wie schnell? |
+| **Tonhöhe** | Melodik, Harmonik | Wie hoch, nacheinander oder gleichzeitig? |
+| **Lautstärke** | Dynamik | Wie laut, und wie ändert sich das? |
+| **Klangfarbe** | Klangfarbe, Instrumentierung, Artikulation | Wer spielt, und wie klingt es? |
+
+Dazu kommt die **Form**: Wie ist das ganze Stück aufgebaut?
+
+## Klang-Mischpult
+
+Es ist immer dieselbe Melodie, die „Ode an die Freude“. Verändere die Parameter, während sie läuft:
+
+<Mischpult />
+
+**Probiere aus:** Lass die Melodie bedrohlich klingen, dann verspielt. Welche Parameter hast du verändert?
+
+## Fachbegriffe
+
+<Tabs>
+<TabItem label="Tondauer">
+
+| Parameter | Fachbegriffe | So klingt es |
+| --- | --- | --- |
+| **Rhythmus** | Notenwerte, Punktierung, Synkope, Triole, Ostinato | gleichmäßig, hüpfend, treibend, dicht oder locker |
+| **Tempo** | bpm, *accelerando* (schneller), *ritardando* (langsamer) | ruhig, schreitend, lebhaft, gehetzt |
+| **Metrum** | Taktart, Auftakt, Taktwechsel | marschartig, schwingend, stolpernd |
+
+**Rhythmus ist nicht Tempo:** Ein langsames Stück kann viele kurze Noten haben. Dann ist es rhythmisch dicht, aber nicht schnell.
+
+<details>
+<summary>Nachschlagen: Tempobezeichnungen</summary>
+
+| Bezeichnung | Bedeutung | ungefähr bpm |
+| --- | --- | --- |
+| *Largo* | sehr langsam | 40–60 |
+| *Adagio* | langsam | 66–76 |
+| *Andante* | gehend | 76–108 |
+| *Moderato* | mäßig bewegt | 108–120 |
+| *Allegro* | schnell | 120–168 |
+| *Presto* | sehr schnell | 168–200 |
+
+</details>
+
+</TabItem>
+<TabItem label="Tonhöhe">
+
+| Parameter | Fachbegriffe | So klingt es |
+| --- | --- | --- |
+| **Melodik** (nacheinander) | steigend, fallend, schrittweise, sprunghaft, chromatisch, Motiv, Thema | gesanglich, verspielt, düster, strahlend |
+| **Harmonik** (gleichzeitig) | Dur, Moll, Tonika, Subdominante, Dominante, konsonant, dissonant | ruhend, gespannt, schlicht, abwechslungsreich |
+
+- **Motiv:** kleinster Baustein, der für sich einen Sinn ergibt. Gehört er zu einer Figur, heißt er **Leitmotiv**.
+- **Thema:** der musikalische Hauptgedanke, aus Motiven gebaut.
+- **Homophon:** Eine Stimme führt, die anderen begleiten. **Polyphon:** Alle Stimmen sind gleichberechtigt.
+
+</TabItem>
+<TabItem label="Lautstärke">
+
+| Zeichen | Name | Bedeutung |
+| --- | --- | --- |
+| ***pp*** | *pianissimo* | sehr leise |
+| ***p*** | *piano* | leise |
+| ***mp*** | *mezzopiano* | mittelleise |
+| ***mf*** | *mezzoforte* | mittellaut |
+| ***f*** | *forte* | laut |
+| ***ff*** | *fortissimo* | sehr laut |
+
+- **Allmählich:** *crescendo* (lauter), *decrescendo* (leiser)
+- **Plötzlich:** Akzent, *sforzando* (***sfz***)
+
+So klingt es: zart, verhalten, kraftvoll, wuchtig.
+
+</TabItem>
+<TabItem label="Klangfarbe">
+
+| Parameter | Fachbegriffe | So klingt es |
+| --- | --- | --- |
+| **Klangfarbe** | *pizzicato* (gezupft), *tremolo* (schnell wiederholt), *glissando* (gleitend), gedämpft, verzerrt | hell, dunkel, warm, rau, schrill |
+| **Instrumentierung** | *tutti* (alle), *solo* (allein), *unisono* (dieselben Töne) | voll, ausgedünnt |
+| **Artikulation** | *legato* (gebunden), *staccato* (kurz) | fließend, abgehackt |
+
+**Besetzung ist nicht Instrumentierung:** Die Besetzung sagt, wer dabei ist. Die Instrumentierung sagt, wer gerade was spielt.
+
+<details>
+<summary>Nachschlagen: Instrumentengruppen</summary>
+
+| Gruppe | von hoch nach tief |
+| --- | --- |
+| **Streicher** | Violine, Bratsche, Violoncello, Kontrabass |
+| **Holzbläser** | Querflöte, Oboe, Klarinette, Fagott |
+| **Blechbläser** | Trompete, Horn, Posaune, Tuba |
+| **Schlagwerk** | Pauke, Trommeln, Becken, Xylofon |
+| **Band** | Gesang, Gitarre, Keyboard, Bass, Schlagzeug |
+
+</details>
+
+</TabItem>
+<TabItem label="Form">
+
+Die Teile eines Stücks bekommen Buchstaben:
+
+- **A A** – Wiederholung, **A A'** – Veränderung, **A B** – Kontrast
+- **A B A** – Liedform, **A B A C A** – Rondo
+- Im Song: Intro, Strophe, Refrain, Bridge, Outro
+
+**Tipp:** Ändern sich mehrere Parameter gleichzeitig, beginnt meistens ein neuer Teil.
+
+</TabItem>
+</Tabs>
+
+## Hörprofil
+
+Hör dir ein Stück an und ordne es ein:
+
+<Hoerprofil />
+
+## Über Musik schreiben
+
+:::tip[Beobachtung + Fachbegriff + Wirkung]
+„Im Refrain setzt das Schlagzeug ein, und die Dynamik steigert sich zum *forte*. Dadurch wirkt der Teil energiegeladen.“
+:::
+
+- **Nicht:** „Die Töne gehen rauf und runter.“
+- **Sondern:** „Die Melodie steigt schrittweise an und fällt dann in großen Sprüngen ab.“
+
+Bei **Filmmusik** kommt noch dazu: Wie passt das zur Szene?
+
+## Teste dich
+
+<Frage>
+
+Ein Stück hat ein **langsames Tempo**, aber viele **Sechzehntel**. Was passt?
+
+<Antwort feedback="Rhythmus und Tempo sind zwei verschiedene Parameter.">Der Rhythmus ist schnell, also auch das Tempo.</Antwort>
+<Antwort richtig feedback="Richtig, beides beschreibt man getrennt.">Ruhiges Tempo, aber rhythmisch sehr dicht.</Antwort>
+<Antwort feedback="Viele kurze Noten machen ein Stück nicht schneller.">Das Tempo wird immer schneller.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Die Streicher zupfen ihre Saiten (*pizzicato*). Welcher Parameter ist das?
+
+<Antwort feedback="Die Lautstärke muss sich dabei nicht ändern.">Dynamik</Antwort>
+<Antwort richtig feedback="Genau, eine Spieltechnik verändert die Klangfarbe.">Klangfarbe</Antwort>
+<Antwort feedback="Zupfen sagt nichts über die Akkorde.">Harmonik</Antwort>
+
+</Frage>
+
+<Frage>
+
+„Die Trompeten spielen die Melodie, die Streicher begleiten leise.“ Was wird beschrieben?
+
+<Antwort feedback="Die Besetzung wäre zum Beispiel „ein Sinfonieorchester“.">die Besetzung</Antwort>
+<Antwort richtig feedback="Genau: Wer spielt gerade was?">die Instrumentierung</Antwort>
+<Antwort feedback="Die Form beschreibt die Abfolge der Teile.">die Form</Antwort>
+
+</Frage>
+
+<Frage>
+
+Die Musik wird über mehrere Takte **allmählich lauter**. Wie heißt das?
+
+<Antwort richtig feedback="Richtig. Das Gegenteil ist decrescendo.">crescendo</Antwort>
+<Antwort feedback="Das ist ein einzelner, plötzlicher Akzent.">sforzando</Antwort>
+<Antwort feedback="Das betrifft das Tempo: schneller werden.">accelerando</Antwort>
+
+</Frage>
+
+<Frage>
+
+Welche Form hat ein **Rondo**?
+
+<Antwort feedback="Das ist die Liedform.">A – B – A</Antwort>
+<Antwort richtig feedback="Der A-Teil kehrt immer wieder zurück.">A – B – A – C – A</Antwort>
+<Antwort feedback="Hier gibt es keinen Kontrast.">A – A – A'</Antwort>
+
+</Frage>
+
+<details>
+<summary>Quellen</summary>
+
+- Nils Hilbricht: [Musikalische Parameter und andere Begriffe der Musikanalyse](https://hilbricht.net/musikalische-parameter/) (CC BY-SA)
+- Arbeitsblatt [Analyse (Musik)](https://cellomusik.de/wp-content/uploads/2025/03/AB_ANALYSE_Musik.pdf), cellomusik.de
+- Auswahl der Parameter angelehnt an „Musikalische Parameter“ aus *Filmmusik mal anders*, Lugert Verlag
+- Bildungsplan 2016 Baden-Württemberg (Gymnasium, Musik) und Kernlehrplan Musik NRW
+
+</details>

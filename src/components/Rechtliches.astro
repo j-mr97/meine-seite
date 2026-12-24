@@ -11,13 +11,20 @@
 	nav {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 1.5rem;
+		gap: 0 1rem;
 	}
 	a {
 		display: inline-flex;
 		align-items: center;
-		min-height: 2.5rem;
+		min-height: 2rem;
+		/* Klein und zurückhaltend, aber noch gut lesbar: Ein Impressum muss leicht zu finden sein. */
+		color: color-mix(in srgb, var(--text) 65%, var(--hintergrund));
+		font-size: 0.8125rem;
+		text-decoration: none;
+	}
+	a:hover,
+	a:focus-visible {
 		color: var(--text);
-		font-size: 0.9375rem;
+		text-decoration: underline;
 	}
 </style>

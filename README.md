@@ -11,7 +11,7 @@ Unterrichtswebsite, gebaut mit [Astro](https://docs.astro.build) und [Starlight]
 
 ## Neue Seite anlegen
 
-Eine `.md`-Datei in `src/content/docs/musik/` oder in einem Kapitelordner wie `src/content/docs/informatik/hamster/` ablegen. Sie erscheint automatisch in der Seitenleiste. Neue Kapitelordner in `astro.config.mjs` unter `sidebar` eintragen.
+Eine `.md`-Datei in einem Kapitelordner wie `src/content/docs/informatik/hamster/` oder `src/content/docs/musik/musiktheorie/` ablegen. Sie erscheint automatisch in der Seitenleiste. Neue Kapitelordner in `astro.config.mjs` unter `sidebar` eintragen.
 
 ```md
 ---
@@ -23,6 +23,6 @@ sidebar:
 Hier steht der Text.
 ```
 
-Für Komponenten wie die Klaviatur die Endung `.mdx` verwenden, siehe `src/content/docs/musik/klaviatur.mdx`.
+Für Komponenten wie die Klaviatur die Endung `.mdx` verwenden, siehe `src/content/docs/musik/musiktheorie/intervalle.mdx`.
 
 Für Seiten in Java und Python sowie für Quizfragen siehe `src/content/docs/informatik/hamster/erste-schritte.mdx`. Ein Link mit `?sprache=python` am Ende öffnet die Seite direkt in Python.

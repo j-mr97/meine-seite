@@ -1,12 +1,14 @@
 ---
-// Quizfrage zum Eintippen. Groß- und Kleinschreibung und Leerzeichen sind egal.
+// Quizfrage zum Eintippen. Groß- und Kleinschreibung, Leerzeichen, Kommas und Striche sind egal.
 // <Textfrage loesung="2"> oder mit mehreren Feldern: <Textfrage felder={{ a: 'false', b: 'true' }}>
 interface Props {
 	loesung?: string;
+	/** Breiteres Feld, z. B. für mehrere Tonnamen */
+	breit?: boolean;
 	/** Beschriftung und Lösung je Feld */
 	felder?: Record<string, string>;
 }
-const { loesung = '', felder = { 'Deine Antwort': loesung } } = Astro.props;
+const { breit = false, loesung = '', felder = { 'Deine Antwort': loesung } } = Astro.props;
 ---
 
 <text-frage role="group" aria-label="Quizfrage">
@@ -16,7 +18,7 @@ const { loesung = '', felder = { 'Deine Antwort': loesung } } = Astro.props;
 			Object.entries(felder).map(([name, wert]) => (
 				<label>
 					{name}
-					<input type="text" data-loesung={wert} autocomplete="off" autocapitalize="off" spellcheck="false" />
+					<input type="text" class:list={{ breit }} data-loesung={wert} autocomplete="off" autocapitalize="off" spellcheck="false" />
 				</label>
 			))
 		}
@@ -26,7 +28,7 @@ const { loesung = '', felder = { 'Deine Antwort': loesung } } = Astro.props;
 </text-frage>
 
 <script>
-	const kuerzen = (text: string) => text.replace(/\s/g, '').toLowerCase();
+	const kuerzen = (text: string) => text.replace(/[\s,;–-]/g, '').toLowerCase();
 
 	class TextFrage extends HTMLElement {
 		connectedCallback() {
@@ -81,6 +83,10 @@ const { loesung = '', felder = { 'Deine Antwort': loesung } } = Astro.props;
 		background: var(--hintergrund);
 		color: var(--text);
 		font: 1rem var(--schrift-code);
+	}
+	.breit {
+		width: 16rem;
+		max-width: 100%;
 	}
 	button {
 		margin: 0;

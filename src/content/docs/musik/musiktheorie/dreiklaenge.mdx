@@ -1,0 +1,83 @@
+---
+title: Dreiklänge
+description: Dur, Moll, vermindert und übermäßig bilden und hören.
+sidebar:
+  label: "5 · Dreiklänge"
+  order: 5
+---
+
+import Klaviatur from '../../../../components/Klaviatur.astro';
+import Gehoertrainer from '../../../../components/Gehoertrainer.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import Textfrage from '../../../../components/Textfrage.astro';
+
+Ein **Dreiklang** besteht aus drei Tönen: **Grundton, Terz und Quinte**. Dafür stapelst du zwei Terzen übereinander. Welche Terzen es sind, bestimmt den Klang:
+
+| Dreiklang | untere Terz | obere Terz | auf C | Klang |
+| --- | --- | --- | --- | --- |
+| **Dur** | große | kleine | C – E – G | hell, stabil |
+| **Moll** | kleine | große | C – Es – G | dunkel, weich |
+| **vermindert** | kleine | kleine | C – Es – Ges | gespannt |
+| **übermäßig** | große | große | C – E – Gis | schwebend |
+
+**Eselsbrücke:** Bei Dur kommt das Große zuerst.
+
+<Klaviatur modus="akkord" auswahl={['dur', 'moll', 'verm', 'ueber']} />
+
+Vergleiche C-Dur und c-Moll direkt hintereinander. Welcher Ton ändert sich?
+
+## Gehörtraining
+
+<Gehoertrainer
+	typ="akkord"
+	stufen={[
+		{ name: 'Dur oder Moll', auswahl: ['dur', 'moll'] },
+		{ name: 'Alle vier', auswahl: ['dur', 'moll', 'verm', 'ueber'] },
+	]}
+/>
+
+## Teste dich
+
+<Frage>
+
+Welche Töne gehören zu **G-Dur**?
+
+<Antwort feedback="Das ist g-Moll, die Terz ist klein.">G – B – D</Antwort>
+<Antwort richtig>G – H – D</Antwort>
+<Antwort feedback="Das ist übermäßig, die Quinte ist zu hoch.">G – H – Dis</Antwort>
+
+</Frage>
+
+<Frage>
+
+Welche Töne gehören zu **a-Moll**?
+
+<Antwort richtig>A – C – E</Antwort>
+<Antwort feedback="Das ist A-Dur: Von A nach Cis ist es eine große Terz.">A – Cis – E</Antwort>
+<Antwort feedback="Von C nach Es ist es nur eine kleine Terz, das ist vermindert.">A – C – Es</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was für ein Dreiklang ist **H – D – F**?
+
+<Antwort feedback="Zähl die Halbtöne: H–D sind 3, D–F auch 3.">Dur</Antwort>
+<Antwort feedback="Für Moll müsste die obere Terz groß sein.">Moll</Antwort>
+<Antwort richtig feedback="Genau: zwei kleine Terzen.">vermindert</Antwort>
+<Antwort feedback="Dafür bräuchte es zwei große Terzen.">übermäßig</Antwort>
+
+</Frage>
+
+<Textfrage breit loesung="D Fis A">
+
+Aus welchen Tönen besteht **D-Dur**? Beginne mit dem Grundton.
+
+</Textfrage>
+
+<Textfrage breit loesung="F As C">
+
+Und **f-Moll**?
+
+</Textfrage>

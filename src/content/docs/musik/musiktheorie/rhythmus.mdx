@@ -1,0 +1,94 @@
+---
+title: Rhythmus
+description: Notenwerte, Pausen, Punktierung und Taktarten lesen und hören.
+sidebar:
+  label: "7 · Rhythmus"
+  order: 7
+---
+
+import RhythmusHoeren from '../../../../components/RhythmusHoeren.astro';
+import Rhythmusdiktat from '../../../../components/Rhythmusdiktat.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+
+Fast jede Musik hat einen gleichmäßigen Puls, den **Grundschlag**. Notenwerte geben an, wie lange ein Ton im Verhältnis dazu dauert.
+
+## Notenwerte
+
+Jeder Notenwert ist **halb so lang** wie der vorherige. Der Klick ist der Grundschlag:
+
+<RhythmusHoeren
+	zeilen={[
+		{ name: 'Ganze', dauer: '4 Schläge', takt: '16' },
+		{ name: 'Halbe', dauer: '2 Schläge', takt: '8 8' },
+		{ name: 'Viertel', dauer: '1 Schlag', takt: '4 4 4 4' },
+		{ name: 'Achtel', dauer: '½ Schlag', takt: '2 2 2 2 2 2 2 2' },
+		{ name: 'Sechzehntel', dauer: '¼ Schlag', takt: '1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1' },
+	]}
+/>
+
+## Pausen und Punkte
+
+- Zu jedem Notenwert gibt es eine gleich lange **Pause**. Der Grundschlag läuft weiter.
+- Ein **Punkt** verlängert eine Note um die **Hälfte ihres Wertes**.
+
+<RhythmusHoeren
+	zeilen={[
+		{ name: 'Halbe Pause', dauer: '2 Schläge, sitzt auf der Linie', takt: '8 p8' },
+		{ name: 'Viertelpause', dauer: '1 Schlag', takt: '4 p4 4 p4' },
+		{ name: 'Achtelpause', dauer: '½ Schlag', takt: 'p2 2 4 p2 2 4' },
+		{ name: 'Punktierte Halbe', dauer: '2 + 1 = 3 Schläge', takt: '12 4' },
+		{ name: 'Punktierte Viertel', dauer: '1 + ½ = 1½ Schläge', takt: '6 2 6 2' },
+	]}
+/>
+
+Die **Ganze Pause** sieht aus wie die Halbe Pause, hängt aber **unter** der Linie.
+
+## Taktarten
+
+Die **obere Zahl** sagt, wie viele Schläge ein Takt hat. Die **untere Zahl** sagt, welcher Notenwert ein Schlag ist (4 = Viertel, 8 = Achtel).
+
+| Takt | Betonung | typisch für |
+| --- | --- | --- |
+| 4/4 | **1** 2 **3** 4 | Pop, Rock |
+| 3/4 | **1** 2 3 | Walzer |
+| 2/4 | **1** 2 | Marsch, Polka |
+| 6/8 | **1** 2 3 **4** 5 6 | Balladen, irische Musik |
+
+## Rhythmusdiktat
+
+Hör zu und finde den richtigen Takt. Zähl laut mit: „eins und zwei und drei und vier und“.
+
+<Rhythmusdiktat />
+
+## Teste dich
+
+<Frage>
+
+Wie viele **Achtel** dauern so lange wie eine **Halbe**?
+
+<Antwort feedback="Eine Viertel sind schon zwei Achtel.">2</Antwort>
+<Antwort richtig>4</Antwort>
+<Antwort feedback="Das wäre eine Ganze.">8</Antwort>
+
+</Frage>
+
+<Frage>
+
+Wie lange dauert eine **punktierte Viertel**?
+
+<Antwort feedback="So lange dauert eine Viertel ohne Punkt.">2 Achtel</Antwort>
+<Antwort richtig feedback="2 Achtel und die Hälfte davon, also 1 Achtel, macht 3.">3 Achtel</Antwort>
+<Antwort feedback="Der Punkt verdoppelt nicht, er verlängert um die Hälfte.">4 Achtel</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was füllt einen **4/4-Takt** genau?
+
+<Antwort feedback="3 + 1 + 1 = 5 Schläge, das ist zu viel.">punktierte Halbe + Viertel + Viertel</Antwort>
+<Antwort richtig feedback="1½ + ½ + 2 = 4 Schläge.">punktierte Viertel + Achtel + Halbe</Antwort>
+<Antwort feedback="2 + ½ + ½ = 3 Schläge, da fehlt noch einer.">Halbe + Achtel + Achtel</Antwort>
+
+</Frage>

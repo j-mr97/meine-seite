@@ -1,0 +1,139 @@
+---
+// Hörprofil: ein Stück zwischen Gegensatzpaaren einordnen. Bleibt im Browser gespeichert.
+import '../styles/uebung.css';
+
+const PAARE = [
+	['Rhythmus', 'einfach', 'komplex'],
+	['Tempo', 'langsam', 'schnell'],
+	['Melodik', 'schrittweise', 'sprunghaft'],
+	['Tonlage', 'tief', 'hoch'],
+	['Harmonik', 'konsonant', 'dissonant'],
+	['Dynamik', 'leise', 'laut'],
+	['Klangfarbe', 'dunkel, weich', 'hell, scharf'],
+	['Instrumentierung', 'wenige', 'viele'],
+	['Artikulation', 'legato', 'staccato'],
+];
+---
+
+<hoer-profil class="uebung not-content">
+	<label class="stueck">Stück <input type="text" autocomplete="off" /></label>
+	{
+		PAARE.map(([parameter, links, rechts]) => (
+			<fieldset>
+				<legend>{parameter}</legend>
+				<span>{links}</span>
+				<span class="punkte">
+					{[1, 2, 3, 4, 5].map((n) => (
+						<input
+							type="radio"
+							name={`profil-${parameter}`}
+							value={n}
+							autocomplete="off"
+							aria-label={`${n} von 5, zwischen ${links} und ${rechts}`}
+						/>
+					))}
+				</span>
+				<span>{rechts}</span>
+			</fieldset>
+		))
+	}
+	<button type="button" class="knopf">Neues Stück</button>
+</hoer-profil>
+
+<script>
+	class HoerProfil extends HTMLElement {
+		connectedCallback() {
+			const schluessel = `hoerprofil:${location.pathname}`;
+			const titel = this.querySelector<HTMLInputElement>('.stueck input')!;
+			const punkte = [...this.querySelectorAll<HTMLInputElement>('input[type=radio]')];
+			try {
+				const { stueck, wahl } = JSON.parse(localStorage.getItem(schluessel) ?? '{"stueck":"","wahl":[]}');
+				titel.value = stueck;
+				punkte.forEach((p) => (p.checked = wahl.includes(`${p.name}=${p.value}`)));
+			} catch {}
+			const speichern = () => {
+				const wahl = punkte.filter((p) => p.checked).map((p) => `${p.name}=${p.value}`);
+				try {
+					localStorage.setItem(schluessel, JSON.stringify({ stueck: titel.value, wahl }));
+				} catch {}
+			};
+			this.addEventListener('input', speichern);
+			this.querySelector('button')!.addEventListener('click', () => {
+				titel.value = '';
+				punkte.forEach((p) => (p.checked = false));
+				speichern();
+			});
+		}
+	}
+	customElements.define('hoer-profil', HoerProfil);
+</script>
+
+<style>
+	.stueck {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-bottom: 0.75rem;
+		font-weight: 600;
+	}
+	.stueck input {
+		flex: 1;
+		min-width: 0;
+		min-height: 44px;
+		padding: 0 0.75rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 6px;
+		background: var(--hintergrund);
+		color: var(--text);
+		font: 1rem var(--schrift-text);
+	}
+	fieldset {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+		align-items: center;
+		gap: 0 0.75rem;
+		min-width: 0;
+		margin: 0;
+		padding: 0.5rem 0;
+		border: 0;
+		border-top: 1px solid var(--sl-color-gray-5);
+		line-height: 1.3;
+	}
+	legend {
+		float: left;
+		grid-column: 1 / -1;
+		padding: 0;
+		text-align: center;
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+	}
+	fieldset > span:nth-of-type(1) {
+		text-align: right;
+	}
+	.punkte {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.punkte input {
+		width: 1.5rem;
+		height: 1.5rem;
+		margin: 0.25rem 0;
+		accent-color: var(--akzent);
+	}
+	@media (max-width: 35rem) {
+		fieldset {
+			gap: 0 0.375rem;
+			font-size: var(--sl-text-xs);
+		}
+		.punkte {
+			gap: 0.25rem;
+		}
+		.punkte input {
+			width: 1.375rem;
+			height: 1.375rem;
+		}
+	}
+	button {
+		margin-top: 0.75rem !important;
+	}
+</style>

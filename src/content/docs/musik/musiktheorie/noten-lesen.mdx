@@ -1,0 +1,62 @@
+---
+title: Noten lesen
+description: Violinschlüssel, Bassschlüssel und Hilfslinien lesen üben.
+sidebar:
+  label: "2 · Noten lesen"
+  order: 2
+---
+
+import Notensystem from '../../../../components/Notensystem.astro';
+import Notenlesen from '../../../../components/Notenlesen.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+
+Noten stehen auf **fünf Linien** und in den **Zwischenräumen**. Je höher die Note steht, desto höher klingt sie. Welcher Ton gemeint ist, sagt der **Schlüssel** am Anfang.
+
+## Violinschlüssel
+
+Er heißt auch **G-Schlüssel**: Sein Kringel umschließt die Linie, auf der das **G** liegt. Er ist für hohe Töne da.
+
+<Notensystem schluessel="violin" von={28} bis={40} />
+
+**Merkhilfe für die Linien (E G H D F):** **E**s **g**eht **h**urtig **d**urch **F**leiß.
+
+## Bassschlüssel
+
+Er heißt auch **F-Schlüssel**: Seine zwei Punkte schließen die Linie ein, auf der das **F** liegt. Er ist für tiefe Töne da.
+
+<Notensystem schluessel="bass" von={16} bis={28} />
+
+**Merkhilfe für die Linien (G H D F A):** **G**roße **H**unde **d**ürfen **f**ast **a**lles.
+
+:::note[Hilfslinien]
+Reichen die fünf Linien nicht, bekommt die Note eine kleine **Hilfslinie**. Das C unter dem Violinschlüssel und das C über dem Bassschlüssel sind **derselbe Ton**.
+:::
+
+## Üben
+
+Drücke die passende Taste. Die Oktave ist egal.
+
+<Notenlesen />
+
+## Teste dich
+
+<Frage>
+
+Auf welcher Linie liegt im **Violinschlüssel** das **G**?
+
+<Antwort feedback="Dort liegt das E.">auf der untersten</Antwort>
+<Antwort richtig feedback="Genau, dort sitzt der Kringel des Schlüssels.">auf der zweiten von unten</Antwort>
+<Antwort feedback="Dort liegt das H.">auf der mittleren</Antwort>
+
+</Frage>
+
+<Frage>
+
+Eine Note liegt auf der **mittleren Linie im Bassschlüssel**. Wie heißt sie?
+
+<Antwort feedback="Das gilt für den Violinschlüssel.">H</Antwort>
+<Antwort richtig feedback="G, H, D: Die dritte Linie ist das D.">D</Antwort>
+<Antwort feedback="F liegt eine Linie höher, zwischen den beiden Punkten.">F</Antwort>
+
+</Frage>

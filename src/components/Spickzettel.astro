@@ -1,0 +1,211 @@
+---
+// GarageBand auf einen Blick. Passt ausgedruckt auf eine A4-Seite.
+import '../styles/uebung.css';
+import Symbol from './Symbol.astro';
+
+const TASTEN = [
+	['songs', 'Meine Songs'], ['uebersicht', 'Instrumente'], ['spuren', 'Spuren'], ['zurueck', 'Widerrufen'], ['anfang', 'Zum Anfang'],
+	['play', 'Abspielen, Stopp'], ['aufnahme', 'Aufnahme'], ['metronom', 'Metronom'], ['loops', 'Loops'], ['einstellungen', 'Einstellungen'],
+];
+const WILL = [
+	['plus', 'eine neue Spur', 'Spuren → + unten links'],
+	['tempo', 'das Tempo ändern', 'Einstellungen → Tempo'],
+	['zaehlen', '„1, 2, 3, 4“ hören', 'Einstellungen → Metronom und Einzählen'],
+	['region', 'etwas wiederholen', 'zweimal auf die Region → Loop'],
+	['schere', 'etwas kürzen', 'Region antippen, am Rand ziehen'],
+	['magnet', 'genau im Takt sein', 'Spureinstellungen → Quantisierung'],
+	['spur', 'eine Spur leiser oder stumm', 'Spursymbol nach rechts ziehen'],
+	['abschnitt', 'einen Refrain anfügen', '+ rechts am Lineal → Hinzufügen'],
+	['stift', 'den Song umbenennen', 'Meine Songs → Finger halten → Umbenennen'],
+	['teilen', 'den Song abgeben', 'Meine Songs → Finger halten → Teilen'],
+];
+const HILFE = [
+	['Ich höre nichts.', 'Kopfhörer drin? Lautstärke hoch? Spur stumm?'],
+	['Etwas ist weg.', 'Sofort Widerrufen, auch mehrmals.'],
+	['Die Aufnahme hört zu früh auf.', '+ rechts am Lineal → ⓘ → Automatisch.'],
+	['Es pfeift beim Singen.', 'Kopfhörer aufsetzen.'],
+	['Ich finde meinen Song nicht.', 'Ohne neuen Namen heißt er „Mein Song“.'],
+];
+---
+
+<garageband-spickzettel class="not-content">
+	<button type="button" class="drucken">🖨 Drucken</button>
+	<section>
+		<h2 id="tasten">Tasten</h2>
+		<ul class="tasten">
+			{TASTEN.map(([bild, name]) => <li><span class="taste"><Symbol name={bild} groesse="1.8rem" /></span>{name}</li>)}
+		</ul>
+	</section>
+	<section>
+		<h2 id="ich-will">Ich will …</h2>
+		<ul class="will">
+			{WILL.map(([bild, was, wie]) => <li><Symbol name={bild} groesse="1.7rem" /><span><strong>{was}</strong><br />{wie}</span></li>)}
+		</ul>
+	</section>
+	<div class="zwei">
+		<section>
+			<h2 id="hilfe">Hilfe!</h2>
+			<dl>{HILFE.map(([was, wie]) => <><dt>{was}</dt><dd>{wie}</dd></>)}</dl>
+		</section>
+		<section>
+			<h2 id="song-rezept">Song-Rezept</h2>
+			<ol>
+				<li><strong>Beat:</strong> Kick 1 und 3, Snare 2 und 4</li>
+				<li><strong>Bass:</strong> Grundton vom Akkord</li>
+				<li><strong>Akkorde:</strong> C, G, Am, F</li>
+				<li><strong>Melodie:</strong> C D E G A</li>
+				<li><strong>Refrain:</strong> mehr als in der Strophe</li>
+			</ol>
+			<p class="farben">
+				<span class="gruen">Grün: Noten</span><span class="blau">Blau: Aufnahme</span><span class="gelb">Gelb: Drummer</span>
+			</p>
+			<p><strong>Tempo:</strong> Ballade 70, Hip-Hop 90, Pop 120</p>
+		</section>
+	</div>
+</garageband-spickzettel>
+
+<script>
+	class GaragebandSpickzettel extends HTMLElement {
+		connectedCallback() {
+			this.querySelector('.drucken')!.addEventListener('click', () => print());
+		}
+	}
+	customElements.define('garageband-spickzettel', GaragebandSpickzettel);
+</script>
+
+<style>
+	garageband-spickzettel {
+		display: block;
+	}
+	.drucken {
+		min-height: 44px;
+		padding: 0.25rem 1rem;
+		border: 2px solid var(--sl-color-text-accent);
+		border-radius: 6px;
+		background: transparent;
+		color: var(--sl-color-text-accent);
+		font: 600 1rem/1.25 var(--schrift-titel);
+		cursor: pointer;
+	}
+	h2 {
+		margin: 1.75rem 0 0.75rem;
+		font-size: 1.4rem;
+	}
+	ul,
+	dl {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tasten {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+		gap: 0.75rem 0.5rem;
+		text-align: center;
+		font-size: 0.9rem;
+		line-height: 1.25;
+	}
+	.taste {
+		display: grid;
+		place-items: center;
+		width: 3.25rem;
+		height: 3.25rem;
+		margin: 0 auto 0.25rem;
+		border-radius: 10px;
+		background: #2a2b30;
+		color: #fff;
+	}
+	.will {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+		gap: 0.75rem 1.25rem;
+	}
+	.will li {
+		display: flex;
+		gap: 0.75rem;
+		align-items: center;
+		line-height: 1.35;
+	}
+	.will li > :global(svg) {
+		flex: none;
+		color: var(--sl-color-text-accent);
+	}
+	.zwei {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+		gap: 0 1.5rem;
+	}
+	dt {
+		font-weight: 700;
+	}
+	dd {
+		margin: 0 0 0.6rem;
+	}
+	ol {
+		margin: 0;
+		padding-inline-start: 1.25rem;
+	}
+	p {
+		margin: 0.75rem 0 0;
+	}
+	.farben {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+	.farben span {
+		padding: 0.15rem 0.5rem;
+		border-radius: 5px;
+		font-size: 0.9rem;
+		font-weight: 600;
+		print-color-adjust: exact;
+	}
+	.gruen {
+		background: #a9e2b4;
+		color: #0a3314;
+	}
+	.blau {
+		background: #b3d3fb;
+		color: #0a2850;
+	}
+	.gelb {
+		background: #ffe27a;
+		color: #4d3b00;
+	}
+	@media print {
+		.drucken {
+			display: none;
+		}
+		.taste {
+			border: 1.5px solid #000;
+			background: none;
+			color: #000;
+		}
+		.tasten {
+			grid-template-columns: repeat(10, minmax(0, 1fr));
+			font-size: 8pt;
+		}
+		.will {
+			grid-template-columns: 1fr 1fr;
+			font-size: 10.5pt;
+		}
+		.zwei {
+			grid-template-columns: 1fr 1fr;
+			font-size: 10.5pt;
+		}
+		h2 {
+			margin: 1rem 0 0.5rem;
+			font-size: 14pt;
+		}
+	}
+	/* Auf Papier nur den Spickzettel, ohne Menüs */
+	@media print {
+		:global(body:has(garageband-spickzettel) :is(header.header, footer, nav, .right-sidebar-container, mobile-starlight-toc, fortschritts-balken)) {
+			display: none !important;
+		}
+		:global(body:has(garageband-spickzettel) h1) {
+			font-size: 20pt;
+			color: #000;
+		}
+	}
+</style>

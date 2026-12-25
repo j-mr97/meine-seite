@@ -1,0 +1,288 @@
+---
+// Nachgezeichnete Spurenansicht von GarageBand: antippen und erkunden, danach ein Quiz.
+import '../styles/uebung.css';
+import Symbol from './Symbol.astro';
+
+const TASTEN = [
+	['songs', 'Meine Songs', 'Zurück zu all deinen Songs. Dabei wird automatisch gespeichert.'],
+	['uebersicht', 'Übersicht', 'Hier wählst du ein anderes Instrument.'],
+	['spuren', 'Spuren', 'Zeigt alle Spuren untereinander. Die Taste erscheint nach deiner ersten Aufnahme.'],
+	['zurueck', 'Widerrufen', 'Macht den letzten Schritt rückgängig.'],
+	['anfang', 'Zum Anfang', 'Springt an den Anfang des Songs.'],
+	['play', 'Wiedergabe', 'Spielt den Song ab. Noch einmal tippen: Stopp.'],
+	['aufnahme', 'Aufnahme', 'Startet die Aufnahme.'],
+	['metronom', 'Metronom', 'Schaltet den Klick an oder aus.'],
+	['loops', 'Loops', 'Fertige Musikbausteine zum Hineinziehen.'],
+	['einstellungen', 'Einstellungen', 'Hier stellst du Tempo, Tonart und Einzählen ein.'],
+];
+const SPUREN = [
+	['drummer', 'gelb', 'Drummer', 'Gelb: der Drummer. Er spielt von allein, du sagst ihm nur, wie.', 0, 100],
+	['tasten', 'gruen', 'Keyboard', 'Grün: gespeicherte Noten. Du kannst später jeden Ton ändern.', 0, 75],
+	['kopfhoerer', 'blau', 'Gesang', 'Blau: eine echte Aufnahme, zum Beispiel mit dem Mikrofon. Einzelne Töne kannst du nicht mehr ändern.', 50, 50],
+] as const;
+---
+
+<garageband-leiste class="uebung not-content">
+	<div class="reihe">
+		<button type="button" class="knopf klein" data-modus="erkunden" aria-pressed="true">Erkunden</button>
+		<button type="button" class="knopf klein" data-modus="quiz" aria-pressed="false">Quiz: Wo ist was?</button>
+	</div>
+	<div class="ipad">
+		<div class="leiste">
+			{
+				TASTEN.map(([id, name, text]) => (
+					<button type="button" data-id={id} data-name={name} data-text={text} aria-label={name}>
+						<Symbol name={id} groesse="1.7rem" />
+					</button>
+				))
+			}
+		</div>
+		<div class="lineal">
+			<span></span>
+			<div class="takte">{[1, 2, 3, 4, 5, 6, 7, 8].map((t) => <span>{t}</span>)}</div>
+			<button
+				type="button"
+				data-id="abschnitt"
+				data-name="Songabschnitte"
+				data-text="Hier verlängerst du den Song oder fügst neue Abschnitte hinzu, zum Beispiel einen Refrain."
+				aria-label="Songabschnitte"><Symbol name="plus" groesse="1.2rem" /></button
+			>
+		</div>
+		{
+			SPUREN.map(([symbol, farbe, name, text, ab, breite]) => (
+				<div class="spur">
+					<button
+						type="button"
+						class="kopf"
+						data-id="kopf"
+						data-name="Spursymbol"
+						data-text="Ziehe es nach rechts. Dann erscheinen Lautstärke, Stumm und Solo."
+						aria-label={`Spursymbol ${name}`}
+					>
+						<Symbol name={symbol} groesse="1.6rem" />
+					</button>
+					<div class="bahn">
+						<button
+							type="button"
+							class:list={['region', farbe]}
+							style={`left:${ab}%;width:${breite}%`}
+							data-id={farbe}
+							data-name={`Region (${name})`}
+							data-text={text}
+							aria-label={`Region ${name}, ${farbe === 'gruen' ? 'grün' : farbe}`}
+						>
+							{farbe === 'gruen' ? (
+								<svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14h9M14 10h9M25 6h9M37 10h12M53 14h9M64 10h9M75 6h9M87 12h10" stroke="currentColor" stroke-width="2.5" /></svg>
+							) : (
+								<svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d={Array.from({ length: 48 }, (_, i) => { const h = 1.5 + (farbe === 'gelb' ? (i % 6 ? 2 : 7) : 7 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.21 + 0.5))); return `M${i * 2 + 3} ${(10 - h).toFixed(1)}v${(2 * h).toFixed(1)}`; }).join('')} stroke="currentColor" stroke-width="1.1" /></svg>
+							)}
+						</button>
+					</div>
+				</div>
+			))
+		}
+		<div class="spur">
+			<button
+				type="button"
+				class="kopf"
+				data-id="spurplus"
+				data-name="Spur hinzufügen"
+				data-text="Eine neue Spur mit einem weiteren Instrument."
+				aria-label="Spur hinzufügen"><Symbol name="plus" groesse="1.4rem" /></button
+			>
+		</div>
+	</div>
+	<p class="meldung" role="status">Tippe auf etwas, das du kennenlernen willst.</p>
+</garageband-leiste>
+
+<script>
+	// Frage und gesuchte Stelle
+	const FRAGEN = [
+		['Du willst etwas aufnehmen.', 'aufnahme'],
+		['Ups, verspielt! Mach den letzten Schritt rückgängig.', 'zurueck'],
+		['Du willst das Tempo ändern.', 'einstellungen'],
+		['Der Klick soll dich beim Spielen im Takt halten.', 'metronom'],
+		['Du willst zu einem anderen Instrument wechseln.', 'uebersicht'],
+		['Du willst alle Spuren untereinander sehen.', 'spuren'],
+		['Du suchst einen fertigen Musikbaustein.', 'loops'],
+		['Dein Song braucht noch einen Bass, also eine neue Spur.', 'spurplus'],
+		['Dein Song ist zu kurz. Er braucht einen neuen Abschnitt.', 'abschnitt'],
+		['Eine Spur ist zu laut. Wo beginnst du?', 'kopf'],
+		['Welche Region kommt vom Mikrofon?', 'blau'],
+		['Fertig für heute! Zurück zu all deinen Songs.', 'songs'],
+	];
+
+	class GarageBandLeiste extends HTMLElement {
+		connectedCallback() {
+			const meldung = this.querySelector('.meldung')!;
+			const modi = this.querySelectorAll<HTMLElement>('[data-modus]');
+			let quiz: string[][] = [];
+			let nummer = -1;
+			let sofort = 0;
+			let gepatzt = false;
+			let warten = 0;
+
+			const fragen = () => {
+				gepatzt = false;
+				this.querySelectorAll('.gewaehlt, .falsch').forEach((k) => k.classList.remove('gewaehlt', 'falsch'));
+				meldung.textContent =
+					nummer < quiz.length
+						? `${nummer + 1} von ${quiz.length}: ${quiz[nummer][0]}`
+						: `Fertig! ${sofort} von ${quiz.length} auf Anhieb richtig.${sofort >= 7 ? ' 🎉' : ' Gleich noch einmal?'}`;
+			};
+			modi.forEach((k) =>
+				k.addEventListener('click', () => {
+					clearTimeout(warten);
+					warten = 0;
+					modi.forEach((m) => (m.ariaPressed = String(m === k)));
+					this.querySelectorAll('.gewaehlt, .falsch').forEach((g) => g.classList.remove('gewaehlt', 'falsch'));
+					nummer = -1;
+					if (k.dataset.modus === 'quiz') {
+						quiz = [...FRAGEN];
+						for (let i = quiz.length - 1; i > 0; i--) {
+							const j = Math.floor(Math.random() * (i + 1));
+							[quiz[i], quiz[j]] = [quiz[j], quiz[i]];
+						}
+						quiz = quiz.slice(0, 8);
+						nummer = 0;
+						sofort = 0;
+						fragen();
+					} else meldung.textContent = 'Tippe auf etwas, das du kennenlernen willst.';
+				})
+			);
+			this.querySelectorAll<HTMLElement>('[data-id]').forEach((k) =>
+				k.addEventListener('click', () => {
+					if (nummer < 0) {
+						this.querySelectorAll('.gewaehlt').forEach((g) => g.classList.remove('gewaehlt'));
+						k.classList.add('gewaehlt');
+						const name = document.createElement('strong');
+						name.textContent = `${k.dataset.name}: `;
+						meldung.replaceChildren(name, k.dataset.text!);
+						return;
+					}
+					if (warten || nummer >= quiz.length) return;
+					if (k.dataset.id === quiz[nummer][1]) {
+						k.classList.add('gewaehlt');
+						if (!gepatzt) sofort++;
+						meldung.textContent = `✓ Richtig: ${k.dataset.name}`;
+						warten = window.setTimeout(() => {
+							warten = 0;
+							nummer++;
+							fragen();
+						}, 1100);
+					} else {
+						gepatzt = true;
+						k.classList.add('falsch');
+						meldung.textContent = `Das ist „${k.dataset.name}“. ${quiz[nummer][0]}`;
+					}
+				})
+			);
+		}
+	}
+	customElements.define('garageband-leiste', GarageBandLeiste);
+</script>
+
+<style>
+	.uebung button.klein {
+		min-height: 40px;
+	}
+	.ipad {
+		margin-block: 1rem !important;
+		overflow: hidden;
+		border: 6px solid #111215;
+		border-radius: 14px;
+		background: #3a3b41;
+		color: #fff;
+	}
+	.ipad button {
+		display: grid;
+		place-items: center;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+	}
+	.leiste {
+		display: grid;
+		grid-template-columns: repeat(10, 1fr);
+		background: #232429;
+	}
+	.leiste button {
+		height: 52px;
+	}
+	.lineal,
+	.spur {
+		display: grid;
+		grid-template-columns: 3.5rem 1fr;
+	}
+	.lineal {
+		grid-template-columns: 3.5rem 1fr 2.75rem;
+		height: 44px;
+		align-items: stretch;
+		background: #4a4b52;
+	}
+	.takte {
+		display: grid;
+		grid-template-columns: repeat(8, 1fr);
+		align-items: end;
+		font-size: 0.8rem;
+	}
+	.takte span {
+		padding-inline-start: 0.25rem;
+		border-inline-start: 1px solid #a0a1a8;
+	}
+	.spur {
+		min-height: 56px;
+		border-top: 1px solid #232429;
+	}
+	.ipad .kopf {
+		background: #2d2e34;
+	}
+	.bahn {
+		position: relative;
+		margin-inline-end: 2.75rem !important;
+	}
+	.ipad .region {
+		position: absolute;
+		inset-block: 4px;
+		border-radius: 6px;
+	}
+	.region svg {
+		width: 100%;
+		height: 60%;
+		margin: 0;
+	}
+	.gelb.region {
+		background: #e8b90c;
+		color: #4d3b00;
+	}
+	.gruen.region {
+		background: #37a24c;
+		color: #eafff0;
+	}
+	.blau.region {
+		background: #2f7de1;
+		color: #e6f1ff;
+	}
+	.ipad .gewaehlt {
+		outline: 3px solid #fff;
+		outline-offset: -3px;
+	}
+	.ipad .gewaehlt:not(.region) {
+		background: var(--akzent);
+	}
+	.ipad .falsch {
+		outline: 3px dashed #ff9f43;
+		outline-offset: -3px;
+	}
+	.meldung {
+		min-height: 3.5em;
+	}
+	@media (max-width: 30rem) {
+		.leiste {
+			grid-template-columns: repeat(5, 1fr);
+		}
+	}
+</style>

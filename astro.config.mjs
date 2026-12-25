@@ -30,6 +30,7 @@ export default defineConfig({
 					label: 'Musik',
 					items: [
 						{ label: '📖 Musiktheorie', items: [{ autogenerate: { directory: 'musik/musiktheorie' } }] },
+						{ label: '🎸 GarageBand', items: [{ autogenerate: { directory: 'musik/garageband' } }] },
 					],
 				},
 			],

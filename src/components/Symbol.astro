@@ -1,0 +1,84 @@
+---
+// Selbst gezeichnete, vereinfachte Symbole wie in GarageBand.
+interface Props {
+	name: string;
+	/** Farbe der Linien, sonst wie der Text */
+	groesse?: string;
+}
+const { name, groesse = '1.5em' } = Astro.props;
+---
+
+<svg
+	class="symbol"
+	viewBox="0 0 24 24"
+	width={groesse}
+	height={groesse}
+	fill="none"
+	stroke="currentColor"
+	stroke-width="1.8"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	aria-hidden="true"
+	focusable="false"
+>
+	{name === 'songs' && <path d="M6 3h8l5 5v13H6zM14 3v5h5" />}
+	{name === 'uebersicht' && <path d="M8 6h8v12H8zM4.5 8v8M19.5 8v8" />}
+	{name === 'spuren' && <path d="M4 6h9M7 11h12M4 16h7M4 21h13" stroke-width="3" />}
+	{name === 'zurueck' && <path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10H9" />}
+	{name === 'anfang' && <path d="M6 5v14M19 5v14L8 12z" fill="currentColor" />}
+	{name === 'play' && <path d="M7 4.5v15L19.5 12z" fill="currentColor" />}
+	{name === 'aufnahme' && <circle cx="12" cy="12" r="7.5" fill="#ff3b30" stroke="none" />}
+	{name === 'metronom' && <path d="M9 3h6l4 18H5zM12 17L18 6M6.5 15h11" />}
+	{name === 'loops' && <path d="M12 12c-2-3-4-4.5-6-4.5a4.5 4.5 0 000 9c2 0 4-1.5 6-4.5s4-4.5 6-4.5a4.5 4.5 0 010 9c-2 0-4-1.5-6-4.5z" />}
+	{
+		name === 'einstellungen' && (
+			<g>
+				<circle cx="12" cy="12" r="3.2" />
+				<path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8" stroke-width="2.6" />
+			</g>
+		)
+	}
+	{name === 'plus' && <path d="M12 4v16M4 12h16" stroke-width="2.6" />}
+	{name === 'wischen' && <path d="M3 8h18M3 8l3-3M3 8l3 3M21 8l-3-3M21 8l-3 3M10 21v-6.5a2 2 0 014 0V17l3.5 1v3" />}
+	{name === 'halten' && <path d="M9 21v-9.5a2.2 2.2 0 014.4 0V15l4.6 1.2V21M6.5 11.5a5 5 0 119.5-1M3.5 13a8.5 8.5 0 1115.5-2" />}
+	{name === 'tasten' && <path d="M3 5h18v14H3zM9 13v6M15 13v6M7.5 5v8h3V5M13.5 5v8h3V5" />}
+	{name === 'region' && <path d="M2.5 7.5h19v9h-19zM5.5 13h3M10 10.5h3M14.5 13h4" fill="#2f8f43" />}
+	{name === 'schere' && <path d="M8 8l12 9M8 16l12-9M8 6.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM8 17.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />}
+	{name === 'magnet' && <path d="M5 4v8a7 7 0 0014 0V4h-4.5v8a2.5 2.5 0 01-5 0V4zM5 8h4.5M14.5 8H19" />}
+	{name === 'papierkorb' && <path d="M4 6h16M9 6V3.5h6V6M6 6l1 15h10l1-15M10 10v7M14 10v7" />}
+	{name === 'stift' && <path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5" />}
+	{name === 'teilen' && <path d="M12 15V3M8 6.5L12 3l4 3.5M7 10.5H5V21h14V10.5h-2" />}
+	{
+		name === 'raster' && (
+			<g>
+				<path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18" stroke-width="1" />
+				<circle cx="6" cy="18" r="2" fill="currentColor" />
+				<circle cx="12" cy="6" r="2" fill="currentColor" />
+				<circle cx="18" cy="12" r="2" fill="currentColor" />
+			</g>
+		)
+	}
+	{
+		name === 'drummer' && (
+			<g>
+				<path d="M3 3h18v18H3zM12 3v18M3 12h18" stroke-width="1" />
+				<circle cx="16" cy="8" r="3" fill="#ffd60a" stroke="none" />
+			</g>
+		)
+	}
+	{name === 'strips' && <path d="M3 3h4v18H3zM10 3h4v18h-4zM17 3h4v18h-4zM3 14h4M10 14h4M17 14h4" />}
+	{name === 'skala' && <path d="M4 20v-5M8 20v-8M12 20V9M16 20V6M20 20V3" stroke-width="3" />}
+	{name === 'spur' && <path d="M3 4h18v5H3zM3 12h18v5H3zM12 19.5v3M10.5 21h3" />}
+	{name === 'abschnitt' && <path d="M3 6h13M3 6v5M7 6v3M11 6v5M15 6v3M20 3v7M16.5 6.5h7M3 14h9v7H3zM14 14h7v7h-7z" />}
+	{name === 'kopfhoerer' && <path d="M4 15v-3a8 8 0 0116 0v3M4 14h3v6H4zM17 14h3v6h-3z" />}
+	{name === 'tempo' && <path d="M4 18a9 9 0 1116 0M12 15l4-6M12 6.5V8M5.8 11l1.3.7" />}
+	{name === 'zaehlen' && <text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" stroke="none">1234</text>}
+</svg>
+
+<style>
+	.symbol {
+		display: inline-block;
+		vertical-align: -0.35em;
+		margin: 0;
+	}
+</style>

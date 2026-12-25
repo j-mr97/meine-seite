@@ -1,13 +1,14 @@
-// Echte Instrumente: spielt Aufnahmen aus src/vendor/vsco ab.
+// Echte Instrumente: spielt Aufnahmen aus src/vendor/vsco (Orchester) und src/vendor/studio (Band) ab.
 // Geladen wird nur, was gebraucht wird, und nur von der eigenen Website.
-import aufnahmen from '../vendor/vsco/aufnahmen.json';
-import type { Spielweise } from './besetzung';
+import band from '../vendor/studio/aufnahmen.json';
+import orchester from '../vendor/vsco/aufnahmen.json';
 import { anschluss } from './klang';
 
-const DATEIEN = import.meta.glob<string>('../vendor/vsco/*.m4a', { query: '?url', import: 'default', eager: true });
+const DATEIEN = import.meta.glob<string>(['../vendor/vsco/*.m4a', '../vendor/studio/*.m4a'], { query: '?url', import: 'default', eager: true });
 
 type Aufnahme = [ton: number, beginn: number, laenge: number, vorlauf: number];
-type Arten = Partial<Record<Spielweise, { leise: Aufnahme[]; laut: Aufnahme[] }>>;
+type Arten = Record<string, { leise: Aufnahme[]; laut: Aufnahme[] }>;
+const aufnahmen = { ...orchester, ...band } as unknown as Record<string, Arten>;
 export type Instrument = { klang: AudioBuffer; versatz: number; arten: Arten };
 
 const geladen = new Map<string, Promise<Instrument>>();
@@ -18,7 +19,7 @@ export function lade(name: string): Promise<Instrument> {
 	if (!instrument) {
 		const { audio } = anschluss();
 		instrument = (async () => {
-			const antwort = await fetch(DATEIEN[`../vendor/vsco/${name}.m4a`]);
+			const antwort = await fetch(DATEIEN[`../vendor/${name in band ? 'studio' : 'vsco'}/${name}.m4a`]);
 			if (!antwort.ok) throw new Error(`${name}: ${antwort.status}`);
 			const klang = await audio.decodeAudioData(await antwort.arrayBuffer());
 			// Browser schieben die Datei beim Entpacken um einige Millisekunden: am Knacks ausrichten
@@ -30,7 +31,7 @@ export function lade(name: string): Promise<Instrument> {
 			return {
 				klang,
 				versatz: stelle / klang.sampleRate - 0.1,
-				arten: (aufnahmen as unknown as Record<string, Arten>)[name],
+				arten: aufnahmen[name],
 			};
 		})();
 		geladen.set(name, instrument);
@@ -63,15 +64,15 @@ function nachhall(audio: AudioContext) {
 	return hall;
 }
 
-/** Baut den Weg vom Instrument zum Lautsprecher: Helligkeit → Lautstärke → Saal */
-export function buehne() {
+/** Baut den Weg vom Instrument zum Lautsprecher: Helligkeit → Lautstärke → Saal. hall = Anteil des Nachhalls */
+export function buehne(hall = 0.3) {
 	const { audio, ausgang } = anschluss();
 	const helligkeit = audio.createBiquadFilter();
 	const lautstaerke = audio.createGain();
 	const hallAnteil = audio.createGain();
 	const grenze = audio.createDynamicsCompressor();
 	helligkeit.Q.value = 0.5;
-	hallAnteil.gain.value = 0.3;
+	hallAnteil.gain.value = hall;
 	grenze.threshold.value = -6;
 	grenze.ratio.value = 12;
 	grenze.attack.value = 0.003;
@@ -104,15 +105,15 @@ export function buehne() {
 }
 
 // Diese Töne klingen von selbst aus, alle anderen werden so lange gehalten wie notiert
-const AUSKLINGEND: Spielweise[] = ['staccato', 'pizzicato', 'schlaege'];
+const AUSKLINGEND = ['staccato', 'pizzicato', 'schlaege'];
 
-export type Ton = { start: number; dauer: number; laut: number; kraeftig: boolean; spielweise: Spielweise };
+export type Ton = { start: number; dauer: number; laut: number; kraeftig: boolean; spielweise: string };
 
 /** Spielt einen Ton mit der Aufnahme, die ihm am nächsten liegt */
 export function spiele(instrument: Instrument, ziel: AudioNode, midi: number, wie: Ton) {
 	const { audio } = anschluss();
 	const { arten, klang, versatz } = instrument;
-	const [ton, beginn, laenge, vorlauf] = arten[wie.spielweise]![wie.kraeftig ? 'laut' : 'leise'].reduce((a, b) =>
+	const [ton, beginn, laenge, vorlauf] = arten[wie.spielweise][wie.kraeftig ? 'laut' : 'leise'].reduce((a, b) =>
 		Math.abs(b[0] - midi) < Math.abs(a[0] - midi) ? b : a
 	);
 	const quelle = audio.createBufferSource();
@@ -132,4 +133,18 @@ export function spiele(instrument: Instrument, ziel: AudioNode, midi: number, wi
 		huelle.gain.setTargetAtTime(0, ende, ausklang);
 		quelle.stop(ende + ausklang * 8);
 	}
+}
+
+/** Schlägt eine Trommel an. Mehrere Aufnahmen wechseln sich ab, damit es nicht nach Maschine klingt. */
+export function schlage(instrument: Instrument, ziel: AudioNode, trommel: string, start: number, laut: number, kraeftig: boolean) {
+	const { audio } = anschluss();
+	const { arten, klang, versatz } = instrument;
+	const auswahl = arten[trommel][kraeftig ? 'laut' : 'leise'];
+	const [, beginn, laenge] = auswahl[Math.floor(Math.random() * auswahl.length)];
+	const quelle = audio.createBufferSource();
+	const regler = audio.createGain();
+	quelle.buffer = klang;
+	regler.gain.value = laut;
+	quelle.connect(regler).connect(ziel);
+	quelle.start(Math.max(audio.currentTime, start), beginn + versatz, laenge);
 }

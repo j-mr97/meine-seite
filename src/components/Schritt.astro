@@ -1,0 +1,53 @@
+---
+import Symbol from './Symbol.astro';
+interface Props {
+	/** Ein oder zwei Symbole, siehe Symbol.astro */
+	bild: string;
+}
+const { bild } = Astro.props;
+---
+
+<li class="schritt">
+	<div class="bild">
+		{bild.split(' ').map((name) => <Symbol name={name} groesse="3.25rem" />)}
+	</div>
+	<div class="text"><slot /></div>
+</li>
+
+<style>
+	.schritt {
+		counter-increment: schritt;
+		position: relative;
+		overflow: hidden;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 10px;
+	}
+	/* Dunkel wie die Oberfläche von GarageBand */
+	.bild {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 0.75rem;
+		height: 6.5rem;
+		background: #2a2b30;
+		color: #fff;
+	}
+	.bild::before {
+		content: counter(schritt);
+		position: absolute;
+		top: 0.5rem;
+		left: 0.5rem;
+		width: 1.75rem;
+		border-radius: 50%;
+		background: var(--akzent);
+		text-align: center;
+		font: 700 1rem/1.75rem var(--schrift-titel);
+	}
+	.text {
+		padding: 0.75rem;
+		line-height: 1.45;
+	}
+	.text :global(p) {
+		margin: 0;
+	}
+</style>

@@ -1,0 +1,130 @@
+---
+// Plan der CD-Datenbank: Start und Ziel antippen, dann leuchtet der Weg und das passende JOIN erscheint.
+import '../styles/uebung.css';
+import { TABELLEN, VERBINDUNGEN } from '../sql/schema';
+
+// Spalte und Reihe im Plan
+const ORT: Record<string, [number, number]> = {
+	artists: [0, 0], artist2album: [1, 0], albums: [2, 0], cds: [1, 1], genres: [2, 1], cdtracks: [1, 2], songs: [2, 2],
+};
+const x = (t: string) => `${(ORT[t][0] * 2 + 1) * (100 / 6)}%`;
+const y = (t: string) => `${(ORT[t][1] * 2 + 1) * (100 / 6)}%`;
+---
+
+<weg-weiser class="uebung not-content">
+	<p><strong>Tippe auf zwei Tabellen.</strong> Jede Linie auf dem Weg ist ein <code>JOIN</code>.</p>
+	<div class="plan">
+		<svg aria-hidden="true">
+			{VERBINDUNGEN.map(([a, b]) => <line data-weg={`${a} ${b}`} x1={x(a)} y1={y(a)} x2={x(b)} y2={y(b)} />)}
+		</svg>
+		{
+			Object.keys(TABELLEN).map((t) => (
+				<button type="button" data-tabelle={t} aria-pressed="false" style={`grid-area: ${ORT[t][1] + 1} / ${ORT[t][0] + 1}`}>{t}</button>
+			))
+		}
+	</div>
+	<p class="meldung" role="status"></p>
+	<pre hidden></pre>
+</weg-weiser>
+
+<script>
+	import { VERBINDUNGEN } from '../sql/schema';
+
+	class WegWeiser extends HTMLElement {
+		connectedCallback() {
+			const knoepfe = [...this.querySelectorAll<HTMLElement>('[data-tabelle]')];
+			const linien = [...this.querySelectorAll<SVGLineElement>('line')];
+			const meldung = this.querySelector('.meldung')!;
+			const code = this.querySelector('pre')!;
+			let start = '';
+
+			type Schritt = { nach: string; von: string; spalte: string; nr: number };
+			const suche = (von: string, ziel: string, woher = ''): Schritt[] | undefined => {
+				if (von === ziel) return [];
+				for (const [nr, [a, b, spalte]] of VERBINDUNGEN.entries()) {
+					const nach = a === von ? b : b === von ? a : '';
+					if (!nach || nach === woher) continue;
+					const rest = suche(nach, ziel, von);
+					if (rest) return [{ nach, von, spalte, nr }, ...rest];
+				}
+			};
+			const zeigen = (tabellen: string[], strecke: number[]) => {
+				knoepfe.forEach((k) => k.setAttribute('aria-pressed', String(tabellen.includes(k.dataset.tabelle!))));
+				linien.forEach((l, i) => l.classList.toggle('an', strecke.includes(i)));
+			};
+
+			knoepfe.forEach((knopf) =>
+				knopf.addEventListener('click', () => {
+					const name = knopf.dataset.tabelle!;
+					if (!start || start === name) {
+						start = start ? '' : name;
+						zeigen(start ? [start] : [], []);
+						meldung.textContent = start ? `Von ${start} nach …?` : '';
+						code.hidden = true;
+						return;
+					}
+					const weg = suche(start, name)!;
+					zeigen([start, ...weg.map((s) => s.nach)], weg.map((s) => s.nr));
+					meldung.textContent = `Von ${start} nach ${name}: ${weg.length} ${weg.length === 1 ? 'JOIN' : 'JOINs'}`;
+					code.textContent = [
+						`FROM ${start}`,
+						...weg.map((s) => `JOIN ${s.nach} ON ${s.von}.${s.spalte} = ${s.nach}.${s.spalte}`),
+					].join('\n');
+					code.hidden = false;
+					start = '';
+				})
+			);
+		}
+	}
+	customElements.define('weg-weiser', WegWeiser);
+</script>
+
+<style>
+	.plan {
+		position: relative;
+		display: grid;
+		grid-template: repeat(3, 4.5rem) / repeat(3, 1fr);
+		place-items: center;
+		max-width: 34rem;
+		margin-top: 0.75rem;
+	}
+	svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	line {
+		stroke: var(--sl-color-gray-4);
+		stroke-width: 3;
+	}
+	line.an {
+		stroke: var(--akzent);
+		stroke-width: 7;
+	}
+	.plan button {
+		position: relative;
+		width: 88%;
+		min-height: 44px;
+		padding: 0 0.1rem;
+		border: 2px solid var(--sl-color-gray-4);
+		border-radius: 6px;
+		background: var(--hintergrund);
+		color: var(--text);
+		font: 600 clamp(0.7rem, 3.2vw, 0.95rem) var(--schrift-code);
+		cursor: pointer;
+	}
+	.plan button[aria-pressed='true'] {
+		border-color: var(--akzent);
+		background: var(--akzent);
+		color: white;
+	}
+	pre {
+		margin: 0;
+		padding: 0.75rem 1rem;
+		overflow-x: auto;
+		border-radius: 6px;
+		background: var(--sl-color-gray-6);
+		font: 0.9rem/1.6 var(--schrift-code);
+	}
+</style>

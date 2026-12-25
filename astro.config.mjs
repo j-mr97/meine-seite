@@ -24,6 +24,7 @@ export default defineConfig({
 							label: '🐹 Programmieren mit dem Hamster',
 							items: [{ autogenerate: { directory: 'informatik/hamster' } }],
 						},
+						{ label: '🗄️ Datenbanken', items: [{ autogenerate: { directory: 'informatik/datenbanken' } }] },
 					],
 				},
 				{

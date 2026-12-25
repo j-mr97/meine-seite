@@ -1,0 +1,138 @@
+---
+title: "Zählen und Gruppieren"
+description: "Rechnen über viele Zeilen mit COUNT, GROUP BY und HAVING."
+sidebar:
+  label: "4 · Zählen und Gruppieren"
+  order: 5
+---
+
+import Sql from '../../../../components/Sql.astro';
+import Tabellen from '../../../../components/Tabellen.astro';
+import Gruppen from '../../../../components/Gruppen.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+
+<Tabellen />
+
+## Zählen lassen
+
+<Sql id="demo-count" code="SELECT COUNT(*) AS anzahl FROM songs;" />
+
+:::note[Merke: aus vielen Zeilen wird ein Wert]
+- `COUNT(*)`: Anzahl der Zeilen
+- `COUNT(DISTINCT spalte)`: Anzahl der **verschiedenen** Werte
+- `MIN(spalte)`, `MAX(spalte)`: kleinster, größter Wert
+- `SUM(spalte)`, `AVG(spalte)`: Summe, Durchschnitt
+
+Mit `AS` gibst du der Spalte einen Namen.
+:::
+
+<Sql id="1" aufgabe="4.1" loesung="SELECT COUNT(*) FROM cds WHERE ayear = 2003;">
+
+Wie viele CDs sind **2003** erschienen?
+
+</Sql>
+
+<Sql id="2" aufgabe="4.2" loesung="SELECT MIN(ayear), MAX(ayear) FROM cds;">
+
+Aus welchem Jahr ist die **älteste**, aus welchem die **neueste** CD? Beantworte beides mit einer Abfrage.
+
+</Sql>
+
+Kann das stimmen? Auf Seite 6 gehst du der Sache nach.
+
+<Sql id="3" aufgabe="4.3" loesung="SELECT MAX(track) FROM cdtracks;" tipp="In <code>cdtracks</code> steht unter <code>track</code>, an welcher Stelle ein Lied auf der CD ist.">
+
+Wie viele Lieder hat die **längste** CD?
+
+</Sql>
+
+<Sql id="4" aufgabe="4.4" loesung="SELECT COUNT(DISTINCT genreid) AS anzahl_genres FROM cds;">
+
+In wie vielen **verschiedenen** Genres gibt es CDs? Nenne das Ergebnis `anzahl_genres`.
+
+</Sql>
+
+## Die Ganzzahl-Falle
+
+Wie viele Lieder hat eine CD im Durchschnitt? Genau 11? Schreib `* 1.0` hinter `COUNT(*)` und vergleiche:
+
+<Sql id="demo-durchschnitt" code={`SELECT COUNT(*) / COUNT(DISTINCT cdid) AS lieder_pro_cd
+FROM cdtracks;`} />
+
+:::note[Merke]
+Ganze Zahl geteilt durch ganze Zahl: SQLite **schneidet** die Nachkommastellen ab. `* 1.0` macht eine Kommazahl daraus. `ROUND(wert, 1)` rundet auf eine Stelle.
+:::
+
+<Sql id="5" aufgabe="4.5" loesung="SELECT ROUND(COUNT(*) * 1.0 / COUNT(DISTINCT cdid), 1) AS lieder_pro_cd FROM cdtracks;">
+
+Berechne die Lieder pro CD auf **eine Nachkommastelle** genau. Nenne das Ergebnis `lieder_pro_cd`.
+
+</Sql>
+
+## Gruppen bilden: GROUP BY
+
+Wie viele CDs gibt es **pro Jahr**? So geht die Datenbank vor:
+
+<Gruppen />
+
+<Sql id="demo-group" code={`SELECT ayear, COUNT(*) AS anzahl
+FROM cds
+GROUP BY ayear;`} />
+
+:::note[Merke: WHERE oder HAVING?]
+- `WHERE` filtert einzelne **Zeilen**, bevor gruppiert wird.
+- `HAVING` filtert ganze **Gruppen**, nachdem gezählt wurde.
+
+`SELECT` … `FROM` … `WHERE` … `GROUP BY` … `HAVING` … `ORDER BY` … `LIMIT`
+:::
+
+<Sql id="6" aufgabe="4.6" loesung="SELECT cdid, COUNT(*) AS anzahl FROM cdtracks GROUP BY cdid ORDER BY anzahl DESC, cdid LIMIT 5;" tipp="Gruppiere <code>cdtracks</code> nach <code>cdid</code>.">
+
+Welche **5 CDs** haben die meisten Lieder? Zeige `cdid` und `anzahl`, die längste zuerst, bei Gleichstand nach `cdid`.
+
+</Sql>
+
+<Sql id="7" aufgabe="4.7" loesung="SELECT ayear, COUNT(*) AS anzahl FROM cds GROUP BY ayear HAVING COUNT(*) > 20 ORDER BY ayear;">
+
+Zeige alle Jahre mit **mehr als 20 CDs** und die `anzahl`, sortiert nach dem Jahr.
+
+</Sql>
+
+<Sql id="8" aufgabe="4.8" loesung="SELECT ayear, COUNT(*) AS anzahl_cds FROM cds WHERE ayear >= 1990 GROUP BY ayear HAVING COUNT(*) >= 20 ORDER BY ayear;" tipp="„Ab 1990“ betrifft einzelne CDs: <code>WHERE</code>. „Mindestens 20“ betrifft Gruppen: <code>HAVING</code>.">
+
+Nimm nur CDs **ab 1990**. Welche Jahre haben **mindestens 20** davon? Zeige `ayear` und `anzahl_cds`, sortiert nach dem Jahr.
+
+</Sql>
+
+## Teste dich
+
+<Frage>
+
+Wie viele Zeilen liefert `SELECT ayear, COUNT(*) FROM cds GROUP BY ayear;`?
+
+<Antwort feedback="So wäre es ohne GROUP BY.">genau eine</Antwort>
+<Antwort richtig>eine pro Jahr, das vorkommt</Antwort>
+<Antwort feedback="Die CDs werden ja gerade zusammengefasst.">eine pro CD</Antwort>
+
+</Frage>
+
+<Frage>
+
+Du suchst Interpreten mit **weniger als 5 CDs**. Was brauchst du?
+
+<Antwort feedback="Bei WHERE ist noch nicht gezählt.">`WHERE COUNT(*) < 5`</Antwort>
+<Antwort richtig>`GROUP BY` und `HAVING COUNT(*) < 5`</Antwort>
+<Antwort feedback="LIMIT begrenzt nur die Zeilen im Ergebnis.">`LIMIT 5`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was ergibt `SELECT 7 / 2;` in SQLite?
+
+<Antwort richtig feedback="Genau, die Nachkommastellen fallen weg.">3</Antwort>
+<Antwort feedback="Das kommt erst bei 7.0 / 2 heraus.">3.5</Antwort>
+<Antwort feedback="SQLite rundet hier nicht.">4</Antwort>
+
+</Frage>

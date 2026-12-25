@@ -1,0 +1,307 @@
+---
+// SQL-Feld, läuft komplett im Browser.
+// <Sql id="demo" code="SELECT …" />                          zum Ausprobieren
+// <Sql id="a1" aufgabe="2.1" loesung="SELECT …">Text</Sql>   Aufgabe mit Prüfung
+// aufbau="CREATE TABLE …"                                    eigene kleine Datenbank statt der CD-Datenbank
+import { TABELLEN } from '../sql/schema';
+
+interface Props {
+	/** Eindeutiger Name auf der Seite. Darunter merkt sich der Browser die Abfrage. */
+	id: string;
+	code?: string;
+	aufgabe?: string;
+	loesung?: string;
+	/** Hinweis zum Aufklappen, HTML erlaubt */
+	tipp?: string;
+	aufbau?: string;
+}
+const { id, code = '', aufgabe, loesung, tipp, aufbau } = Astro.props;
+// Diese Tabellen kommen in der Aufgabe vor. Antippen öffnet sie im Fenster (Tabellen.astro).
+const bekannt = aufbau ? [...aufbau.matchAll(/CREATE TABLE (\w+)/g)].map((t) => t[1]) : Object.keys(TABELLEN);
+const tabellen = aufbau ? bekannt : [...new Set([...(loesung ?? code).matchAll(/(?:FROM|JOIN)\s+(\w+)/g)].map((t) => t[1]))].filter((t) => bekannt.includes(t));
+---
+
+<sql-feld id={`sql-${id}`} data-code={code.trim()} data-loesung={loesung} data-aufbau={aufbau}>
+	{aufgabe && <p class="titel"><strong>Aufgabe {aufgabe}</strong> <span class="geloest" hidden>✓ gelöst</span></p>}
+	{Astro.slots.has('default') && <div class="text"><slot /></div>}
+	<div class="not-content">
+		{
+			tabellen.length > 0 && (
+				<p class="tabellen">
+					{tabellen.length === 1 ? 'Tabelle:' : 'Tabellen:'}
+					{tabellen.map((t) => <button type="button" data-tabelle={aufbau ? `${t} (Beispiel)` : t}>🗂 {t}</button>)}
+				</p>
+			)
+		}
+		<div class="editor"></div>
+		<div class="knoepfe">
+			<button type="button" class="start">▶ Ausführen</button>
+			<button type="button" class="original">Zurücksetzen</button>
+		</div>
+		<p class="meldung" role="status"></p>
+		<div class="ergebnis" tabindex="0" role="region" aria-label="Ergebnis" hidden></div>
+		{tipp && <details class="tipp"><summary>Tipp</summary><p set:html={tipp} /></details>}
+	</div>
+</sql-feld>
+
+<script>
+	import { basicSetup } from 'codemirror';
+	import { Prec } from '@codemirror/state';
+	import { EditorView, keymap } from '@codemirror/view';
+	import { sql, SQLite } from '@codemirror/lang-sql';
+	import { TABELLEN } from '../sql/schema';
+	import { frageDatenbank } from '../sql/datenbank';
+
+	const schema = Object.fromEntries(Object.entries(TABELLEN).map(([t, s]) => [t, s.map(([name]) => name)]));
+
+	const lesen = (name: string) => {
+		try {
+			return localStorage.getItem(name);
+		} catch {
+			return null;
+		}
+	};
+	const merken = (name: string, wert: string) => {
+		try {
+			localStorage.setItem(name, wert);
+		} catch {
+			/* geht auch ohne Speicher */
+		}
+	};
+	// Tablets machen aus ' und -- gern „schöne“ Zeichen, die SQL nicht versteht
+	const geradeZeichen = (text: string) => text.replace(/[‘’‚‛`´]/g, "'").replace(/[“”„]/g, '"').replace(/[—–]/g, '--');
+
+	class SqlFeld extends HTMLElement {
+		connectedCallback() {
+			const finde = <T extends HTMLElement>(auswahl: string) => this.querySelector<T>(auswahl)!;
+			const { loesung, aufbau } = this.dataset;
+			const vorlage = this.dataset.code || '';
+			const schluessel = `sql:${location.pathname}:${this.id}`;
+			const meldung = finde('.meldung');
+			const ausgabe = finde('.ergebnis');
+			const start = finde<HTMLButtonElement>('.start');
+			const geloest = this.querySelector<HTMLElement>('.geloest');
+			if (geloest) geloest.hidden = lesen(`${schluessel}:ok`) !== '1';
+
+			const melden = (text: string, art = '') => {
+				meldung.textContent = text;
+				meldung.dataset.art = art;
+			};
+
+			const los = async () => {
+				if (start.disabled) return;
+				const abfrage = geradeZeichen(editor.state.doc.toString());
+				start.disabled = true;
+				melden('Einen Moment …');
+				const a = await frageDatenbank({ sql: abfrage, loesung, aufbau });
+				start.disabled = false;
+				ausgabe.hidden = !a.ergebnis;
+				ausgabe.replaceChildren();
+				if (a.fehler) return melden(a.fehler, 'falsch');
+				if (!a.ergebnis) return melden(abfrage.trim() ? 'Kein Ergebnis zum Anzeigen.' : 'Schreib zuerst eine Abfrage.');
+
+				const { spalten, zeilen, anzahl, abgeschnitten } = a.ergebnis;
+				const tabelle = document.createElement('table');
+				const kopf = tabelle.createTHead().insertRow();
+				for (const name of spalten) {
+					const th = document.createElement('th');
+					th.scope = 'col';
+					th.textContent = name;
+					kopf.append(th);
+				}
+				const rumpf = tabelle.createTBody();
+				for (const zeile of zeilen) {
+					const tr = rumpf.insertRow();
+					for (const wert of zeile) {
+						const td = tr.insertCell();
+						td.textContent = wert === null ? 'NULL' : String(wert);
+						if (wert === null) td.className = 'null';
+					}
+				}
+				ausgabe.append(tabelle);
+				ausgabe.scrollTo(0, 0);
+
+				const menge = abgeschnitten ? `Über ${anzahl} Zeilen` : `${anzahl} ${anzahl === 1 ? 'Zeile' : 'Zeilen'}`;
+				const gezeigt = anzahl > zeilen.length ? ` (die ersten ${zeilen.length} siehst du)` : '';
+				if (a.richtig) {
+					melden(`✓ Richtig! ${menge}${gezeigt}.`, 'richtig');
+					if (geloest) geloest.hidden = false;
+					merken(`${schluessel}:ok`, '1');
+				} else if (a.hinweis) melden(`✗ ${a.hinweis}`, 'falsch');
+				else melden(`${menge}${gezeigt}.`);
+			};
+
+			const anfang = lesen(schluessel) ?? vorlage;
+			const editor = new EditorView({
+				parent: finde('.editor'),
+				doc: anfang,
+				// Cursor ans Ende, damit eingefügte Namen dort landen
+				selection: { anchor: anfang.length },
+				extensions: [
+					Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => (los(), true) }])),
+					basicSetup,
+					sql({ dialect: SQLite, upperCaseKeywords: true, schema: aufbau ? undefined : schema }),
+					EditorView.lineWrapping,
+					EditorView.contentAttributes.of({ 'aria-label': 'SQL-Abfrage' }),
+					EditorView.updateListener.of((u) => {
+						if (u.docChanged) merken(schluessel, u.state.doc.toString());
+					}),
+				],
+			});
+
+			// Zeilennummern neu ausrichten, sobald die Schrift geladen ist
+			document.fonts.ready.then(() => editor.requestMeasure());
+			start.addEventListener('click', los);
+			finde('.original').addEventListener('click', () => {
+				editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: vorlage } });
+				ausgabe.hidden = true;
+				melden('');
+			});
+			// Spaltenname aus dem Tabellen-Fenster einfügen
+			this.addEventListener('wort', (e) => {
+				const { from, to } = editor.state.selection.main;
+				const davor = editor.state.sliceDoc(from - 1, from);
+				const wort = (/[\w,]/.test(davor) ? ' ' : '') + (e as CustomEvent<string>).detail + (/\w/.test(editor.state.sliceDoc(to, to + 1)) ? ' ' : '');
+				editor.dispatch({ changes: { from, to, insert: wort }, selection: { anchor: from + wort.length } });
+			});
+		}
+	}
+	customElements.define('sql-feld', SqlFeld);
+</script>
+
+<style>
+	sql-feld {
+		display: block;
+		margin-block: 1.5rem;
+		padding: 1.25rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 8px;
+	}
+	.titel {
+		margin: 0;
+		font: 400 1.2rem/1.4 var(--schrift-titel);
+	}
+	.geloest {
+		margin-inline-start: 0.5rem;
+		color: var(--sl-color-green-high);
+		font-weight: 600;
+	}
+	.text {
+		margin: 0.25rem 0 0.75rem;
+	}
+	.editor {
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 6px;
+		overflow: hidden;
+		/* Der Editor bleibt auch in der dunklen Ansicht hell */
+		background: white;
+		color: #17181c;
+	}
+	.editor :global(.cm-editor) {
+		/* 16px: sonst zoomt das iPad beim Antippen hinein */
+		font-size: 16px;
+		max-height: 24rem;
+	}
+	.editor :global(.cm-content) {
+		min-height: 3.5rem;
+	}
+	.editor :global(.cm-scroller) {
+		font-family: var(--schrift-code);
+	}
+	.knoepfe {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+	}
+	.knoepfe button {
+		min-height: 44px;
+		padding: 0 1rem;
+		border: 2px solid var(--sl-color-text-accent);
+		border-radius: 6px;
+		background: transparent;
+		color: var(--sl-color-text-accent);
+		font: 600 1rem var(--schrift-titel);
+		cursor: pointer;
+	}
+	.knoepfe .start {
+		border-color: var(--akzent);
+		background: var(--akzent);
+		color: white;
+	}
+	button:focus-visible,
+	summary:focus-visible,
+	.ergebnis:focus-visible {
+		outline: 3px solid var(--text);
+		outline-offset: 2px;
+	}
+	.meldung {
+		min-height: 1.75em;
+		margin: 0.5rem 0 0;
+		font-weight: 600;
+	}
+	.meldung[data-art='richtig'] {
+		color: var(--sl-color-green-high);
+	}
+	.meldung[data-art='falsch'] {
+		color: var(--sl-color-red-high);
+	}
+	.ergebnis {
+		max-height: 18rem;
+		margin-top: 0.5rem;
+		overflow: auto;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 6px;
+	}
+	.ergebnis :global(table) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.95rem;
+	}
+	.ergebnis :global(:is(th, td)) {
+		padding: 0.35rem 0.75rem;
+		border-bottom: 1px solid var(--sl-color-gray-5);
+		text-align: start;
+	}
+	.ergebnis :global(th) {
+		position: sticky;
+		top: 0;
+		background: var(--sl-color-gray-6);
+		font-family: var(--schrift-code);
+	}
+	.ergebnis :global(.null) {
+		color: var(--sl-color-gray-3);
+		font-style: italic;
+	}
+	summary {
+		width: fit-content;
+		min-height: 44px;
+		padding-block: 0.6rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.tabellen {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem;
+		margin: 0 0 0.75rem;
+	}
+	.tabellen button {
+		min-height: 40px;
+		padding: 0 0.6rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 6px;
+		background: none;
+		color: var(--sl-color-text-accent);
+		font: 600 0.9rem var(--schrift-code);
+		cursor: pointer;
+	}
+	.tipp p {
+		margin: 0.5rem 0 0.75rem;
+		font-size: 0.9rem;
+	}
+	.tipp :global(code) {
+		font-family: var(--schrift-code);
+	}
+</style>

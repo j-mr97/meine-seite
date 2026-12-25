@@ -1,0 +1,140 @@
+---
+title: "Tabellen verbinden: JOIN"
+description: "Mehrere Tabellen mit JOIN und LEFT JOIN zusammenführen."
+sidebar:
+  label: "5 · Tabellen verbinden: JOIN"
+  order: 6
+---
+
+import Sql from '../../../../components/Sql.astro';
+import Tabellen from '../../../../components/Tabellen.astro';
+import Wegweiser from '../../../../components/Wegweiser.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+
+<Tabellen />
+
+export const bands = `CREATE TABLE bands (bandid INTEGER PRIMARY KEY, name TEXT);
+INSERT INTO bands VALUES (1, 'Die Notenfresser'), (2, 'Bass Instinct'), (3, 'Schrödingers Katze');
+CREATE TABLE konzerte (ort TEXT, bandid INTEGER REFERENCES bands(bandid));
+INSERT INTO konzerte VALUES ('Singen', 1), ('Konstanz', 1), ('Freiburg', 2);`;
+
+## Zwei Tabellen verbinden
+
+In `cds` steht statt „rock“ nur die Nummer `8`. Der Name steht in `genres`. `JOIN` klebt beides zusammen:
+
+<Sql id="demo-join" code={`SELECT cds.cdid, cds.ayear, genres.genre
+FROM cds
+JOIN genres ON cds.genreid = genres.genreid;`} />
+
+:::note[Merke: JOIN]
+Hinter `ON` steht, **welche Spalten zusammenpassen**: meist ein Fremdschlüssel und der Primärschlüssel, auf den er zeigt.
+
+Schreib den Tabellennamen vor die Spalte: `cds.ayear`, `genres.genre`.
+:::
+
+<Sql id="1" aufgabe="5.1" loesung="SELECT cds.cdid, cds.ayear FROM cds JOIN genres ON cds.genreid = genres.genreid WHERE genres.genre = 'jazz' ORDER BY cds.cdid;">
+
+Zeige `cdid` und `ayear` aller **jazz**-CDs, sortiert nach `cdid`.
+
+</Sql>
+
+<Sql id="2" aufgabe="5.2" loesung="SELECT genres.genre, COUNT(*) AS anzahl FROM cds JOIN genres ON cds.genreid = genres.genreid GROUP BY genres.genre ORDER BY anzahl DESC LIMIT 5;" tipp="Erst verbinden, dann gruppieren, dann sortieren: <code>JOIN … ON … GROUP BY … ORDER BY … LIMIT …</code>">
+
+Welche **5 Genres** kommen am häufigsten vor? Zeige `genre` und `anzahl`, das häufigste zuerst.
+
+</Sql>
+
+## Kürzer schreiben: Alias
+
+`FROM cds c` heißt: „die Tabelle `cds`, ab jetzt kurz `c`“.
+
+<Sql id="demo-alias" code={`SELECT c.cdid, c.ayear, g.genre
+FROM cds c
+JOIN genres g ON c.genreid = g.genreid;`} />
+
+<Sql id="3" aufgabe="5.3" loesung="SELECT g.genre, COUNT(*) AS anzahl_cds FROM cds c JOIN genres g ON c.genreid = g.genreid WHERE g.genre IN ('rock', 'pop', 'jazz', 'classical') GROUP BY g.genre ORDER BY anzahl_cds DESC;">
+
+Wie viele CDs gibt es in **rock, pop, jazz und classical**? Zeige `genre` und `anzahl_cds`, das häufigste zuerst. Benutze Aliase und `IN`.
+
+</Sql>
+
+## Der Wegweiser
+
+Wie kommst du von einer Tabelle zur anderen? Folge den Linien:
+
+<Wegweiser />
+
+Beispiel: alle Alben von Queen.
+
+<Sql id="demo-queen" code={`SELECT al.album
+FROM artists a
+JOIN artist2album aa ON a.artistid = aa.artistid
+JOIN albums al ON aa.albumid = al.albumid
+WHERE a.artist = 'queen';`} />
+
+<details>
+<summary>Wozu gibt es artist2album?</summary>
+
+Ein Interpret macht viele Alben. Ein Album kann aber auch von mehreren Interpreten sein, z. B. ein Duett. Das heißt **n:m-Beziehung** („viele zu vielen“). Dafür braucht man eine **Zwischentabelle** mit den Fremdschlüsseln beider Tabellen. `cdtracks` ist auch eine: Sie verbindet `cds` und `songs`.
+
+</details>
+
+<Sql id="4" aufgabe="5.4" loesung="SELECT albums.album, cds.ayear FROM artists JOIN artist2album ON artists.artistid = artist2album.artistid JOIN albums ON artist2album.albumid = albums.albumid JOIN cds ON cds.artist2albumid = artist2album.artist2albumid WHERE artists.artist = 'nirvana' ORDER BY cds.ayear, albums.album;" tipp="Von <code>artist2album</code> geht es in zwei Richtungen weiter: zu <code>albums</code> (Titel) und zu <code>cds</code> (Jahr). Das sind drei JOINs.">
+
+Zeige alle CDs von **nirvana** mit `album` und `ayear`. Sortiere nach dem Jahr, bei Gleichstand nach dem Titel.
+
+</Sql>
+
+<Sql id="5" aufgabe="5.5" loesung="SELECT cdtracks.track, songs.song FROM cdtracks JOIN songs ON cdtracks.songid = songs.songid WHERE cdtracks.cdid = 19085 ORDER BY cdtracks.track;">
+
+CD Nummer **19085** ist „news of the world“ von Queen. Zeige `track` und `song` in der richtigen Reihenfolge.
+
+</Sql>
+
+<Sql id="6" aufgabe="5.6" loesung="SELECT MIN(c.ayear) AS erstes_jahr, MAX(c.ayear) AS letztes_jahr FROM artists a JOIN artist2album aa ON a.artistid = aa.artistid JOIN cds c ON c.artist2albumid = aa.artist2albumid WHERE a.artist = 'abba';">
+
+Aus welchem Jahr ist die erste, aus welchem die letzte CD von **abba**? Nenne die Spalten `erstes_jahr` und `letztes_jahr`.
+
+</Sql>
+
+## LEFT JOIN: niemand fällt weg
+
+Drei Bands, aber nur zwei haben Konzerte. Wer fehlt im Ergebnis? Schreib dann `LEFT JOIN` statt `JOIN`:
+
+<Sql id="demo-left" aufbau={bands} code={`SELECT bands.name, konzerte.ort
+FROM bands
+JOIN konzerte ON bands.bandid = konzerte.bandid;`} />
+
+:::note[Merke]
+- `JOIN`: nur Zeilen, die in **beiden** Tabellen einen Partner haben.
+- `LEFT JOIN`: **alle** Zeilen der linken Tabelle. Fehlt rechts der Partner, steht dort `NULL`.
+:::
+
+<Sql id="7" aufgabe="5.7" aufbau={bands} loesung="SELECT bands.name FROM bands LEFT JOIN konzerte ON bands.bandid = konzerte.bandid WHERE konzerte.ort IS NULL;" tipp="Leere Felder findest du mit <code>IS NULL</code>, nicht mit <code>= NULL</code>.">
+
+Zeige nur den `name` der Bands **ohne Konzert**. Die Tabellen heißen `bands` (bandid, name) und `konzerte` (ort, bandid).
+
+</Sql>
+
+## Teste dich
+
+<Frage>
+
+Was gehört bei `cds JOIN genres` hinter das `ON`?
+
+<Antwort feedback="cdid und genreid haben nichts miteinander zu tun.">`cds.cdid = genres.genreid`</Antwort>
+<Antwort richtig>`cds.genreid = genres.genreid`</Antwort>
+<Antwort feedback="Hinter ON kommt die Verbindung, kein Filter.">`genres.genre = 'rock'`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Auf welchen CDs (`cdid`) ist „bohemian rhapsody“? Welche Tabellen brauchst du **mindestens**?
+
+<Antwort feedback="In songs steht nichts über CDs.">nur `songs`</Antwort>
+<Antwort richtig feedback="Genau, cdtracks enthält die cdid.">`songs` und `cdtracks`</Antwort>
+<Antwort feedback="Für die cdid reicht schon cdtracks.">alle von `songs` bis `artists`</Antwort>
+
+</Frage>

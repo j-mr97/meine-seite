@@ -1,0 +1,106 @@
+---
+title: "Datendetektive"
+description: "Knifflige Fälle lösen und Fehler in echten Daten finden."
+sidebar:
+  label: "6 · Datendetektive"
+  order: 7
+---
+
+import Sql from '../../../../components/Sql.astro';
+import Tabellen from '../../../../components/Tabellen.astro';
+import Wegweiser from '../../../../components/Wegweiser.astro';
+import JetztDu from '../../../../components/JetztDu.astro';
+
+<Tabellen />
+
+Fünf Fälle, fünf Überraschungen. Den Wegweiser wirst du brauchen:
+
+<Wegweiser />
+
+## Fall 1: Der größte Hit?
+
+<Sql id="1" aufgabe="6.1" loesung="SELECT songs.song, COUNT(*) AS anzahl FROM cdtracks JOIN songs ON cdtracks.songid = songs.songid GROUP BY songs.song ORDER BY anzahl DESC LIMIT 1;">
+
+Welcher Liedtitel kommt in `cdtracks` **am häufigsten** vor? Zeige `song` und `anzahl`, nur den Spitzenreiter.
+
+</Sql>
+
+Kennst du diesen Hit? Finde heraus, von wem er ist:
+
+<Sql id="2" aufgabe="6.2" loesung="SELECT artists.artist, COUNT(*) AS anzahl FROM cdtracks JOIN songs ON cdtracks.songid = songs.songid JOIN cds ON cds.cdid = cdtracks.cdid JOIN artist2album ON cds.artist2albumid = artist2album.artist2albumid JOIN artists ON artists.artistid = artist2album.artistid WHERE songs.song = 'conversation' GROUP BY artists.artist;" tipp="Von <code>songs</code> bis <code>artists</code> sind es vier JOINs. Der Wegweiser schreibt sie dir hin.">
+
+Von welchem Interpreten ist das Lied, und wie oft kommt es bei ihm vor? Zeige `artist` und `anzahl`.
+
+</Sql>
+
+<details>
+<summary>Auflösung</summary>
+
+Es ist gar kein Lied! Alle zehn stehen auf **derselben CD** (2232), immer abwechselnd mit einem Song. Vermutlich wird dazwischen nur geredet. Sieh nach: Zeige die Titelliste dieser CD wie in Aufgabe 5.5.
+
+</details>
+
+## Fall 2: Der fleißigste Interpret
+
+<Sql id="3" aufgabe="6.3" loesung="SELECT artists.artist, COUNT(*) AS anzahl FROM artists JOIN artist2album ON artists.artistid = artist2album.artistid JOIN cds ON cds.artist2albumid = artist2album.artist2albumid JOIN cdtracks ON cdtracks.cdid = cds.cdid GROUP BY artists.artist ORDER BY anzahl DESC LIMIT 1;">
+
+Wer hat auf allen seinen CDs zusammen die **meisten Tracks**? Zeige `artist` und `anzahl`, nur den Spitzenreiter.
+
+</Sql>
+
+Sind das wirklich lauter **verschiedene** Lieder? Zähle mit `COUNT(DISTINCT cdtracks.songid)`. Bleibt er auf Platz 1?
+
+<details>
+<summary>Auflösung</summary>
+
+Nein! Elvis Presley hat 253 Tracks, aber nur 192 verschiedene. Viele Hits stehen auf mehreren Best-of-CDs. Bei verschiedenen Liedern liegt **Ella Fitzgerald** mit 210 vorn.
+
+</details>
+
+## Fall 3: Eine CD von 1900
+
+Die CD gibt es erst seit 1982 zu kaufen …
+
+<Sql id="4" aufgabe="6.4" loesung="SELECT albums.album, cds.cdid FROM cds JOIN artist2album ON cds.artist2albumid = artist2album.artist2albumid JOIN albums ON artist2album.albumid = albums.albumid WHERE cds.ayear = 1900;">
+
+Welches Album steckt dahinter? Zeige `album` und `cdid`.
+
+</Sql>
+
+**Diskutiert:** Wie konnte das passieren? Und was ist mit den CDs aus den 60ern?
+
+## Fall 4: Das Genre-Chaos
+
+<Sql id="5" aufgabe="6.5" loesung="SELECT genre FROM genres WHERE genre LIKE '%rock%' ORDER BY genre;">
+
+Zeige alle Genres, in denen **rock** vorkommt, alphabetisch sortiert.
+
+</Sql>
+
+**Diskutiert:** Sind `alt.rock`, `alternrock` und `alternative rock` verschiedene Musikrichtungen? Wie hätte man das Chaos verhindert?
+
+## Fall 5: Zwei Interpreten, ein Lied?
+
+<Sql id="6" aufgabe="6.6" loesung="SELECT artists.artist, COUNT(*) AS anzahl FROM cdtracks JOIN songs ON cdtracks.songid = songs.songid JOIN cds ON cds.cdid = cdtracks.cdid JOIN artist2album ON cds.artist2albumid = artist2album.artist2albumid JOIN artists ON artists.artistid = artist2album.artistid WHERE songs.song = 'the one' GROUP BY artists.artist ORDER BY artists.artist;">
+
+Wer hat ein Lied namens **the one**? Zeige `artist` und `anzahl`, sortiert nach `artist`.
+
+</Sql>
+
+**Diskutiert:** Beide Lieder haben dieselbe `songid`. Für die Datenbank sind sie **ein** Lied. Warum ist das ein Problem?
+
+:::note[Merke: Müll rein, Müll raus]
+Eine Datenbank ist nur so gut wie ihre Daten. Dagegen helfen Prüfregeln (Jahr ab 1982), feste Auswahllisten statt freiem Text und ein guter Entwurf.
+:::
+
+## Freie Ermittlungen
+
+<JetztDu id="datendetektive" titel="Hier prüfst du selbst, ob es stimmen kann" punkte={[
+	'Wer hat ein Lied namens „yesterday“?',
+	'Auf wie vielen verschiedenen CDs ist „we will rock you“?',
+	'Welche Queen-CD hat die meisten Lieder?',
+	'Welche Alben enthalten „tribute“? Sind sie wirklich von diesem Interpreten?',
+	'Denk dir selbst einen Fall aus und tausche mit deinem Nachbarn.',
+]} />
+
+<Sql id="frei" />

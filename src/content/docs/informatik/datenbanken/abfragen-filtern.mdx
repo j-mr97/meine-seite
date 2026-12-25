@@ -1,0 +1,137 @@
+---
+title: "Abfragen und Filtern"
+description: "Spalten auswählen und mit WHERE, LIKE, AND, OR und IN filtern."
+sidebar:
+  label: "2 · Abfragen und Filtern"
+  order: 3
+---
+
+import Sql from '../../../../components/Sql.astro';
+import Tabellen from '../../../../components/Tabellen.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+
+<Tabellen />
+
+## Nur bestimmte Spalten
+
+Statt `*` schreibst du die Spalten hin, die du sehen willst. Dazwischen kommt ein Komma.
+
+<Sql id="demo-spalten" code="SELECT cdid, ayear FROM cds;" />
+
+<Sql id="1" aufgabe="2.1" loesung="SELECT artist FROM artists;">
+
+Zeige nur die **Namen** aller Interpreten, ohne die Nummer.
+
+</Sql>
+
+## Nur bestimmte Zeilen: WHERE
+
+<Sql id="demo-where" code="SELECT * FROM cds WHERE ayear = 1977;" />
+
+:::note[Merke: WHERE]
+`=` gleich, `<>` ungleich, `<` kleiner, `>` größer, `<=` höchstens, `>=` mindestens
+
+**Text** in einfache Anführungszeichen: `artist = 'queen'`. **Zahlen** ohne: `ayear = 1977`.
+:::
+
+:::caution[Alles kleingeschrieben!]
+`'Queen'` findet nichts, `'queen'` schon.
+:::
+
+<Sql id="2" aufgabe="2.2" loesung="SELECT artistid FROM artists WHERE artist = 'queen';">
+
+Welche `artistid` hat **queen**? Zeige nur diese Spalte.
+
+</Sql>
+
+<Sql id="3" aufgabe="2.3" loesung="SELECT * FROM cds WHERE ayear < 1970;">
+
+Zeige alle Spalten der CDs, die **vor 1970** erschienen sind.
+
+</Sql>
+
+## Ungefähr suchen: LIKE
+
+<Sql id="demo-like" code="SELECT song FROM songs WHERE song LIKE 'we %';" />
+
+:::note[Merke: LIKE]
+`%` steht für beliebig viele beliebige Zeichen, auch für gar keins.
+
+- `'we %'` beginnt mit „we “
+- `'% love'` endet mit „ love“
+- `'%love%'` enthält irgendwo „love“
+:::
+
+<Sql id="4" aufgabe="2.4" loesung="SELECT song FROM songs WHERE song LIKE '%love%';">
+
+Zeige alle Liedtitel, in denen irgendwo **love** vorkommt.
+
+</Sql>
+
+<Sql id="5" aufgabe="2.5" loesung="SELECT artist FROM artists WHERE artist LIKE 'die %';">
+
+Welche Interpreten beginnen mit **„die “** (mit Leerzeichen)? Zeige nur die Namen.
+
+</Sql>
+
+## Mehrere Bedingungen: AND, OR, IN
+
+<Sql id="demo-and" code="SELECT * FROM cds WHERE ayear >= 1980 AND ayear <= 1984;" />
+
+:::note[Merke]
+- `AND`: **beide** Bedingungen müssen stimmen.
+- `OR`: **mindestens eine** muss stimmen. Schreib sie ganz aus: `ayear = 1977 OR ayear = 1986`.
+- `IN`: Kurzform für viele `OR`. `ayear IN (1977, 1986, 1991)`
+:::
+
+<Sql id="6" aufgabe="2.6" loesung="SELECT * FROM cds WHERE ayear >= 1990 AND ayear <= 1999;">
+
+Zeige alle Spalten der CDs aus den **90er-Jahren** (1990 bis 1999).
+
+</Sql>
+
+<Sql id="7" aufgabe="2.7" loesung="SELECT * FROM cds WHERE ayear = 1977 OR ayear = 1986;">
+
+Zeige alle Spalten der CDs von **1977 oder 1986**.
+
+</Sql>
+
+<Sql id="8" aufgabe="2.8" loesung="SELECT artistid, artist FROM artists WHERE artist IN ('abba', 'nena', 'muse');">
+
+Zeige `artistid` und `artist` von **abba**, **nena** und **muse**. Benutze `IN`.
+
+</Sql>
+
+## Teste dich
+
+<Frage mehrere>
+
+Welche Titel findet `song LIKE '%love'`?
+
+<Antwort richtig>`i love`</Antwort>
+<Antwort feedback="Nach „love“ kommt noch etwas, aber am Ende steht kein %.">`love me do`</Antwort>
+<Antwort richtig>`crazy little thing called love`</Antwort>
+<Antwort feedback="„lover“ endet nicht auf „love“.">`lover`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was findet alle CDs von **2000 bis 2005**?
+
+<Antwort feedback="Kein Jahr ist gleichzeitig kleiner als 2000 und größer als 2005.">`ayear < 2000 AND ayear > 2005`</Antwort>
+<Antwort richtig>`ayear >= 2000 AND ayear <= 2005`</Antwort>
+<Antwort feedback="Mit OR passt jedes Jahr.">`ayear >= 2000 OR ayear <= 2005`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was bedeutet `genreid IN (5, 8)`?
+
+<Antwort richtig>`genreid = 5 OR genreid = 8`</Antwort>
+<Antwort feedback="Eine genreid kann nicht gleichzeitig 5 und 8 sein.">`genreid = 5 AND genreid = 8`</Antwort>
+<Antwort feedback="IN prüft einzelne Werte, keinen Bereich.">alle von 5 bis 8</Antwort>
+
+</Frage>

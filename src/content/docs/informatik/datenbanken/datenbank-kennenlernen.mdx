@@ -1,0 +1,108 @@
+---
+title: "Die CD-Datenbank kennenlernen"
+description: "Tabellen, Datensätze, Schlüssel und deine erste SQL-Abfrage."
+sidebar:
+  label: "1 · Die Datenbank kennenlernen"
+  order: 2
+---
+
+import Sql from '../../../../components/Sql.astro';
+import Tabellen from '../../../../components/Tabellen.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import Textfrage from '../../../../components/Textfrage.astro';
+
+<Tabellen />
+
+Ab jetzt arbeitest du mit einer echten Datenbank: 409 CDs, eingetragen von Musikfans aus aller Welt. Alles ist **kleingeschrieben**, und Tippfehler gibt es auch.
+
+## Deine erste Abfrage
+
+„Zeig mir alles aus dieser Tabelle!“ Tippe auf **Ausführen**:
+
+<Sql id="demo" code="SELECT * FROM artists;" />
+
+:::note[Merke]
+`SELECT * FROM tabelle;` zeigt **alle Spalten** (`*`) und alle Zeilen.
+
+- Jede **Zeile** ist ein **Datensatz**, z. B. eine Band.
+- Jede **Spalte** ist ein **Attribut**, z. B. der Name.
+:::
+
+## Sieben Tabellen
+
+| Tabelle | Was steht drin? |
+| --- | --- |
+| `artists` | Interpreten |
+| `albums` | Albumtitel |
+| `artist2album` | wer welches Album gemacht hat |
+| `cds` | die CDs mit Jahr und Genre |
+| `genres` | Musikrichtungen |
+| `songs` | Liedtitel |
+| `cdtracks` | welches Lied auf welcher CD an welcher Stelle |
+
+Du musst dir das nicht merken: Der Knopf **🗂 Tabellen** unten rechts zeigt dir jederzeit alle Tabellen mit ihren Daten. Du kannst das Fenster beim Schreiben offen lassen.
+
+<Sql id="1" aufgabe="1.1" loesung="SELECT * FROM genres;">
+
+Zeige die Tabelle mit allen **Musikrichtungen**.
+
+</Sql>
+
+<Sql id="2" aufgabe="1.2" code="SELECT * FROM cds;" loesung="SELECT * FROM cdtracks;">
+
+Schau dir `cds` an. Ändere dann den Tabellennamen und zeige `songs` und zuletzt `cdtracks`.
+
+</Sql>
+
+## Schlüssel verbinden die Tabellen
+
+Jeder Interpret hat eine Nummer, die `artistid`. In `artist2album` taucht sie wieder auf und zeigt auf den Interpreten.
+
+:::note[Merke: Schlüssel]
+- Ein **Primärschlüssel** gibt jedem Datensatz eine eindeutige Nummer. Keine kommt doppelt vor. Beispiel: `artistid` in `artists`.
+- Ein **Fremdschlüssel** verweist auf den Primärschlüssel einer anderen Tabelle. Beispiel: `artistid` in `artist2album`.
+:::
+
+<details>
+<summary>Warum Nummern statt Namen?</summary>
+
+Bands benennen sich um, und Menschen vertippen sich. Mit einer Nummer änderst du den Namen nur an **einer** Stelle. Alle Verbindungen bleiben heil.
+
+</details>
+
+<details>
+<summary>Warum nicht alles in eine große Tabelle?</summary>
+
+Dann stünde „queen“ bei jeder Queen-CD noch einmal da. Das heißt **Redundanz**. Vertippt sich jemand einmal („quen“), fehlt diese CD bei jeder Suche. Mehr dazu auf Seite 7.
+
+</details>
+
+## Teste dich
+
+<Textfrage loesung="44">
+
+Wie viele Datensätze hat die Tabelle `artists`?
+
+</Textfrage>
+
+<Frage>
+
+Was ist der **Primärschlüssel** von `songs`?
+
+<Antwort feedback="Zwei Bands können ein Lied mit gleichem Titel haben.">`song`</Antwort>
+<Antwort richtig>`songid`</Antwort>
+<Antwort feedback="Diese Spalte gibt es in songs gar nicht.">`cdid`</Antwort>
+
+</Frage>
+
+<Frage mehrere>
+
+Welche Spalten von `cds` sind **Fremdschlüssel**?
+
+<Antwort feedback="Das ist der Primärschlüssel von cds.">`cdid`</Antwort>
+<Antwort richtig feedback="Verweist auf artist2album.">`artist2albumid`</Antwort>
+<Antwort feedback="Das Jahr ist eine normale Eigenschaft der CD.">`ayear`</Antwort>
+<Antwort richtig feedback="Verweist auf genres.">`genreid`</Antwort>
+
+</Frage>

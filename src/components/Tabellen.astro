@@ -1,0 +1,382 @@
+---
+// Schwebendes Fenster mit allen Tabellen und ihren Daten. Einmal pro Seite einbauen.
+// Öffnet sich über den Knopf unten rechts oder über die Tabellennamen bei den Aufgaben.
+import { TABELLEN } from '../sql/schema';
+---
+
+<tabellen-fenster class="not-content print:hidden">
+	<button type="button" class="oeffnen" aria-expanded="false">🗂 Tabellen</button>
+	<div class="fenster" role="dialog" aria-label="Tabellen" hidden>
+		<div class="kopf">
+			<strong>🗂 Tabellen</strong>
+			<button type="button" class="zu" aria-label="Tabellen schließen">✕</button>
+		</div>
+		<div class="namen" role="group" aria-label="Tabelle wählen">
+			{Object.keys(TABELLEN).map((t) => <button type="button" data-tabelle={t} aria-pressed="false">{t}</button>)}
+		</div>
+		<p class="info" role="status"></p>
+		<div class="daten" tabindex="0" role="region" aria-label="Inhalt der Tabelle"></div>
+		<p class="hilfe">🔑 Primärschlüssel, → Fremdschlüssel. Spaltenname antippen: einfügen.</p>
+	</div>
+</tabellen-fenster>
+
+<script>
+	import { TABELLEN } from '../sql/schema';
+	import { frageDatenbank } from '../sql/datenbank';
+
+	const SPEICHER = 'sql-tabellen';
+	/** Zu welcher Tabelle führt ein Fremdschlüssel? */
+	const ziel = (spalte: string) =>
+		Object.keys(TABELLEN).find((t) => TABELLEN[t].some(([name, art]) => name === spalte && art === 'P'));
+
+	class TabellenFenster extends HTMLElement {
+		connectedCallback() {
+			// Ganz nach außen, sonst liegt die Seitenspalte darüber. Läuft danach noch einmal.
+			if (this.parentElement !== document.body) return void document.body.append(this);
+			const finde = <T extends HTMLElement>(auswahl: string) => this.querySelector<T>(auswahl)!;
+			const fenster = finde('.fenster');
+			const oeffnen = finde('.oeffnen');
+			const namen = finde('.namen');
+			const info = finde('.info');
+			const daten = finde('.daten');
+			// Kleine Extra-Datenbanken, die es nur auf dieser Seite gibt
+			const extra = new Map<string, string>();
+			document.querySelectorAll<HTMLElement>('sql-feld[data-aufbau]').forEach((feld) => {
+				for (const [, name] of feld.dataset.aufbau!.matchAll(/CREATE TABLE (\w+)/g)) extra.set(`${name} (Beispiel)`, feld.dataset.aufbau!);
+			});
+			for (const name of extra.keys()) {
+				const knopf = document.createElement('button');
+				knopf.type = 'button';
+				knopf.dataset.tabelle = name;
+				knopf.textContent = name;
+				namen.append(knopf);
+			}
+
+			let aktuell = '';
+			let feld: Element | null = null;
+			document.addEventListener('focusin', (e) => {
+				feld = (e.target as Element).closest?.('sql-feld') ?? feld;
+			});
+
+			const zeigen = async (tabelle: string) => {
+				aktuell = tabelle;
+				namen.querySelectorAll<HTMLElement>('button').forEach((k) => {
+					const an = k.dataset.tabelle === tabelle;
+					k.setAttribute('aria-pressed', String(an));
+					if (an) namen.scrollTo({ left: k.offsetLeft - 40 });
+				});
+				info.textContent = 'Einen Moment …';
+				const aufbau = extra.get(tabelle);
+				const a = await frageDatenbank({ sql: `SELECT * FROM ${tabelle.split(' ')[0]}`, aufbau });
+				if (aktuell !== tabelle) return;
+				daten.replaceChildren();
+				if (!a.ergebnis) {
+					info.textContent = a.fehler ?? '';
+					aktuell = '';
+					return;
+				}
+				const { spalten, zeilen, anzahl } = a.ergebnis;
+				info.textContent = `${anzahl} Zeilen${anzahl > zeilen.length ? `, die ersten ${zeilen.length} siehst du hier` : ''}`;
+				const t = document.createElement('table');
+				const kopf = t.createTHead().insertRow();
+				for (const name of spalten) {
+					const art = aufbau ? undefined : TABELLEN[tabelle].find(([s]) => s === name)?.[1];
+					const th = document.createElement('th');
+					th.scope = 'col';
+					const knopf = document.createElement('button');
+					knopf.type = 'button';
+					knopf.textContent = (art === 'P' ? '🔑 ' : '') + name;
+					knopf.title = `${name} einfügen`;
+					knopf.addEventListener('click', () => feld?.dispatchEvent(new CustomEvent('wort', { detail: name })));
+					th.append(knopf);
+					if (art === 'F') {
+						const link = document.createElement('button');
+						link.type = 'button';
+						link.className = 'weiter';
+						link.textContent = `→ ${ziel(name)}`;
+						link.addEventListener('click', () => zeigen(ziel(name)!));
+						th.append(link);
+					}
+					kopf.append(th);
+				}
+				const rumpf = t.createTBody();
+				for (const zeile of zeilen) {
+					const tr = rumpf.insertRow();
+					for (const wert of zeile) tr.insertCell().textContent = wert === null ? 'NULL' : String(wert);
+				}
+				daten.append(t);
+				daten.scrollTo(0, 0);
+			};
+
+			const merken = (offen: boolean) => {
+				try {
+					localStorage.setItem(SPEICHER, offen ? '1' : '');
+				} catch {
+					/* geht auch ohne Speicher */
+				}
+			};
+			const auf = (tabelle?: string) => {
+				fenster.hidden = false;
+				this.toggleAttribute('offen', true);
+				oeffnen.setAttribute('aria-expanded', 'true');
+				merken(true);
+				const wahl = tabelle ?? (aktuell || namen.querySelector('button')!.dataset.tabelle!);
+				if (wahl !== aktuell) zeigen(wahl);
+			};
+			const zu = () => {
+				fenster.hidden = true;
+				this.toggleAttribute('offen', false);
+				oeffnen.setAttribute('aria-expanded', 'false');
+				merken(false);
+				ort = [0, 0];
+				fenster.style.translate = '';
+			};
+
+			oeffnen.addEventListener('click', () => {
+				auf();
+				finde('.zu').focus({ preventScroll: true });
+			});
+			finde('.zu').addEventListener('click', () => {
+				zu();
+				oeffnen.focus({ preventScroll: true });
+			});
+			this.addEventListener('keydown', (e) => {
+				if (e.key === 'Escape') zu();
+			});
+			namen.addEventListener('click', (e) => {
+				const t = (e.target as HTMLElement).dataset.tabelle;
+				if (t) zeigen(t);
+			});
+			// Tabellennamen bei den Aufgaben
+			document.addEventListener('click', (e) => {
+				const knopf = (e.target as Element).closest<HTMLElement>('sql-feld [data-tabelle]');
+				if (!knopf) return;
+				feld = knopf.closest('sql-feld');
+				auf(knopf.dataset.tabelle);
+			});
+
+			// Am Kopf verschieben (auf dem Handy bleibt das Fenster unten)
+			let ort = [0, 0];
+			const kopf = finde('.kopf');
+			kopf.addEventListener('pointerdown', (e) => {
+				if ((e.target as Element).closest('button') || matchMedia('(max-width: 49.99rem)').matches) return;
+				e.preventDefault();
+				kopf.setPointerCapture(e.pointerId);
+				const r = fenster.getBoundingClientRect();
+				const [x0, y0] = ort;
+				const [px, py] = [e.clientX, e.clientY];
+				const grenze = (wert: number, min: number, max: number) => Math.max(min, Math.min(max, wert));
+				const ziehen = (m: PointerEvent) => {
+					ort = [
+						x0 + grenze(m.clientX - px, -r.left, innerWidth - r.right),
+						y0 + grenze(m.clientY - py, -r.top, innerHeight - r.bottom),
+					];
+					fenster.style.translate = `${ort[0]}px ${ort[1]}px`;
+				};
+				const ende = () => {
+					kopf.removeEventListener('pointermove', ziehen);
+					kopf.removeEventListener('pointerup', ende);
+					kopf.removeEventListener('pointercancel', ende);
+				};
+				kopf.addEventListener('pointermove', ziehen);
+				kopf.addEventListener('pointerup', ende);
+				kopf.addEventListener('pointercancel', ende);
+			});
+
+			// Bildschirmtastatur: Fenster darüber anzeigen, nicht dahinter
+			const sicht = window.visualViewport;
+			const anpassen = () => {
+				if (!sicht || sicht.scale > 1.05) return;
+				this.style.setProperty('--tastatur', `${Math.max(0, innerHeight - sicht.height - sicht.offsetTop)}px`);
+				this.style.setProperty('--sicht', `${sicht.height}px`);
+			};
+			sicht?.addEventListener('resize', anpassen);
+			sicht?.addEventListener('scroll', anpassen);
+			anpassen();
+
+			// War es auf der letzten Seite offen, bleibt es offen. Auf dem Handy wäre es im Weg.
+			try {
+				if (localStorage.getItem(SPEICHER) && matchMedia('(min-width: 50rem)').matches) auf();
+			} catch {
+				/* geht auch ohne Speicher */
+			}
+		}
+	}
+	customElements.define('tabellen-fenster', TabellenFenster);
+</script>
+
+<style>
+	tabellen-fenster {
+		--tastatur: 0px;
+		--sicht: 100vh;
+	}
+	.oeffnen,
+	.fenster {
+		position: fixed;
+		right: 1rem;
+		bottom: calc(1rem + var(--tastatur) + env(safe-area-inset-bottom, 0px));
+		z-index: 5;
+		margin: 0;
+	}
+	button {
+		margin: 0;
+		cursor: pointer;
+	}
+	.oeffnen {
+		min-height: 48px;
+		padding: 0 1.25rem;
+		border: 0;
+		border-radius: 24px;
+		background: var(--akzent);
+		color: white;
+		font: 600 1.05rem var(--schrift-titel);
+		box-shadow: 0 3px 12px rgb(0 0 0 / 0.35);
+	}
+	[offen] .oeffnen {
+		display: none;
+	}
+	.fenster {
+		display: flex;
+		flex-direction: column;
+		width: min(28rem, 100vw - 2rem);
+		height: min(26rem, var(--sicht) * 0.5);
+		overflow: hidden;
+		border: 2px solid var(--akzent);
+		border-radius: 10px;
+		background: var(--hintergrund);
+		box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+	}
+	.fenster[hidden] {
+		display: none;
+	}
+	.kopf {
+		display: flex;
+		flex: none;
+		justify-content: space-between;
+		align-items: center;
+		padding-inline-start: 1rem;
+		background: var(--akzent);
+		color: white;
+		font-family: var(--schrift-titel);
+		cursor: move;
+		touch-action: none;
+		user-select: none;
+	}
+	.zu {
+		width: 48px;
+		height: 44px;
+		border: 0;
+		background: none;
+		color: white;
+		font-size: 1.2rem;
+	}
+	.namen {
+		position: relative;
+		display: flex;
+		flex: none;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		padding: 0.5rem 0.75rem 0;
+	}
+	.namen :global(button) {
+		flex: none;
+		min-height: 36px;
+		margin: 0;
+		padding: 0 0.6rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 6px;
+		background: none;
+		color: var(--text);
+		font: 500 0.85rem var(--schrift-code);
+		cursor: pointer;
+	}
+	.namen :global(button[aria-pressed='true']) {
+		border-color: var(--akzent);
+		background: var(--akzent);
+		color: white;
+	}
+	.info,
+	.hilfe {
+		flex: none;
+		margin: 0;
+		padding: 0.35rem 0.75rem;
+		font-size: 0.85rem;
+	}
+	.daten {
+		flex: 1;
+		min-height: 0;
+		overflow: auto;
+		overscroll-behavior: contain;
+		border-block: 1px solid var(--sl-color-gray-5);
+	}
+	.daten :global(table) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+	}
+	.daten :global(:is(td, th)) {
+		padding: 0.25rem 0.75rem;
+		border-bottom: 1px solid var(--sl-color-gray-5);
+		text-align: start;
+		vertical-align: top;
+	}
+	.daten :global(th) {
+		position: sticky;
+		top: 0;
+		padding: 0;
+		background: var(--sl-color-gray-6);
+	}
+	.daten :global(th button) {
+		display: block;
+		min-height: 36px;
+		margin: 0;
+		padding: 0 0.75rem;
+		border: 0;
+		background: none;
+		color: var(--text);
+		font: 700 0.85rem var(--schrift-code);
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	.daten :global(th .weiter) {
+		min-height: 28px;
+		color: var(--sl-color-text-accent);
+		font-weight: 500;
+		text-decoration: underline;
+	}
+	button:focus-visible,
+	.daten:focus-visible,
+	.fenster :global(button:focus-visible) {
+		outline: 3px solid var(--text);
+		outline-offset: -3px;
+	}
+	/* Handy: über die ganze Breite am unteren Rand */
+	@media (max-width: 49.99rem) {
+		.fenster {
+			right: 0;
+			bottom: var(--tastatur);
+			width: 100%;
+			height: calc(var(--sicht) * 0.45);
+			border-inline: 0;
+			border-bottom: 0;
+			border-radius: 10px 10px 0 0;
+		}
+		.kopf {
+			cursor: default;
+		}
+		.namen {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+		}
+		.hilfe {
+			display: none;
+		}
+	}
+	/* Platz am Seitenende, damit nichts verdeckt bleibt */
+	:global(body:has(tabellen-fenster)) {
+		padding-bottom: 5rem;
+	}
+	:global(body:has(tabellen-fenster[offen])) {
+		padding-bottom: 50vh;
+	}
+</style>

@@ -1,0 +1,110 @@
+---
+// Zeigt, wie GROUP BY und HAVING arbeiten: Karten wandern in Gruppen.
+import '../styles/uebung.css';
+const JAHRE = [1986, 1977, 1991, 1986, 1991, 1986, 1977, 1986, 1991];
+const gruppen = [...new Set(JAHRE)].sort();
+---
+
+<gruppen-schau class="uebung not-content" data-stufe="0">
+	<div class="reihe" role="group" aria-label="Schritt">
+		<button type="button" class="knopf" aria-pressed="true">1. Einzelne CDs</button>
+		<button type="button" class="knopf" aria-pressed="false">2. GROUP BY ayear</button>
+		<button type="button" class="knopf" aria-pressed="false">3. HAVING COUNT(*) &gt; 2</button>
+	</div>
+	<div class="buehne">
+		{gruppen.map((jahr) => <div class="gruppe" data-jahr={jahr}><span class="summe" /></div>)}
+		<div class="haufen">{JAHRE.map((jahr) => <span class={`cd f${gruppen.indexOf(jahr)}`} data-jahr={jahr}>{jahr}</span>)}</div>
+	</div>
+	<p class="meldung" role="status"></p>
+</gruppen-schau>
+
+<script>
+	const TEXTE = [
+		'9 CDs, bunt gemischt.',
+		'Gleiches Jahr, gleiche Gruppe. Jede Gruppe wird eine Zeile im Ergebnis.',
+		'HAVING wirft ganze Gruppen raus: 1977 hat nur 2 CDs.',
+	];
+
+	class GruppenSchau extends HTMLElement {
+		connectedCallback() {
+			const knoepfe = [...this.querySelectorAll('button')];
+			const cds = [...this.querySelectorAll<HTMLElement>('.cd')];
+			const haufen = this.querySelector('.haufen')!;
+			const gruppen = [...this.querySelectorAll<HTMLElement>('.gruppe')];
+			const meldung = this.querySelector('.meldung')!;
+			const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+
+			const zeigen = (stufe: number) => {
+				const vorher = cds.map((cd) => cd.getBoundingClientRect());
+				this.dataset.stufe = String(stufe);
+				knoepfe.forEach((k, i) => k.setAttribute('aria-pressed', String(i === stufe)));
+				cds.forEach((cd) => {
+					if (stufe === 0) haufen.append(cd);
+					else gruppen.find((g) => g.dataset.jahr === cd.dataset.jahr)!.querySelector('.summe')!.before(cd);
+				});
+				gruppen.forEach((g) => {
+					const anzahl = g.querySelectorAll('.cd').length;
+					g.querySelector('.summe')!.textContent = `COUNT(*) = ${anzahl}`;
+					g.classList.toggle('raus', stufe === 2 && anzahl <= 2);
+				});
+				meldung.textContent = TEXTE[stufe];
+				if (ruhig.matches) return;
+				cds.forEach((cd, i) => {
+					const neu = cd.getBoundingClientRect();
+					const [dx, dy] = [vorher[i].left - neu.left, vorher[i].top - neu.top];
+					if (dx || dy)
+						cd.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 500, easing: 'ease-in-out' });
+				});
+			};
+			knoepfe.forEach((k, i) => k.addEventListener('click', () => zeigen(i)));
+			meldung.textContent = TEXTE[0];
+		}
+	}
+	customElements.define('gruppen-schau', GruppenSchau);
+</script>
+
+<style>
+	.uebung .buehne {
+		min-height: 11rem;
+		margin-top: 1rem;
+	}
+	.haufen,
+	.gruppe {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.uebung .gruppe {
+		margin-bottom: 0.5rem;
+		padding: 0.5rem;
+		border: 2px dashed var(--sl-color-gray-4);
+		border-radius: 8px;
+	}
+	[data-stufe='0'] .gruppe {
+		display: none;
+	}
+	.gruppe.raus {
+		opacity: 0.35;
+		text-decoration: line-through;
+	}
+	.cd {
+		padding: 0.35rem 0.6rem;
+		border-radius: 6px;
+		color: #17181c;
+		font: 600 0.95rem var(--schrift-code);
+	}
+	.f0 {
+		background: #ffd978;
+	}
+	.f1 {
+		background: #a8d0ff;
+	}
+	.f2 {
+		background: #b4e6b0;
+	}
+	.summe {
+		margin-inline-start: auto;
+		font: 600 0.9rem var(--schrift-code);
+	}
+</style>

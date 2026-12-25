@@ -1,0 +1,135 @@
+---
+title: "Prüfungsvorbereitung"
+description: "Alles zu Datenbanken und SQL üben."
+sidebar:
+  label: "8 · Prüfungsvorbereitung"
+  order: 9
+---
+
+import Sql from '../../../../components/Sql.astro';
+import Tabellen from '../../../../components/Tabellen.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+
+<Tabellen />
+
+Teil 1 prüft, ob du es verstanden hast. In Teil 2 schreibst du SQL. Achte genau auf Spaltennamen und Sortierung.
+
+## Teil 1: Verstehen
+
+<Frage mehrere>
+
+Welche Vorteile hat eine relationale Datenbank gegenüber einer Tabellenkalkulation?
+
+<Antwort richtig>Nichts steht doppelt da, weil die Daten auf verknüpfte Tabellen verteilt sind.</Antwort>
+<Antwort richtig>Sie prüft neue Daten mit Datentypen und Regeln.</Antwort>
+<Antwort feedback="Das geht mit einer Tabellenkalkulation oft sogar bequemer.">Man kann schneller ein Diagramm erstellen.</Antwort>
+<Antwort richtig>Viele Personen können gleichzeitig arbeiten, mit unterschiedlichen Rechten.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Primärschlüssel und Fremdschlüssel: Was ist der Unterschied?
+
+<Antwort feedback="Genau andersherum!">Der Fremdschlüssel macht einen Datensatz eindeutig, der Primärschlüssel verweist auf andere Tabellen.</Antwort>
+<Antwort richtig>Der Primärschlüssel macht einen Datensatz eindeutig. Der Fremdschlüssel verweist auf den Primärschlüssel einer anderen Tabelle.</Antwort>
+<Antwort feedback="Beide können Zahl oder Text sein. Meistens nimmt man Nummern.">Der Primärschlüssel ist eine Zahl, der Fremdschlüssel ein Text.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Ein Lehrer hat mehrere Klassen, eine Klasse hat mehrere Lehrer. Wie speicherst du das?
+
+<Antwort richtig>mit einer Zwischentabelle aus `lehrerid` und `klassenid`</Antwort>
+<Antwort feedback="Dann hätte jede Klasse nur einen Lehrer.">mit `lehrerid` in der Tabelle `klassen`</Antwort>
+<Antwort feedback="Das verletzt die 1. Normalform.">mit allen Klassen in einer Spalte, durch Komma getrennt</Antwort>
+
+</Frage>
+
+<Frage>
+
+`WHERE` oder `HAVING`?
+
+<Antwort feedback="Andersherum.">`HAVING` filtert Zeilen vor dem Gruppieren, `WHERE` Gruppen danach.</Antwort>
+<Antwort richtig>`WHERE` filtert Zeilen vor dem Gruppieren, `HAVING` Gruppen danach.</Antwort>
+<Antwort feedback="Beide können beides.">`WHERE` ist für Text, `HAVING` für Zahlen.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Tabelle `cds` (**cdid**, ayear, genreid, genre). Was stimmt hier nicht?
+
+<Antwort feedback="Jedes Feld hat nur einen Wert.">Sie verletzt die 1. Normalform.</Antwort>
+<Antwort richtig feedback="Genau: cdid → genreid → genre.">Sie verletzt die 3. Normalform.</Antwort>
+<Antwort feedback="Schau dir genre genau an: „rock“ steht bei jeder Rock-CD noch einmal.">Alles in Ordnung.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Du löschst die einzige CD einer Band, und damit verschwindet auch die Band. Wie heißt das?
+
+<Antwort feedback="Hier wird nichts geändert.">Änderungsanomalie</Antwort>
+<Antwort feedback="Hier wird nichts eingefügt.">Einfügeanomalie</Antwort>
+<Antwort richtig>Löschanomalie</Antwort>
+
+</Frage>
+
+<Frage>
+
+Ein `LEFT JOIN` von `bands` nach `konzerte` zeigt bei `ort` den Wert `NULL`. Was heißt das?
+
+<Antwort richtig>Die Band hat kein Konzert.</Antwort>
+<Antwort feedback="NULL heißt „kein Wert“.">Der Ort heißt NULL.</Antwort>
+<Antwort feedback="Bei einem Fehler gäbe es gar kein Ergebnis.">Die Abfrage ist falsch.</Antwort>
+
+</Frage>
+
+## Teil 2: SQL schreiben
+
+<Sql id="1" aufgabe="1" loesung="SELECT artist FROM artists ORDER BY artist LIMIT 5;">
+
+Zeige die Namen der **ersten 5 Interpreten** in alphabetischer Reihenfolge.
+
+</Sql>
+
+<Sql id="2" aufgabe="2" loesung="SELECT album FROM albums WHERE album LIKE '%love%' ORDER BY album;">
+
+Zeige alle Albumtitel (`album`), in denen **love** vorkommt, alphabetisch sortiert.
+
+</Sql>
+
+<Sql id="3" aufgabe="3" loesung="SELECT COUNT(*) AS anzahl_cds FROM cds JOIN genres ON cds.genreid = genres.genreid WHERE genres.genre = 'pop';">
+
+Wie viele CDs gehören zum Genre **pop**? Nenne das Ergebnis `anzahl_cds`.
+
+</Sql>
+
+<Sql id="4" aufgabe="4" loesung="SELECT ROUND(COUNT(*) * 1.0 / COUNT(DISTINCT cdid), 1) AS lieder_pro_cd FROM cdtracks;">
+
+Wie viele Lieder hat eine CD **im Durchschnitt**? Runde auf eine Nachkommastelle und nenne das Ergebnis `lieder_pro_cd`.
+
+</Sql>
+
+<Sql id="5" aufgabe="5" loesung="SELECT al.album, c.ayear FROM artists a JOIN artist2album aa ON a.artistid = aa.artistid JOIN albums al ON aa.albumid = al.albumid JOIN cds c ON c.artist2albumid = aa.artist2albumid WHERE a.artist = 'die ärzte' ORDER BY c.ayear, al.album;">
+
+Zeige alle CDs von **die ärzte** mit `album` und `ayear`. Sortiere nach dem Jahr, bei Gleichstand nach dem Titel.
+
+</Sql>
+
+<Sql id="6" aufgabe="6" loesung="SELECT a.artist, COUNT(*) AS anzahl_cds FROM artists a JOIN artist2album aa ON a.artistid = aa.artistid JOIN cds c ON c.artist2albumid = aa.artist2albumid GROUP BY a.artist HAVING COUNT(*) < 5 ORDER BY anzahl_cds, a.artist;">
+
+Wer hat **weniger als 5 CDs** in der Datenbank? Zeige `artist` und `anzahl_cds`. Sortiere nach der Anzahl, bei Gleichstand nach dem Namen.
+
+</Sql>
+
+<Sql id="7" aufgabe="7" loesung="SELECT al.album, COUNT(*) AS anzahl_lieder FROM artists a JOIN artist2album aa ON a.artistid = aa.artistid JOIN albums al ON aa.albumid = al.albumid JOIN cds c ON c.artist2albumid = aa.artist2albumid JOIN cdtracks t ON t.cdid = c.cdid WHERE a.artist = 'queen' GROUP BY c.cdid ORDER BY anzahl_lieder DESC, al.album LIMIT 3;" tipp="Gruppiere nach <code>cdid</code>. Zwei verschiedene CDs könnten denselben Titel haben.">
+
+Welche **3 Queen-CDs** haben die meisten Lieder? Zeige `album` und `anzahl_lieder`, die meisten zuerst, bei Gleichstand nach dem Titel.
+
+</Sql>
+
+**Zum Nachdenken:** Die ersten beiden Ergebnisse heißen fast gleich und haben gleich viele Lieder. Was vermutest du?

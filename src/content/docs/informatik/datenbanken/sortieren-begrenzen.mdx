@@ -1,0 +1,93 @@
+---
+title: "Sortieren und Begrenzen"
+description: "Ergebnisse ordnen mit ORDER BY, LIMIT und DISTINCT."
+sidebar:
+  label: "3 · Sortieren und Begrenzen"
+  order: 4
+---
+
+import Sql from '../../../../components/Sql.astro';
+import Tabellen from '../../../../components/Tabellen.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+
+<Tabellen />
+
+## Sortieren: ORDER BY
+
+<Sql id="demo-order" code="SELECT artist FROM artists ORDER BY artist;" />
+
+:::note[Merke: ORDER BY]
+- `ORDER BY spalte` sortiert **aufsteigend** (A → Z, klein → groß).
+- `ORDER BY spalte DESC` sortiert **absteigend**.
+- `ORDER BY ayear, cdid` sortiert erst nach Jahr, bei Gleichstand nach `cdid`.
+:::
+
+<Sql id="1" aufgabe="3.1" loesung="SELECT genre FROM genres ORDER BY genre DESC;">
+
+Zeige alle Musikrichtungen (nur `genre`), alphabetisch **rückwärts**.
+
+</Sql>
+
+<Sql id="2" aufgabe="3.2" loesung="SELECT cdid, ayear FROM cds WHERE ayear < 1970 ORDER BY ayear, cdid;" tipp="Erst <code>WHERE</code>, dann <code>ORDER BY</code>.">
+
+Zeige `cdid` und `ayear` aller CDs **vor 1970**. Die älteste zuerst, bei gleichem Jahr nach `cdid`.
+
+</Sql>
+
+## Nur die ersten Zeilen: LIMIT
+
+<Sql id="demo-limit" code="SELECT song FROM songs ORDER BY song LIMIT 10;" />
+
+`LIMIT` steht ganz am Ende. Zusammen mit `ORDER BY` beantwortet es Fragen wie „Was sind die 5 neuesten?“
+
+<Sql id="3" aufgabe="3.3" loesung="SELECT ayear FROM cds ORDER BY ayear LIMIT 5;">
+
+Zeige nur das Jahr (`ayear`) der **5 ältesten** CDs.
+
+</Sql>
+
+## Doppelte weg: DISTINCT
+
+Mit `DISTINCT` erscheint jeder Wert nur einmal. Lösche das Wort und vergleiche die Zeilenzahl:
+
+<Sql id="demo-distinct" code="SELECT DISTINCT ayear FROM cds;" />
+
+<Sql id="4" aufgabe="3.4" loesung="SELECT DISTINCT ayear FROM cds ORDER BY ayear;">
+
+Zeige alle Jahre, in denen CDs erschienen sind: jedes nur **einmal**, aufsteigend sortiert.
+
+</Sql>
+
+:::note[Merke: die Reihenfolge ist fest]
+```sql
+SELECT DISTINCT spalten
+FROM tabelle
+WHERE bedingung
+ORDER BY spalte DESC
+LIMIT anzahl;
+```
+Was du nicht brauchst, lässt du weg.
+:::
+
+## Teste dich
+
+<Frage>
+
+Welche Abfrage zeigt die **3 neuesten** CDs?
+
+<Antwort feedback="Ohne DESC kommen die ältesten zuerst.">`SELECT * FROM cds ORDER BY ayear LIMIT 3;`</Antwort>
+<Antwort richtig>`SELECT * FROM cds ORDER BY ayear DESC LIMIT 3;`</Antwort>
+<Antwort feedback="LIMIT muss ganz am Ende stehen.">`SELECT * FROM cds LIMIT 3 ORDER BY ayear DESC;`</Antwort>
+
+</Frage>
+
+<Frage>
+
+Was macht `ORDER BY ayear DESC, cdid`?
+
+<Antwort richtig>Jahr absteigend, bei gleichem Jahr `cdid` aufsteigend</Antwort>
+<Antwort feedback="DESC gehört nur zu ayear.">beides absteigend</Antwort>
+<Antwort feedback="Die erste Spalte entscheidet zuerst.">erst nach `cdid`, dann nach Jahr</Antwort>
+
+</Frage>

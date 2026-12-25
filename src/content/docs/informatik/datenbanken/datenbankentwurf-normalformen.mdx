@@ -1,0 +1,190 @@
+---
+title: "Datenbankentwurf und Normalformen"
+description: "Anomalien, Beziehungstypen, Normalformen und Regeln für saubere Daten."
+sidebar:
+  label: "7 · Entwurf und Normalformen"
+  order: 8
+---
+
+import Sql from '../../../../components/Sql.astro';
+import Tabellen from '../../../../components/Tabellen.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import Schreibfeld from '../../../../components/Schreibfeld.astro';
+
+<Tabellen />
+
+export const cdRegeln = `CREATE TABLE genres (genreid INTEGER PRIMARY KEY, genre TEXT NOT NULL UNIQUE);
+INSERT INTO genres VALUES (5, 'jazz'), (8, 'rock');
+CREATE TABLE cds (cdid INTEGER PRIMARY KEY, album TEXT NOT NULL, ayear INTEGER CHECK (ayear BETWEEN 1982 AND 2030), genreid INTEGER NOT NULL REFERENCES genres(genreid));
+INSERT INTO cds VALUES (1, 'innuendo', 1991, 8);`;
+
+Warum hat unsere Datenbank sieben Tabellen und nicht eine große?
+
+## Was schiefgeht: Anomalien
+
+| cdid | interpret | album | jahr | track | lied |
+| --- | --- | --- | --- | --- | --- |
+| 19085 | queen | news of the world | 1977 | 1 | we will rock you |
+| 19085 | queen | news of the world | 1977 | 2 | we are the champions |
+| 28324 | queen | sheer heart attack | 1974 | 1 | brighton rock |
+
+:::note[Merke: Anomalien]
+Doppelte Daten (**Redundanz**) führen zu Fehlern:
+
+- **Änderungsanomalie:** Das Jahr war falsch. Du musst es in **jeder** Zeile ändern.
+- **Einfügeanomalie:** Eine Band ohne CD kannst du gar nicht eintragen.
+- **Löschanomalie:** Du löschst die einzige CD einer Band, und die Band ist mit weg.
+:::
+
+Die Lösung: Daten auf mehrere Tabellen verteilen. Das heißt **Normalisierung**.
+
+## Beziehungen
+
+Frag immer in **beide** Richtungen: „Wie viele … hat ein …?“
+
+| Typ | Beispiel | So setzt du es um |
+| --- | --- | --- |
+| **1:n** | Ein Genre hat viele CDs, eine CD hat ein Genre. | Fremdschlüssel auf der „viele“-Seite: `genreid` in `cds` |
+| **n:m** | Eine CD hat viele Lieder, ein Lied ist auf vielen CDs. | Zwischentabelle mit zwei Fremdschlüsseln: `cdtracks` |
+| **1:1** | Eine Person hat einen Ausweis, ein Ausweis gehört einer Person. | Fremdschlüssel, der eindeutig ist (`UNIQUE`) |
+
+<Frage>
+
+**Schüler und AGs:** Ein Schüler kann in mehreren AGs sein, eine AG hat mehrere Schüler.
+
+<Antwort feedback="Beide Seiten können „viele“ haben.">1:n</Antwort>
+<Antwort richtig feedback="Genau. Also braucht man eine Zwischentabelle.">n:m</Antwort>
+<Antwort feedback="Ein Schüler kann in mehreren AGs sein.">1:1</Antwort>
+
+</Frage>
+
+<Frage>
+
+**Klasse und Schüler:** Wohin kommt der Fremdschlüssel?
+
+<Antwort feedback="In ein Feld passen nicht viele Schüler.">`schuelerid` in die Tabelle `klassen`</Antwort>
+<Antwort richtig feedback="Richtig: 1:n, auf die „viele“-Seite.">`klassenid` in die Tabelle `schueler`</Antwort>
+<Antwort feedback="Die braucht man nur bei n:m.">in eine Zwischentabelle</Antwort>
+
+</Frage>
+
+## Die drei Normalformen
+
+:::tip[Eselsbrücke]
+Jede Spalte sagt etwas über **den Schlüssel** (1.), **den ganzen Schlüssel** (2.) und **nichts als den Schlüssel** (3.).
+:::
+
+### 1. Normalform: ein Feld, ein Wert
+
+| cdid | lieder |
+| --- | --- |
+| 19085 | we will rock you, we are the champions, … |
+
+✗ Viele Lieder in einem Feld. **Besser:** eine Zeile pro Lied.
+
+### 2. Normalform: abhängig vom ganzen Schlüssel
+
+| **cdid** | **track** | songid | ayear |
+| --- | --- | --- | --- |
+| 19085 | 1 | 501 | 1977 |
+| 19085 | 2 | 502 | 1977 |
+
+Der Schlüssel besteht hier aus `cdid` **und** `track`.
+
+✗ Das Jahr hängt nur von der `cdid` ab. **Besser:** `ayear` in die Tabelle `cds`.
+
+### 3. Normalform: keine Umwege
+
+| **cdid** | ayear | genreid | genre |
+| --- | --- | --- | --- |
+| 19085 | 1977 | 8 | rock |
+| 28324 | 1974 | 8 | rock |
+
+✗ Der Name hängt an der `genreid`, nicht an der CD: `cdid` → `genreid` → `genre`. **Besser:** eigene Tabelle `genres`.
+
+<Frage>
+
+In der Spalte `titel` steht „Tschick; Faust; Der Vorleser“. Welche Normalform ist verletzt?
+
+<Antwort richtig feedback="Genau, mehrere Werte in einem Feld.">1. Normalform</Antwort>
+<Antwort feedback="Es scheitert schon früher.">2. Normalform</Antwort>
+<Antwort feedback="Es scheitert schon früher.">3. Normalform</Antwort>
+
+</Frage>
+
+<Frage>
+
+Tabelle `schueler` (**schuelerid**, name, plz, ort). Der Ort hängt von der PLZ ab. Welche Normalform ist verletzt?
+
+<Antwort feedback="Jedes Feld hat genau einen Wert.">1. Normalform</Antwort>
+<Antwort feedback="Der Schlüssel hat nur eine Spalte, da kann das nicht passieren.">2. Normalform</Antwort>
+<Antwort richtig feedback="Richtig: schuelerid → plz → ort ist ein Umweg.">3. Normalform</Antwort>
+
+</Frage>
+
+## Regeln gegen falsche Daten
+
+Beim Anlegen einer Tabelle legt man Regeln fest (**Constraints**):
+
+```sql
+CREATE TABLE cds (
+  cdid    INTEGER PRIMARY KEY,
+  album   TEXT NOT NULL,
+  ayear   INTEGER CHECK (ayear BETWEEN 1982 AND 2030),
+  genreid INTEGER NOT NULL REFERENCES genres(genreid)
+);
+```
+
+| Regel | verhindert |
+| --- | --- |
+| `PRIMARY KEY` | zwei CDs mit derselben Nummer |
+| `NOT NULL` | leere Felder |
+| `UNIQUE` | doppelte Werte |
+| `CHECK` | unmögliche Werte |
+| `REFERENCES` | Verweise ins Leere |
+
+**Versuch, die Datenbank auszutricksen!** Führ es aus, lies die Meldung und repariere die CD. Es gibt nur die Genres 5 (jazz) und 8 (rock).
+
+<Sql id="regeln" aufbau={cdRegeln} code={`INSERT INTO cds VALUES (1, 'mein album', 1900, 99);
+
+SELECT * FROM cds;`} />
+
+<details>
+<summary>Darauf achten Profis außerdem</summary>
+
+- **Datenschutz:** nur speichern, was man wirklich braucht, und rechtzeitig löschen
+- **Zugriffsrechte:** Jeder sieht nur, was er braucht.
+- **Eingaben prüfen:** Sonst kann jemand über ein Formular eigenes SQL einschleusen (SQL-Injection).
+- **Backups:** Ohne Kopie genügt ein kaputtes Laufwerk, und alles ist weg.
+
+</details>
+
+## Dein Entwurf: das Notenarchiv
+
+Ein Musikverein will sein Notenarchiv verwalten:
+
+- **Stücke** haben einen Titel, einen Komponisten und einen Verlag.
+- **Mitglieder** haben einen Namen und ein Instrument.
+- Mitglieder **leihen** Stücke aus, mit Ausleih- und Rückgabedatum.
+
+Welche Tabellen brauchst du? Notiere die Spalten, markiere Primär- und Fremdschlüssel und bestimme die Beziehungen.
+
+<Schreibfeld id="notenarchiv" hoehe={420} muster="karo" />
+
+<details>
+<summary>Lösungsvorschlag</summary>
+
+| Tabelle | Spalten |
+| --- | --- |
+| `komponisten` | **komponistid**, name |
+| `verlage` | **verlagid**, name |
+| `stuecke` | **stueckid**, titel, *komponistid*, *verlagid* |
+| `mitglieder` | **mitgliedid**, name, instrument |
+| `ausleihen` | **ausleiheid**, *stueckid*, *mitgliedid*, ausgeliehen, zurueck |
+
+- Komponist und Stück, Verlag und Stück: **1:n**
+- Mitglied und Stück: **n:m**, darum die Zwischentabelle `ausleihen`. Das Datum gehört zur Ausleihe, also steht es dort.
+- Spielt jemand mehrere Instrumente? Dann braucht es dafür noch eine Tabelle und eine Zwischentabelle.
+
+</details>

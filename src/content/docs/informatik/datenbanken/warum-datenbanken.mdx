@@ -1,0 +1,87 @@
+---
+title: "Warum Datenbanken?"
+description: "Was eine Datenbank besser kann als eine Tabelle in Excel."
+sidebar:
+  label: "0 · Warum Datenbanken?"
+  order: 1
+---
+
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+
+Du verwaltest die Ausleihe der Schul-Mediathek und fängst mit einer Excel-Liste an:
+
+| Name | E-Mail | Titel |
+| --- | --- | --- |
+| Lena Maier | lena@schule | Der Vorleser |
+| Lena Maier | lena@schule | Tschick |
+| Lena Mayer | lena@schule | Faust |
+
+## Finde die Probleme
+
+<Frage mehrere>
+
+Was geht hier leicht schief?
+
+<Antwort richtig feedback="Ja. Vergisst du eine Zeile, hat Lena plötzlich zwei Adressen.">Lena bekommt eine neue E-Mail-Adresse.</Antwort>
+<Antwort richtig feedback="Ja. In der dritten Zeile steht „Mayer“. Excel weiß nicht, ob das dieselbe Person ist.">Jemand vertippt sich beim Namen.</Antwort>
+<Antwort richtig feedback="Ja. Wer die Datei öffnen kann, sieht alles.">Jede Person soll nur ihre eigenen Ausleihen sehen.</Antwort>
+<Antwort feedback="Das kann Excel gut, oft sogar bequemer als eine Datenbank.">Du willst schnell ein Diagramm zeichnen.</Antwort>
+
+</Frage>
+
+## Was eine Datenbank besser kann
+
+Eine **relationale Datenbank** verteilt die Daten auf mehrere Tabellen und verbindet sie. Lena steht dann genau **einmal** drin.
+
+| Vorteil | Das heißt |
+| --- | --- |
+| **Ordnung** | Nichts steht doppelt da. |
+| **Tempo** | Auch Millionen Zeilen sind blitzschnell durchsucht. |
+| **Zugriffsschutz** | Für jede Person ist festgelegt, was sie sehen und ändern darf. |
+| **Datenintegrität** | Die Datenbank prüft, was eingetragen wird. „Zwölf“ statt 12? Abgelehnt. |
+
+Außerdem können viele Menschen **gleichzeitig** daran arbeiten. Du benutzt jeden Tag Datenbanken: bei Playlists, Chats, im Onlineshop und im Fahrplan.
+
+## SQL: die Sprache der Datenbanken
+
+Mit einer Datenbank sprichst du in **SQL**. Fast alle Systeme verstehen es, so wie man Noten überall auf der Welt lesen kann.
+
+:::note[Merke: die vier Grundbefehle]
+- `SELECT`: Daten **abfragen** (darum geht es hier)
+- `INSERT`: Daten **einfügen**
+- `UPDATE`: Daten **ändern**
+- `DELETE`: Daten **löschen**
+:::
+
+<details>
+<summary>Welche Datenbanksysteme gibt es?</summary>
+
+- **SQLite**: winzig, steckt in fast jedem Smartphone und auch in dieser Seite
+- **PostgreSQL**: kostenlos und mächtig, beliebt in Wissenschaft und Firmen
+- **MySQL / MariaDB**: sehr verbreitet bei Websites
+- **Microsoft SQL Server, Oracle**: große Unternehmen und Behörden
+
+</details>
+
+## Teste dich
+
+<Frage>
+
+Einmal „Lena Maier“, einmal „Lena Mayer“: Wie verhindert eine Datenbank das?
+
+<Antwort feedback="Bei Namen hilft das nicht weiter.">Sie hat eine Rechtschreibprüfung.</Antwort>
+<Antwort richtig feedback="Genau: In der Ausleihe steht nur noch Lenas Nummer.">Der Name steht nur einmal in einer eigenen Tabelle. Die Ausleihen verweisen mit einer Nummer darauf.</Antwort>
+<Antwort feedback="Dass der Name mehrfach dasteht, ist ja gerade das Problem.">Sie speichert jeden Namen zur Sicherheit doppelt.</Antwort>
+
+</Frage>
+
+<Frage>
+
+Mit welchem Befehl **liest** man Daten?
+
+<Antwort feedback="Damit fügt man neue Daten ein.">`INSERT`</Antwort>
+<Antwort richtig>`SELECT`</Antwort>
+<Antwort feedback="Damit ändert man vorhandene Daten.">`UPDATE`</Antwort>
+
+</Frage>

@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { FAECHER } from './src/kapitel.ts';
 
 // https://astro.build/config
 export default defineConfig({
@@ -15,26 +16,14 @@ export default defineConfig({
 				Header: './src/components/Kopfzeile.astro',
 				Footer: './src/components/Fusszeile.astro',
 			},
-			// Neue Dateien in einem Ordner mit "autogenerate" erscheinen automatisch in der Seitenleiste
-			sidebar: [
-				{
-					label: 'Informatik',
-					items: [
-						{
-							label: '🐹 Programmieren mit dem Hamster',
-							items: [{ autogenerate: { directory: 'informatik/hamster' } }],
-						},
-						{ label: '🗄️ Datenbanken', items: [{ autogenerate: { directory: 'informatik/datenbanken' } }] },
-					],
-				},
-				{
-					label: 'Musik',
-					items: [
-						{ label: '📖 Musiktheorie', items: [{ autogenerate: { directory: 'musik/musiktheorie' } }] },
-						{ label: '🎸 GarageBand', items: [{ autogenerate: { directory: 'musik/garageband' } }] },
-					],
-				},
-			],
+			// Fächer und Kapitel stehen in src/kapitel.ts. Neue Seiten in einem Kapitelordner erscheinen automatisch.
+			sidebar: Object.entries(FAECHER).map(([fach, { name, kapitel }]) => ({
+				label: name,
+				items: kapitel.map(({ ordner, symbol, titel }) => ({
+					label: `${symbol} ${titel}`,
+					items: [{ autogenerate: { directory: `${fach}/${ordner}` } }],
+				})),
+			})),
 		}),
 	],
 });

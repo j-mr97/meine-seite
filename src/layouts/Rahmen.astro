@@ -1,0 +1,66 @@
+---
+// Rahmen für Startseite und Kapitelauswahl, unabhängig vom Starlight-Layout.
+import '../styles/theme.css';
+import Rechtliches from '../components/Rechtliches.astro';
+
+interface Props {
+	titel: string;
+	beschreibung: string;
+	/** Färbt die Seite in der Farbe des Fachs */
+	fach?: string;
+}
+const { titel, beschreibung, fach } = Astro.props;
+---
+
+<!doctype html>
+<html lang="de" data-theme="light">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{titel}</title>
+		<meta name="description" content={beschreibung} />
+		{fach && <meta name="fach" content={fach} />}
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<script is:inline>
+			// Übernimmt die Hell/Dunkel-Wahl von den Unterrichtsseiten.
+			{
+				let wahl = null;
+				try {
+					wahl = localStorage.getItem('starlight-theme');
+				} catch {}
+				const dunkel = matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.dataset.theme = wahl || (dunkel ? 'dark' : 'light');
+			}
+		</script>
+	</head>
+	<body>
+		<slot />
+		<footer><Rechtliches /></footer>
+	</body>
+</html>
+
+<style is:global>
+	* {
+		box-sizing: border-box;
+	}
+	html {
+		color-scheme: light;
+		-webkit-text-size-adjust: 100%;
+	}
+	html[data-theme='dark'] {
+		color-scheme: dark;
+	}
+	body {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+		min-height: 100svh;
+		margin: 0;
+		background: var(--hintergrund);
+		color: var(--text);
+		font-family: var(--schrift-text);
+	}
+	footer {
+		padding: 0 clamp(1.25rem, 4vw, 3rem);
+	}
+</style>

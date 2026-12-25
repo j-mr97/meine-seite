@@ -1,21 +1,14 @@
 ---
-// Große Kachel auf der Startseite. Führt zur ersten Seite des Fachs.
-import { getCollection } from 'astro:content';
-
+// Große Kachel auf der Startseite. Führt zur Kapitelauswahl des Fachs.
 interface Props {
 	fach: 'musik' | 'informatik';
 	titel: string;
 	text: string;
 }
 const { fach, titel, text } = Astro.props;
-
-const seiten = await getCollection('docs', ({ id }) => id.startsWith(`${fach}/`));
-const rang = (s: (typeof seiten)[number]) => s.data.sidebar.order ?? Infinity;
-seiten.sort((a, b) => (rang(a) === rang(b) ? a.id.localeCompare(b.id) : rang(a) - rang(b)));
-if (!seiten[0]) throw new Error(`Im Ordner src/content/docs/${fach} liegt noch keine Seite.`);
 ---
 
-<a class:list={['kachel', fach]} href={`/${seiten[0].id}/`}>
+<a class:list={['kachel', fach]} href={`/${fach}/`}>
 	<slot />
 	<h2>{titel}</h2>
 	<p>{text}</p>

@@ -1,0 +1,432 @@
+---
+// Orchesterbühne: Gruppen an- und ausschalten, Spielweise wählen, vorne dirigieren.
+import '../styles/uebung.css';
+import { ANFANGS_AN, ORCHESTER, SPIELWEISEN } from '../musik/besetzung';
+import Orchesterbild from './Orchesterbild.astro';
+---
+
+<orchester-buehne class="uebung not-content">
+	<div class="reihe">
+		<button type="button" class="knopf haupt start">▶ Abspielen</button>
+		<button type="button" class="knopf tutti">Tutti (alle)</button>
+		<button type="button" class="knopf zurueck">Zurücksetzen</button>
+	</div>
+	<div class="buehne">
+		{
+			ORCHESTER.map(({ id, name, spielweisen }) => (
+				<div class="gruppe" data-gruppe={id}>
+					<button type="button" class="spieler" aria-pressed={String(ANFANGS_AN.includes(id))}>
+						<Orchesterbild id={id} />
+						<span>{name}</span>
+					</button>
+					<button type="button" class="spielweise" data-wahl={spielweisen.join(' ')} data-spielweise={spielweisen[0]}>
+						<span class="sr-only">Spielweise {name}: </span>
+						<span class="wert">{SPIELWEISEN[spielweisen[0]]}</span>
+					</button>
+				</div>
+			))
+		}
+	</div>
+	<div class="pult">
+		<div class="vorgabe">
+			<label for="orchester-tempo">Tempo</label>
+			<input id="orchester-tempo" type="range" min="50" max="200" step="2" value="112" autocomplete="off" />
+			<output for="orchester-tempo"></output>
+		</div>
+		<svg class="dirigent" viewBox="0 0 180 150" aria-hidden="true" focusable="false">
+			<path d="M42 136h96l8 14H34z" fill="#8a5a33"></path>
+			<path d="M42 136h96v4H42z" fill="#b98350"></path>
+			<path d="M76 100h11v37H74zM93 100h11l2 37H93z" fill="#14161d"></path>
+			<path d="M66 62q24-14 48 0l-5 44 3 22-20-20h-4l-20 20 3-22z" fill="#262a38"></path>
+			<path d="M90 62v46" stroke="#14161d" stroke-width="1.5"></path>
+			<path class="arm links" fill="none" stroke="#262a38" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path>
+			<path class="arm rechts" fill="none" stroke="#262a38" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path>
+			<path class="stab" stroke="#fff" stroke-width="5" stroke-linecap="round"></path>
+			<path class="stab" stroke="#6e4522" stroke-width="2.5" stroke-linecap="round"></path>
+			<circle class="hand links" r="6" fill="#f1c9a5"></circle>
+			<circle class="hand rechts" r="6" fill="#f1c9a5"></circle>
+			<path d="M84 50h12v10H84z" fill="#e0b48f"></path>
+			<circle cx="90" cy="38" r="17" fill="#8b8f98"></circle>
+			<path d="M73 38q-3 14 7 17h20q10-3 7-17z" fill="#a9adb6"></path>
+		</svg>
+		<div class="vorgabe">
+			<label for="orchester-dynamik">Lautstärke</label>
+			<input id="orchester-dynamik" type="range" min="0" max="5" value="3" autocomplete="off" />
+			<output for="orchester-dynamik"></output>
+		</div>
+	</div>
+	<p class="rollen"></p>
+	<p class="hinweis" role="status"></p>
+</orchester-buehne>
+
+<script>
+	import { ABLAUF, ANFANGS_AN, GESAMT, ORCHESTER, SPIELWEISEN, type Rolle, type Spielweise } from '../musik/besetzung';
+	import { anschluss, jetzt, neueWiedergabe, stille, wiedergabeNummer } from '../musik/klang';
+	import { buehne, lade, spiele, type Instrument } from '../musik/orchester';
+
+	// Name, Lautstärke, größte Helligkeit in Hertz
+	const DYNAMIK = [
+		['pp, sehr leise', 0.14, 2200], ['p, leise', 0.27, 3200], ['mp, mittelleise', 0.46, 5500],
+		['mf, mittellaut', 0.72, 6500], ['f, laut', 1, 11000], ['ff, sehr laut', 1.4, 20000],
+	] as const;
+	const ROLLEN: Rolle[] = ['Melodie', 'Begleitung', 'Bass', 'Rhythmus'];
+	// Schlagfigur im Viervierteltakt: unten, links, rechts, oben
+	const FIGUR = [[0, 20], [-24, 8], [24, 6], [0, -24]];
+
+	class OrchesterBuehne extends HTMLElement {
+		connectedCallback() {
+			const finde = <T extends Element = HTMLElement>(a: string) => this.querySelector<T>(a)!;
+			const start = finde('.start');
+			const hinweis = finde('.hinweis');
+			const [tempo, dynamik] = this.querySelectorAll('input');
+			const wenigBewegung = matchMedia('(prefers-reduced-motion: reduce)');
+
+			const gruppen = new Map(
+				ORCHESTER.map((g) => {
+					const feld = finde(`[data-gruppe=${g.id}]`);
+					return [g.id, {
+						...g,
+						feld,
+						knopf: feld.querySelector<HTMLElement>('.spieler')!,
+						weise: feld.querySelector<HTMLElement>('.spielweise')!,
+						instrument: undefined as Instrument | undefined,
+						platz: undefined as GainNode | undefined,
+					}];
+				})
+			);
+			type Platz = NonNullable<ReturnType<typeof gruppen.get>>;
+			const istAn = (g: Platz) => g.knopf.ariaPressed === 'true';
+
+			let takt = 0;
+			let laedt = false;
+			let bild = 0;
+			let saal: ReturnType<typeof buehne> | undefined;
+			// Wann welcher Schlag erklingt, für die Bewegung
+			let zeiten: { zeit: number; schlag: number; dauer: number }[] = [];
+
+			const anzeigen = () => {
+				const texte = [`${tempo.value} bpm`, DYNAMIK[Number(dynamik.value)][0]];
+				[tempo, dynamik].forEach((r, i) => {
+					(r.nextElementSibling as HTMLOutputElement).value = texte[i];
+					r.ariaValueText = texte[i];
+				});
+				const [, laut, hoehen] = DYNAMIK[Number(dynamik.value)];
+				saal?.einstellen(laut, hoehen);
+
+				const an = [...gruppen.values()].filter(istAn);
+				finde('.rollen').replaceChildren(
+					...ROLLEN.flatMap((rolle) => {
+						const namen = an.filter((g) => g.rolle === rolle).map((g) => g.name).join(', ');
+						if (!namen && rolle !== 'Melodie') return [];
+						const zeile = document.createElement('span');
+						const titel = document.createElement('strong');
+						titel.textContent = `${rolle}: `;
+						zeile.append(titel, namen || 'niemand');
+						return zeile;
+					})
+				);
+			};
+
+			/** Zeichnet den Dirigenten. schlag = Stelle im Stück, ausschlag = 0 bis 1 */
+			const dirigieren = (schlag: number, ausschlag: number) => {
+				const von = FIGUR[Math.floor(schlag) % 4];
+				const nach = FIGUR[(Math.floor(schlag) + 1) % 4];
+				const teil = schlag % 1;
+				// Zum Schlag hin schneller, dazwischen ein Bogen nach oben
+				const weg = teil ** 1.7;
+				const x = (von[0] + (nach[0] - von[0]) * weg) * ausschlag;
+				const y = (von[1] + (nach[1] - von[1]) * weg - 16 * Math.sin(Math.PI * teil)) * ausschlag;
+				for (const [seite, richtung, anteil] of [['rechts', 1, 1], ['links', -1, 0.55]] as const) {
+					const schulter = [90 + richtung * 21, 67];
+					const hand = [90 + richtung * (50 + x * anteil), 54 + y * anteil];
+					const ellbogen = [(schulter[0] + hand[0]) / 2 + richtung * 9, Math.max(schulter[1], hand[1]) + 15];
+					finde(`.arm.${seite}`).setAttribute('d', `M${schulter}L${ellbogen}L${hand}`);
+					const kreis = finde(`.hand.${seite}`);
+					kreis.setAttribute('cx', String(hand[0]));
+					kreis.setAttribute('cy', String(hand[1]));
+					if (seite === 'rechts')
+						this.querySelectorAll('.stab').forEach((s) =>
+							s.setAttribute('d', `M${hand}L${hand[0] - 4 + x * 0.25} ${hand[1] - 34 + y * 0.25}`)
+						);
+				}
+			};
+			const bewegen = () => {
+				bild = requestAnimationFrame(bewegen);
+				if (!zeiten.length || wenigBewegung.matches) return;
+				const zeit = jetzt() - (anschluss().audio.outputLatency || 0);
+				while (zeiten.length > 1 && zeiten[1].zeit <= zeit) zeiten.shift();
+				const [{ zeit: von, schlag, dauer }] = zeiten;
+				const stelle = schlag + Math.max(0, zeit - von) / dauer;
+				// Je lauter, desto größer die Bewegung
+				dirigieren(stelle, 0.35 + Number(dynamik.value) * 0.15);
+				this.style.setProperty('--puls', Math.exp(-5 * (stelle % 1)).toFixed(3));
+			};
+
+			const beenden = () => {
+				clearInterval(takt);
+				cancelAnimationFrame(bild);
+				takt = 0;
+				laedt = false;
+				saal = undefined;
+				zeiten = [];
+				gruppen.forEach((g) => (g.platz = undefined));
+				this.classList.remove('spielt');
+				this.style.removeProperty('--puls');
+				dirigieren(0, 0);
+				start.textContent = '▶ Abspielen';
+			};
+
+			/** Lädt die Aufnahmen einer Gruppe. Sie spielt mit, sobald sie da sind. */
+			const holen = async (g: Platz) => {
+				if (g.instrument) return;
+				g.feld.classList.add('laedt');
+				try {
+					g.instrument = await lade(g.id);
+				} catch {
+					hinweis.textContent = `${g.name}: Die Aufnahmen konnten nicht geladen werden. Schalte die Gruppe aus und wieder ein.`;
+				} finally {
+					g.feld.classList.remove('laedt');
+				}
+			};
+			const schalten = (g: Platz, an: boolean) => {
+				g.knopf.ariaPressed = String(an);
+				if (takt || laedt) {
+					g.platz?.gain.setTargetAtTime(an ? 1 : 0, jetzt(), 0.05);
+					if (an) void holen(g);
+				}
+			};
+			const weiseSetzen = (g: Platz, wert: Spielweise) => {
+				g.weise.dataset.spielweise = wert;
+				g.weise.querySelector('.wert')!.textContent = SPIELWEISEN[wert];
+			};
+
+			const spieleSchritt = ({ noten }: (typeof ABLAUF)[number], zeit: number) => {
+				const schlag = 60 / Number(tempo.value);
+				for (const [id, note] of noten) {
+					const g = gruppen.get(id)!;
+					if (!istAn(g) || !g.instrument) continue;
+					g.platz ??= saal!.platz(g.seite, true);
+					spiele(g.instrument, g.platz, note.midi, {
+						// Menschen spielen nie ganz genau
+						start: zeit + Math.random() * 0.014,
+						dauer: note.laenge * schlag,
+						laut: note.laut * g.pegel,
+						kraeftig: Number(dynamik.value) >= 3,
+						spielweise: g.weise.dataset.spielweise as Spielweise,
+					});
+				}
+			};
+
+			const abspielen = async () => {
+				hinweis.textContent = '';
+				if (takt || laedt) {
+					beenden();
+					stille();
+					return;
+				}
+				neueWiedergabe();
+				const meine = wiedergabeNummer();
+				laedt = true;
+				start.textContent = '■ Stopp';
+				await Promise.all([...gruppen.values()].filter(istAn).map(holen));
+				// Inzwischen gestoppt, oder eine andere Übung spielt
+				if (wiedergabeNummer() !== meine) {
+					if (laedt && !takt) beenden();
+					return;
+				}
+				laedt = false;
+				saal = buehne();
+				anzeigen();
+				let i = 0;
+				let naechster = jetzt() + 0.2;
+				// Töne erst kurz vorher einplanen, damit alles schnell wirkt
+				const planen = () => {
+					if (wiedergabeNummer() !== meine) return beenden();
+					// Die Seite lag im Hintergrund
+					if (naechster < jetzt() - 0.3) naechster = jetzt() + 0.2;
+					while (naechster < jetzt() + 0.22) {
+						const dauer = 60 / Number(tempo.value);
+						spieleSchritt(ABLAUF[i], naechster);
+						zeiten.push({ zeit: naechster, schlag: ABLAUF[i].schlag, dauer });
+						const danach = i + 1 < ABLAUF.length ? ABLAUF[i + 1].schlag : GESAMT;
+						naechster += (danach - ABLAUF[i].schlag) * dauer;
+						i = (i + 1) % ABLAUF.length;
+					}
+				};
+				takt = window.setInterval(planen, 40);
+				planen();
+				this.classList.add('spielt');
+				bewegen();
+			};
+
+			start.addEventListener('click', abspielen);
+			finde('.dirigent').addEventListener('click', abspielen);
+			gruppen.forEach((g) => {
+				g.knopf.addEventListener('click', () => {
+					hinweis.textContent = '';
+					schalten(g, !istAn(g));
+					anzeigen();
+				});
+				g.weise.addEventListener('click', () => {
+					const i = g.spielweisen.indexOf(g.weise.dataset.spielweise as Spielweise);
+					weiseSetzen(g, g.spielweisen[(i + 1) % g.spielweisen.length]);
+				});
+			});
+			finde('.tutti').addEventListener('click', () => {
+				gruppen.forEach((g) => schalten(g, true));
+				anzeigen();
+			});
+			finde('.zurueck').addEventListener('click', () => {
+				hinweis.textContent = '';
+				[tempo, dynamik].forEach((r) => (r.value = r.defaultValue));
+				gruppen.forEach((g) => {
+					weiseSetzen(g, g.spielweisen[0]);
+					schalten(g, ANFANGS_AN.includes(g.id));
+				});
+				anzeigen();
+			});
+			this.addEventListener('input', anzeigen);
+			dirigieren(0, 0);
+			anzeigen();
+		}
+	}
+	customElements.define('orchester-buehne', OrchesterBuehne);
+</script>
+
+<style>
+	/* Die Bühne ist aus hellem Holz, auch im dunklen Modus */
+	.buehne {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.75rem 0.25rem;
+		margin-top: 1rem !important;
+		padding: 1rem 0.5rem 1.75rem;
+		border-radius: 5rem 5rem 8px 8px;
+		background:
+			radial-gradient(ellipse 62% 36% at 50% 104%, #f6e3c3 99%, transparent),
+			radial-gradient(ellipse 82% 70% at 50% 104%, #ecd2a8 99%, transparent),
+			#dfbf8f;
+	}
+	/* Im Halbkreis: außen sitzt man weiter vorne */
+	.gruppe:is(:nth-child(4n + 1), :nth-child(4n)) {
+		transform: translateY(0.9rem);
+	}
+	.gruppe {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.25rem;
+	}
+	.gruppe button {
+		margin: 0;
+		border: 0;
+		cursor: pointer;
+		color: #2b1a12;
+		font: 600 0.9rem/1.2 var(--schrift-titel);
+	}
+	.spieler {
+		width: 100%;
+		padding: 0.25rem 0;
+		border-radius: 8px;
+		background: transparent;
+	}
+	.spieler :global(svg) {
+		display: block;
+		width: min(100%, 7rem);
+		margin: 0 auto 0.15rem;
+		filter: grayscale(1);
+		opacity: 0.4;
+		transition: opacity 0.2s, filter 0.2s;
+	}
+	.spieler[aria-pressed='true'] {
+		background: radial-gradient(ellipse at 50% 45%, #fffbe9 25%, transparent 70%);
+	}
+	.spieler[aria-pressed='true'] :global(svg) {
+		filter: none;
+		opacity: 1;
+	}
+	.spielt .gruppe:not(.laedt) .spieler[aria-pressed='true'] :global(svg) {
+		transform: translateY(calc(var(--puls, 0) * -4px));
+	}
+	.laedt .spieler :global(svg) {
+		animation: laden 0.7s infinite alternate;
+	}
+	@keyframes laden {
+		to {
+			opacity: 0.3;
+		}
+	}
+	.gruppe .spielweise {
+		min-height: 36px;
+		width: min(100%, 6.5rem);
+		padding: 0 0.25rem;
+		border: 1.5px solid #6e4522;
+		border-radius: 18px;
+		background: #fffaf0;
+		font-size: 0.85rem;
+	}
+	.spieler[aria-pressed='false'] + .spielweise {
+		visibility: hidden;
+	}
+	.pult {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		gap: 0 1rem;
+	}
+	.dirigent {
+		width: 11rem;
+		margin-top: -1.25rem;
+		cursor: pointer;
+		position: relative;
+	}
+	.vorgabe {
+		display: flex;
+		flex-direction: column;
+	}
+	.vorgabe label {
+		font-weight: 600;
+	}
+	.vorgabe input {
+		width: 100%;
+		min-height: 44px;
+		margin: 0;
+		accent-color: var(--akzent);
+	}
+	.rollen {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.25rem;
+		margin-top: 1rem !important;
+	}
+	.hinweis:not(:empty) {
+		margin-top: 0.5rem;
+		font-weight: 600;
+	}
+	@media (max-width: 35rem) {
+		.buehne {
+			margin-inline: -0.9rem !important;
+			padding-inline: 0.25rem;
+			border-radius: 3rem 3rem 8px 8px;
+		}
+		.gruppe button {
+			font-size: 0.75rem;
+		}
+		.gruppe .spielweise {
+			font-size: 0.72rem;
+		}
+		.pult {
+			grid-template-columns: 1fr 1fr;
+			align-items: start;
+		}
+		.dirigent {
+			grid-area: 1 / 1 / 2 / -1;
+			justify-self: center;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.laedt .spieler :global(svg) {
+			animation: none;
+		}
+	}
+</style>

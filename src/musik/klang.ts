@@ -1,4 +1,4 @@
-// Töne erzeugen. Alles entsteht im Browser, es gibt keine Klangdateien.
+// Einfache Töne für die Übungen, im Browser berechnet. Echte Instrumente: orchester.ts
 
 let audio: AudioContext | undefined;
 let ausgang: GainNode | undefined;
@@ -25,6 +25,9 @@ export const wiedergabeNummer = () => nummer;
 
 /** Aktuelle Zeit der Tonausgabe in Sekunden */
 export const jetzt = () => audio!.currentTime;
+
+/** Für eigene Klänge: Tonausgabe und Anschluss der laufenden Wiedergabe */
+export const anschluss = () => ({ audio: audio!, ausgang: ausgang! });
 
 /** Beendet alles, was gerade klingt. */
 export const stille = () => void neueWiedergabe();
@@ -64,33 +67,6 @@ export function haltenderTon(midi: number, start: number, dauer: number) {
 	oszillator.connect(huelle).connect(ausgang!);
 	oszillator.start(start);
 	oszillator.stop(Math.max(start + 0.1, ende) + 0.02);
-}
-
-/** Klangfarben für das Klang-Mischpult */
-export const FARBEN = {
-	weich: { welle: 'sine', filter: 6000, laut: 0.45 },
-	hohl: { welle: 'square', filter: 1800, laut: 0.16 },
-	scharf: { welle: 'sawtooth', filter: 7000, laut: 0.14 },
-} as const;
-export type Farbe = keyof typeof FARBEN;
-
-/** Ton mit wählbarer Klangfarbe und Lautstärke (0 bis 1) */
-export function farbigerTon(midi: number, start: number, dauer: number, farbe: Farbe, laut: number) {
-	const { welle, filter: grenze, laut: pegel } = FARBEN[farbe];
-	const oszillator = audio!.createOscillator();
-	const filter = audio!.createBiquadFilter();
-	const huelle = audio!.createGain();
-	const ende = start + dauer;
-	oszillator.type = welle;
-	oszillator.frequency.value = 440 * 2 ** ((midi - 69) / 12);
-	filter.frequency.value = grenze;
-	huelle.gain.setValueAtTime(0, start);
-	huelle.gain.linearRampToValueAtTime(pegel * laut, start + 0.02);
-	huelle.gain.setValueAtTime(pegel * laut, Math.max(start + 0.02, ende - 0.03));
-	huelle.gain.linearRampToValueAtTime(0, Math.max(start + 0.05, ende));
-	oszillator.connect(filter).connect(huelle).connect(ausgang!);
-	oszillator.start(start);
-	oszillator.stop(Math.max(start + 0.05, ende) + 0.02);
 }
 
 /** Metronom-Klick */

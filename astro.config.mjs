@@ -24,7 +24,6 @@ export default defineConfig({
 							label: '🐹 Programmieren mit dem Hamster',
 							items: [{ autogenerate: { directory: 'informatik/hamster' } }],
 						},
-						{ slug: 'informatik/binaerzahlen' },
 					],
 				},
 				{

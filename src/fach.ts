@@ -4,14 +4,15 @@ import { FAECHER } from './kapitel';
 
 type Eintrag = StarlightRouteData['sidebar'][number];
 
-// Kapitel sind beim Aufrufen zugeklappt. Starlight klappt das Kapitel der aktuellen Seite
-// sonst immer auf. Darum wird die aktuelle Seite nur über aria-current hervorgehoben.
+// Kapitel sind zugeklappt. Nur das Kapitel der aktuellen Seite klappt Starlight von selbst auf.
 const zuklappen = (eintrag: Eintrag): Eintrag =>
-	eintrag.type === 'group'
-		? { ...eintrag, collapsed: true, entries: eintrag.entries.map(zuklappen) }
-		: eintrag.isCurrent
-			? { ...eintrag, isCurrent: false, attrs: { ...eintrag.attrs, 'aria-current': 'page' } }
-			: eintrag;
+	eintrag.type === 'group' ? { ...eintrag, collapsed: true, entries: eintrag.entries.map(zuklappen) } : eintrag;
+
+// Starlight merkt sich sonst, welche Kapitel man auf der letzten Seite aufgeklappt hatte.
+const VERGESSEN = `try {
+	const stand = JSON.parse(sessionStorage.getItem('sl-sidebar-state'));
+	if (stand) sessionStorage.setItem('sl-sidebar-state', JSON.stringify({ ...stand, open: [] }));
+} catch {}`;
 
 // Läuft für jede Unterrichtsseite und stellt sie auf ihr Fach (= Ordnername) ein.
 export const onRequest = defineRouteMiddleware((context) => {
@@ -21,6 +22,7 @@ export const onRequest = defineRouteMiddleware((context) => {
 
 	// theme.css wählt danach die Akzentfarbe aus
 	route.head.push({ tag: 'meta', attrs: { name: 'fach', content: fach } });
+	route.head.push({ tag: 'script', attrs: {}, content: VERGESSEN });
 
 	// Seitenleiste: nur das eigene Fach. Zum anderen Fach geht es über die Startseite.
 	const { name } = FAECHER[fach as keyof typeof FAECHER];

@@ -1,0 +1,54 @@
+---
+title: Jam-Session
+description: Samples verbiegen und jammen.
+sidebar:
+  label: "7 · Jam-Session"
+  order: 7
+---
+
+import SonicPi from '../../../../components/SonicPi.astro';
+import JetztDu from '../../../../components/JetztDu.astro';
+
+Noch Lust? Diese Ideen stammen aus dem Tutorial von **Sam Aaron**, dem Erfinder von Sonic Pi.
+
+## Samples verbiegen
+
+`rate` ist die Geschwindigkeit eines Samples. Ein `#` schaltet eine Zeile aus. Das nennt man **Kommentar**.
+
+<SonicPi id="flibble" code={`live_loop :flibble do
+  sample :ambi_choir, rate: 0.3
+  sample :bd_haus, rate: 1
+  # sample :elec_plip
+  sleep 1
+end`} />
+
+<JetztDu id="sp-rate" titel="Probiere aus!" punkte={[
+	'Lass die Musik laufen und ändere <code>rate</code>: hohe, niedrige und <strong>negative</strong> Zahlen.',
+	'Lösche das <code>#</code>. Setze es dann vor eine andere Zeile.',
+	'Mach <code>sleep</code> immer kleiner.',
+]} />
+
+## Zwei Loops
+
+<SonicPi id="jam" code={`live_loop :guit do
+  with_fx :echo, mix: 0.3, phase: 0.25 do
+    sample :guit_em9, rate: 0.5
+  end
+  # sample :guit_em9, rate: -0.5
+  sleep 8
+end
+
+live_loop :boom do
+  with_fx :reverb, room: 1 do
+    sample :bd_boom, amp: 10, rate: 1
+  end
+  sleep 8
+end`} />
+
+<JetztDu id="sp-jam" titel="Probiere aus!" punkte={[
+	'Gib den Loops verschiedene <code>sleep</code>-Zeiten. Sie laufen dann aneinander vorbei.',
+	'Schalte die zweite Gitarre ein. Sie spielt <strong>rückwärts</strong>.',
+	'Ändere <code>mix</code>: 0 heißt kein Effekt, 1 heißt voller Effekt.',
+]} />
+
+Das ganze Tutorial gibt es auf [sonic-pi.net/tutorial.html](https://sonic-pi.net/tutorial.html).

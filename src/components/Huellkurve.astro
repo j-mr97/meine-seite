@@ -1,0 +1,135 @@
+---
+// Hüllkurve zum Ziehen: Regler, Bild, Klang und der passende Code.
+import '../styles/uebung.css';
+const REGLER = [
+	['attack', 'anschwellen', 0.5],
+	['decay', 'abfallen', 0.5],
+	['sustain', 'halten', 1],
+	['release', 'ausklingen', 1],
+] as const;
+---
+
+<huell-kurve class="uebung not-content">
+	<svg viewBox="0 0 400 130" role="img" aria-label="Lautstärke im Verlauf der Zeit">
+		<path class="flaeche" /><path class="linie" /><path class="zeiger" d="M0 0V120" />
+		{REGLER.map(([n]) => <text y="127" data-teil={n}>{n[0].toUpperCase()}</text>)}
+	</svg>
+	{
+		REGLER.map(([name, was, wert]) => (
+			<label>
+				<span><strong>{name}</strong> {was}</span>
+				<input type="range" name={name} min="0" max="2" step="0.1" value={wert} autocomplete="off" />
+				<output>{wert}</output>
+			</label>
+		))
+	}
+	<div class="reihe"><button type="button" class="knopf haupt">▶ Anhören</button><code></code></div>
+</huell-kurve>
+
+<script>
+	import { anschluss, jetzt, neueWiedergabe, wiedergabeNummer } from '../musik/klang';
+	import { spieleTon } from '../sonicpi/klang';
+
+	class HuellKurve extends HTMLElement {
+		connectedCallback() {
+			const regler = [...this.querySelectorAll('input')];
+			const finde = (s: string) => this.querySelector<SVGElement>(s)!;
+			const zeiger = finde('.zeiger');
+			const werte = () => regler.map((r) => Number(r.value));
+			// Mindestens 4 Sekunden breit, damit man Veränderungen sieht
+			const breite = () => Math.max(4, werte().reduce((a, b) => a + b));
+			const zeigen = () => {
+				const je = 400 / breite();
+				let x = 0;
+				const ecken = werte().map((w) => (x += w * je));
+				const d = `M0 110L${ecken[0]} 10L${ecken[1]} 50H${ecken[2]}L${ecken[3]} 110`;
+				finde('.linie').setAttribute('d', d);
+				finde('.flaeche').setAttribute('d', d + 'Z');
+				regler.forEach((r, i) => {
+					r.nextElementSibling!.textContent = r.value.replace('.', ',') + ' s';
+					const text = finde(`[data-teil=${r.name}]`);
+					text.setAttribute('x', String((ecken[i] + (ecken[i - 1] ?? 0)) / 2));
+					text.style.opacity = Number(r.value) * je > 10 ? '1' : '0';
+				});
+				this.querySelector('code')!.textContent = `play 60, ${regler.map((r) => `${r.name}: ${Number(r.value)}`).join(', ')}, sustain_level: 0.6`;
+			};
+			this.addEventListener('input', zeigen);
+			this.querySelector('button')!.addEventListener('click', () => {
+				neueWiedergabe();
+				const nummer = wiedergabeNummer();
+				const [attack, decay, sustain, release] = werte();
+				const beginn = jetzt() + 0.05;
+				spieleTon(anschluss().ausgang, 'saw', 60, beginn, { attack, decay, sustain, release, sustain_level: 0.6, cutoff: 95 });
+				const gesamt = attack + decay + sustain + release;
+				zeiger.style.opacity = '1';
+				const laufen = () => {
+					const t = jetzt() - beginn;
+					zeiger.style.transform = `translateX(${(Math.max(0, t) / breite()) * 400}px)`;
+					if (t < gesamt && nummer === wiedergabeNummer()) requestAnimationFrame(laufen);
+					else if (nummer === wiedergabeNummer() || t < gesamt) zeiger.style.opacity = '0';
+				};
+				laufen();
+			});
+			zeigen();
+		}
+	}
+	customElements.define('huell-kurve', HuellKurve);
+</script>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		max-width: 34rem;
+		margin: 0 auto 1rem;
+	}
+	.linie {
+		fill: none;
+		stroke: var(--sl-color-text-accent);
+		stroke-width: 4;
+		stroke-linejoin: round;
+	}
+	.flaeche {
+		fill: var(--sl-color-accent-low);
+	}
+	.zeiger {
+		stroke: var(--text);
+		stroke-width: 2;
+		opacity: 0;
+	}
+	text {
+		fill: var(--text);
+		font: 700 15px var(--schrift-titel);
+		text-anchor: middle;
+	}
+	label {
+		display: grid;
+		grid-template-columns: 11rem 1fr 3.25rem;
+		gap: 0.75rem;
+		align-items: center;
+		min-height: 44px;
+		margin: 0;
+	}
+	input {
+		width: 100%;
+		margin: 0;
+		accent-color: var(--akzent);
+	}
+	code {
+		font-family: var(--schrift-code);
+		overflow-wrap: anywhere;
+	}
+	@media (max-width: 30rem) {
+		label {
+			grid-template-columns: 1fr 3.25rem;
+			gap: 0 0.75rem;
+			padding-block: 0.35rem;
+		}
+		label span {
+			grid-column: 1 / 3;
+		}
+		label input {
+			min-height: 32px;
+		}
+	}
+</style>

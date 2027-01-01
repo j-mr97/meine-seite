@@ -1,0 +1,124 @@
+---
+title: Zufall
+description: Mit Würfeln Abwechslung in den Song bringen.
+sidebar:
+  label: "6 · Zufall"
+  order: 6
+---
+
+import SonicPi from '../../../../components/SonicPi.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import JetztDu from '../../../../components/JetztDu.astro';
+
+Immer die gleiche Melodie wird langweilig. Lass den Computer **würfeln**!
+
+## Aus einer Liste wählen
+
+In den eckigen Klammern steht eine Liste. `.choose` nimmt jedes Mal etwas anderes daraus:
+
+<SonicPi id="choose" code={`loop do
+  use_octave [0, 1].choose
+  play [:g3, :bb3, :d2].choose
+  sleep [0.25, 0.25, 0.5, 1].choose
+end`} />
+
+Im dunklen Feld unter dem Code siehst du, welche Töne gerade gewählt wurden.
+
+Statt einer Liste geht auch ein Akkord oder eine Tonleiter:
+
+<SonicPi id="tonleiter" code={`live_loop :melody do
+  with_fx :ping_pong, phase: 0.45 do
+    use_synth :saw
+    play scale(:g3, :minor).choose, release: 0.2
+    sleep 0.5
+  end
+end`} />
+
+## Zufällige Zahlen
+
+`rrand(60, 110)` ist eine Zufallszahl zwischen 60 und 110. Hier verändert sie den `cutoff`, also wie dumpf oder hell der Bass klingt:
+
+<SonicPi id="rrand" code={`live_loop :bass do
+  use_synth :tb303
+  play chord(:C2, :major).choose, release: 0.125, cutoff: rrand(60, 110)
+  sleep 0.25
+end`} />
+
+<JetztDu id="sp-zufall" punkte={[
+	'Tausche <code>:minor</code> gegen <code>:major</code>. Was ändert sich?',
+	'Ändere die Zahlen bei <code>rrand</code>: einmal dumpf, einmal hell.',
+]} />
+
+## Eine Oktave höher, wenn …
+
+<Frage>
+
+Was heißt **transponieren**?
+
+<Antwort richtig feedback="Genau. Alle Töne wandern um denselben Abstand nach oben oder unten.">Alles um den gleichen Abstand höher oder tiefer spielen</Antwort>
+<Antwort feedback="Dafür ist amp zuständig.">Alles lauter oder leiser spielen</Antwort>
+
+</Frage>
+
+`one_in(6)` ist wie ein Würfel: In einem von sechs Fällen stimmt es.
+
+- `if` **stimmt**: Die Melodie springt 12 Halbtöne höher, also eine Oktave.
+- `else` **sonst**: Alles bleibt, wie es ist.
+
+<SonicPi id="wuerfel" tab="song" code={`use_bpm 135
+
+live_loop :trance do
+  if one_in(6)
+    use_transpose 12
+  else
+    use_transpose 0
+  end
+  with_fx :echo, phase: 0.25, decay: 4, mix: 0.4 do
+    use_synth :prophet
+    play chord(:g3, :minor).choose, release: 0.3, cutoff: rrand(80, 120), amp: 0.8
+    sleep 0.5
+  end
+end`} />
+
+## Der ganze Track
+
+<SonicPi id="track" tab="song" code={`use_bpm 135
+
+live_loop :kick do
+  sample :bd_haus, amp: 1.5
+  sleep 0.5
+  sample :drum_cymbal_closed, amp: 0.3
+  sleep 0.5
+end
+
+live_loop :bass do
+  use_synth :saw
+  play :g1
+  sleep 0.5
+  play :d2
+  sleep 1
+  play :Bb1
+  sleep 1
+  play :d2
+  sleep 1.5
+end
+
+live_loop :trance do
+  if one_in(6)
+    use_transpose 12
+  else
+    use_transpose 0
+  end
+  with_fx :echo, phase: 0.25, decay: 4, mix: 0.4 do
+    use_synth :prophet
+    play chord(:g3, :minor).choose, release: 0.3, cutoff: rrand(80, 120), amp: 0.8
+    sleep 0.5
+  end
+end`} />
+
+<JetztDu id="sp-track" titel="Dein Song" punkte={[
+	'Baue an <strong>einer</strong> Stelle Zufall in deinen Song ein.',
+	'Gib einer Spur einen Effekt.',
+	'Spiel deinen Song jemandem vor. Ändere dabei live etwas!',
+]} />

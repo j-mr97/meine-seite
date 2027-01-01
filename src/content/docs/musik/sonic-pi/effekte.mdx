@@ -1,0 +1,106 @@
+---
+title: Hüllkurve und Effekte
+description: Klänge formen und mit Echo und Hall füllen.
+sidebar:
+  label: "5 · Effekte"
+  order: 5
+---
+
+import SonicPi from '../../../../components/SonicPi.astro';
+import Huellkurve from '../../../../components/Huellkurve.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import JetztDu from '../../../../components/JetztDu.astro';
+
+## Die Hüllkurve
+
+Ein Ton kann schlagartig kommen oder langsam anschwellen. Zieh an den Reglern und hör zu:
+
+<Huellkurve />
+
+Die Zahlen schreibst du hinter den Ton. In Sonic Pi zählen sie in Schlägen:
+
+<SonicPi id="huelle" code={`use_synth :saw
+play 60, attack: 1, sustain: 1, release: 2`} />
+
+<Frage>
+
+Ein Ton soll klingen wie ein **kurzer Zupfer**. Was passt?
+
+<Antwort feedback="So schwillt der Ton langsam an.">`attack: 2, release: 2`</Antwort>
+<Antwort richtig feedback="Genau: sofort da und gleich wieder weg.">`attack: 0, release: 0.2`</Antwort>
+<Antwort feedback="So bleibt der Ton lange stehen.">`sustain: 4, release: 1`</Antwort>
+
+</Frage>
+
+## Effekte
+
+Alles zwischen `with_fx :echo do` und `end` bekommt ein Echo. `phase` ist der Abstand der Echos:
+
+<SonicPi id="echo" code={`with_fx :echo, phase: 0.2 do
+  play 50
+  sleep 0.5
+  sample :elec_plip
+  sleep 0.5
+  play 62
+end`} />
+
+`decay` bestimmt, wie lange das Echo ausklingt:
+
+<SonicPi id="ausklingen" code={`with_fx :echo, phase: 0.5, decay: 8 do
+  play 50
+  sleep 0.5
+  sample :elec_plip
+  sleep 0.5
+  play 57
+end`} />
+
+<JetztDu id="sp-fx" punkte={[
+	'Echo: Probiere <code>phase: 0.1</code> und <code>phase: 1</code>.',
+	'Tausche <code>:echo</code> gegen <code>:reverb</code>. Wie klingt der Raum?',
+	'Lösche <code>, phase: 0.5, decay: 8</code> und probiere <code>:distortion</code> und <code>:bitcrusher</code>.',
+]} />
+
+## Im Song
+
+Die Melodie heißt jetzt `:trance` und hat ein Echo:
+
+<SonicPi id="song" tab="song" code={`use_bpm 135
+
+live_loop :kick do
+  sample :bd_haus, amp: 1.5
+  sleep 0.5
+  sample :drum_cymbal_closed, amp: 0.3
+  sleep 0.5
+end
+
+live_loop :bass do
+  use_synth :saw
+  play :g1
+  sleep 0.5
+  play :d2
+  sleep 1
+  play :Bb1
+  sleep 1
+  play :d2
+  sleep 1.5
+end
+
+live_loop :trance do
+  with_fx :echo, phase: 0.25 do
+    use_synth :prophet
+    sleep 0.5
+    3.times do
+      play :g3
+      sleep 1
+    end
+    play :bb3
+    sleep 1
+    3.times do
+      play :g3
+      sleep 1
+    end
+    play :d3
+    sleep 0.5
+  end
+end`} />

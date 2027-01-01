@@ -1,0 +1,132 @@
+---
+// Klaviatur, die zu jedem Ton die Zahl und den englischen Namen für Sonic Pi zeigt.
+import '../styles/uebung.css';
+const TOENE = [
+	['C', 'C'], ['Db', 'Cis / Des'], ['D', 'D'], ['Eb', 'Dis / Es'], ['E', 'E'], ['F', 'F'],
+	['Gb', 'Fis / Ges'], ['G', 'G'], ['Ab', 'Gis / As'], ['A', 'A'], ['Bb', 'Ais / B'], ['B', 'H'],
+];
+const SCHWARZ = [1, 3, 6, 8, 10];
+---
+
+<ton-zahlen class="uebung not-content">
+	<div class="reihe">
+		<button type="button" class="knopf tiefer" aria-label="Oktave tiefer">−</button>
+		<strong class="oktave">Oktave 4</strong>
+		<button type="button" class="knopf hoeher" aria-label="Oktave höher">+</button>
+	</div>
+	<div class="tasten">
+		{
+			TOENE.map(([name, deutsch], i) => (
+				<button
+					type="button"
+					class:list={['taste', { schwarz: SCHWARZ.includes(i) }]}
+					style={`grid-column: ${(i < 5 ? i : i + 1) + 1} / span 2`}
+					data-i={i}
+					data-name={name}
+					data-deutsch={deutsch}
+					aria-label={deutsch}
+				>
+					<span class="zahl">{60 + i}</span>
+					{!SCHWARZ.includes(i) && <span>{name}</span>}
+				</button>
+			))
+		}
+	</div>
+	<p class="meldung" role="status">Tippe auf eine Taste.</p>
+</ton-zahlen>
+
+<script>
+	import { jetzt, neueWiedergabe, anschluss } from '../musik/klang';
+	import { spieleTon } from '../sonicpi/klang';
+
+	class TonZahlen extends HTMLElement {
+		connectedCallback() {
+			const meldung = this.querySelector('.meldung')!;
+			const tasten = [...this.querySelectorAll<HTMLElement>('.taste')];
+			const tiefer = this.querySelector<HTMLButtonElement>('.tiefer')!;
+			const hoeher = this.querySelector<HTMLButtonElement>('.hoeher')!;
+			let oktave = 4;
+			const zahl = (i: number) => (oktave + 1) * 12 + i;
+			const zeigen = () => {
+				this.querySelector('.oktave')!.textContent = `Oktave ${oktave}`;
+				tasten.forEach((t, i) => {
+					t.querySelector('.zahl')!.textContent = String(zahl(i));
+					t.classList.remove('an');
+				});
+				tiefer.disabled = oktave <= 1;
+				hoeher.disabled = oktave >= 7;
+			};
+			for (const [knopf, um] of [[tiefer, -1], [hoeher, 1]] as const)
+				knopf.addEventListener('click', () => {
+					oktave += um;
+					zeigen();
+				});
+			tasten.forEach((t, i) =>
+				t.addEventListener('click', () => {
+					tasten.forEach((x) => x.classList.toggle('an', x === t));
+					neueWiedergabe();
+					spieleTon(anschluss().ausgang, 'beep', zahl(i), jetzt() + 0.03);
+					const code = (text: string) => Object.assign(document.createElement('code'), { textContent: text });
+					meldung.replaceChildren(code(`play ${zahl(i)}`), ' oder ', code(`play :${t.dataset.name}${oktave}`), ` (deutsch: ${t.dataset.deutsch})`);
+				})
+			);
+			zeigen();
+		}
+	}
+	customElements.define('ton-zahlen', TonZahlen);
+</script>
+
+<style>
+	.reihe {
+		justify-content: center;
+	}
+	.oktave {
+		min-width: 5.5rem;
+		text-align: center;
+	}
+	.tasten {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(14, 1fr);
+		grid-template-rows: 6.5rem 4rem;
+		max-width: 34rem;
+		margin: 1rem auto !important;
+	}
+	.taste {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: end;
+		grid-row: 1 / 3;
+		margin: 0;
+		padding: 0 0 0.5rem;
+		border: 1px solid #55575f;
+		border-radius: 0 0 6px 6px;
+		background: #fff;
+		color: #17181c;
+		font: 600 1rem/1.3 var(--schrift-titel);
+		cursor: pointer;
+	}
+	.schwarz {
+		z-index: 1;
+		grid-row: 1;
+		margin-inline: 14%;
+		background: #24252a;
+		color: #fff;
+	}
+	.zahl {
+		font-family: var(--schrift-code);
+		font-size: clamp(0.75rem, 3vw, 1rem);
+	}
+	.taste.an {
+		background: #ffb3d6;
+		color: #17181c;
+	}
+	.meldung {
+		text-align: center;
+	}
+	.meldung :global(code) {
+		font-family: var(--schrift-code);
+		color: var(--sl-color-text-accent);
+	}
+</style>

@@ -1,0 +1,61 @@
+---
+title: Sonic-Pi-Spickzettel
+description: Alle Befehle auf einen Blick.
+sidebar:
+  label: "📋 Spickzettel"
+  order: 8
+---
+
+
+| Ich will … | Code |
+| :-- | :-- |
+| einen Ton spielen | `play 60` oder `play :C4` |
+| warten | `sleep 0.5` |
+| mehrere Töne zugleich | `play chord(:g3, :minor)` |
+| eine Aufnahme spielen | `sample :bd_haus` |
+| das Tempo festlegen | `use_bpm 120` |
+| den Klang wechseln | `use_synth :saw` |
+| lauter oder leiser | `play 60, amp: 2` |
+| dumpfer | `play 60, cutoff: 70` |
+| kürzer oder länger | `play 60, release: 0.2` |
+| höher oder tiefer | `use_transpose 12` |
+| zufällig wählen | `play [60, 64, 67].choose` |
+| eine Zufallszahl | `rrand(60, 110)` |
+| eine Zeile ausschalten | `# play 60` |
+
+## Bausteine
+
+```ruby
+4.times do
+  # viermal
+end
+
+live_loop :name do
+  # endlos, braucht ein sleep
+end
+
+with_fx :echo, phase: 0.25 do
+  # mit Echo
+end
+
+if one_in(6)
+  # in einem von sechs Fällen
+else
+  # sonst
+end
+```
+
+## Namen zum Ausprobieren
+
+- **Synths:** `:beep` `:saw` `:prophet` `:tb303` `:fm` `:pluck` `:blade`
+- **Effekte:** `:echo` `:reverb` `:ping_pong` `:distortion` `:slicer` `:bitcrusher`
+- **Samples:** `:bd_haus` `:drum_snare_hard` `:drum_cymbal_closed` `:elec_plip` `:loop_amen` `:ambi_choir`
+
+## Hilfe!
+
+- **Kein Ton?** Lautstärke hoch? Auf **run** gedrückt?
+- **Fehlermeldung?** Schau in die Zeile, die dort steht. Tippfehler? Fehlt ein `end`, ein Komma oder ein Doppelpunkt?
+- **Ein Loop stoppt?** Jeder `live_loop` braucht ein `sleep`.
+- **Alles durcheinander?** **stop** drücken, Code löschen, neu anfangen.
+
+<small>Quellen: [Sonic Pi Tutorial](https://sonic-pi.net/tutorial.html) von Sam Aaron. Tonzahlen nach [sonic-pi.mehackit.org](https://sonic-pi.mehackit.org/exercises/en/01-introduction/02-play-a-melody.html), aufgerufen am 22.09.2025. Die Samples stammen aus Sonic Pi und sind gemeinfrei (CC0). Die Klänge und Effekte in den Code-Feldern sind nachgebaut und klingen in Sonic Pi etwas anders.</small>

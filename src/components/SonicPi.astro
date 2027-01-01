@@ -1,0 +1,393 @@
+---
+// Code-Feld im Stil von Sonic Pi. Spielt den Code direkt im Browser ab, siehe src/sonicpi/.
+interface Props {
+	/** Eindeutiger Name auf der Seite. Darunter merkt sich der Browser geänderten Code. */
+	id: string;
+	code: string;
+	/** "song" = Tab 1, "test" = Tab 0 */
+	tab?: 'song' | 'test';
+}
+const { id, code, tab = 'test' } = Astro.props;
+// MDX entfernt die Leerzeichen am Zeilenanfang, deshalb hier neu einrücken
+let tiefe = 0;
+const text = code
+	.trim()
+	.split('\n')
+	.map((roh) => {
+		const zeile = roh.trim();
+		if (/^(end|else|elsif)\b/.test(zeile)) tiefe--;
+		const fertig = zeile && '  '.repeat(Math.max(0, tiefe)) + zeile;
+		if (/^(if|unless|else|elsif)\b|\bdo(\s*\|.*\|)?$/.test(zeile) && !zeile.startsWith('#')) tiefe++;
+		return fertig;
+	})
+	.join('\n');
+---
+
+<sonic-pi class="not-content" id={`code-${id}`} data-code={text}>
+	<div class="leiste">
+		<button type="button" class="run">run <span aria-hidden="true">▶</span></button>
+		<button type="button" class="stop" disabled>stop <span aria-hidden="true">■</span></button>
+		<span class="tab">{tab === 'song' ? '🎵 Tab 1: dein Song' : '🧪 Tab 0: ausprobieren'}</span>
+	</div>
+	<div class="editor"><pre>{text}</pre></div>
+	<p class="fehler" role="alert" hidden></p>
+	<div class="unten">
+		<canvas height="56" aria-hidden="true"></canvas>
+		<ol class="protokoll" aria-label="Protokoll"></ol>
+	</div>
+	<div class="leiste zweite">
+		<button type="button" class="kopieren">Kopieren</button>
+		<button type="button" class="original" hidden>Original zurückholen</button>
+	</div>
+</sonic-pi>
+
+<script>
+	import { basicSetup } from 'codemirror';
+	import { autocompletion, type CompletionContext } from '@codemirror/autocomplete';
+	import { indentWithTab } from '@codemirror/commands';
+	import { HighlightStyle, indentUnit, StreamLanguage, syntaxHighlighting } from '@codemirror/language';
+	import { StateEffect, StateField } from '@codemirror/state';
+	import { Decoration, EditorView, keymap, type DecorationSet } from '@codemirror/view';
+	import { tags } from '@lezer/highlight';
+	import { Fehler } from '../sonicpi/lesen';
+	import { EFFEKTE, SAMPLES, SYNTHS } from '../sonicpi/namen';
+	import { starte, stoppe } from '../sonicpi/spielen';
+	import { jetzt } from '../musik/klang';
+
+	const sprache = StreamLanguage.define<null>({
+		startState: () => null,
+		token(s) {
+			if (s.eatSpace()) return null;
+			if (s.match(/#.*/)) return 'comment';
+			if (s.match(/"[^"]*"?|'[^']*'?/)) return 'string';
+			if (s.match(/:[a-zA-Z_]\w*/)) return 'atom';
+			if (s.match(/\d[\d_]*(\.\d+)?/)) return 'number';
+			if (s.match(/(do|end|if|unless|else|elsif|live_loop|loop|in_thread|with_\w+|use_\w+|define|true|false|nil)\b/)) return 'keyword';
+			if (s.match(/[a-zA-Z_]\w*[?!]?:?/)) return null;
+			s.next();
+			return null;
+		},
+		indent: (_, rest, zustand) => {
+			// Nach do/if/else zwei Leerzeichen einrücken, bei end wieder zurück
+			const zeile = zustand.state.doc.lineAt(zustand.pos);
+			for (let n = zeile.number - 1; n > 0; n--) {
+				const { text } = zustand.state.doc.line(n);
+				if (!text.trim()) continue;
+				const tiefe = /^ */.exec(text)![0].length + (/(\bdo(\s*\|.*\|)?|^\s*(if|unless|else|elsif)\b.*)\s*$/.test(text) ? 2 : 0);
+				return Math.max(0, tiefe - (/^\s*(end|else|elsif)\b/.test(rest) ? 2 : 0));
+			}
+			return 0;
+		},
+		languageData: { commentTokens: { line: '#' }, indentOnInput: /^\s*(end|else|elsif)$/ },
+	});
+	const farben = HighlightStyle.define([
+		{ tag: tags.keyword, color: '#a64500', fontWeight: '600' },
+		{ tag: tags.atom, color: '#c8005f' },
+		{ tag: tags.number, color: '#0b5fc4' },
+		{ tag: tags.string, color: '#2a7a1f' },
+		{ tag: tags.comment, color: '#66696f' },
+	]);
+
+	// Wie im echten Programm: Nach „sample :“ erscheinen passende Namen
+	const vorschlaege = (c: CompletionContext) => {
+		const treffer = c.matchBefore(/\b(sample|use_synth|with_synth|with_fx)\s*\(?\s*:\w*/);
+		if (!treffer) return null;
+		const [, befehl] = /^(\w+)/.exec(treffer.text)!;
+		const namen = befehl === 'sample' ? Object.keys(SAMPLES) : befehl === 'with_fx' ? EFFEKTE : SYNTHS;
+		return { from: treffer.from + treffer.text.indexOf(':'), options: namen.map((n) => ({ label: `:${n}` })), validFor: /^:\w*$/ };
+	};
+
+	// Markierte Zeilen: gerade gespielt oder fehlerhaft
+	const markiere = StateEffect.define<{ spielt: number[]; fehler?: number }>();
+	const marken = StateField.define<DecorationSet>({
+		create: () => Decoration.none,
+		update(alt, tr) {
+			let neu = alt.map(tr.changes);
+			for (const e of tr.effects) {
+				if (!e.is(markiere)) continue;
+				const { spielt, fehler } = e.value;
+				const zeilen = new Map(spielt.map((z) => [z, 'spielt']));
+				if (fehler) zeilen.set(fehler, 'kaputt');
+				neu = Decoration.set(
+					[...zeilen].filter(([z]) => z <= tr.state.doc.lines).sort((a, b) => a[0] - b[0]).map(([z, k]) => Decoration.line({ class: `cm-${k}` }).range(tr.state.doc.line(z).from))
+				);
+			}
+			return neu;
+		},
+		provide: (f) => EditorView.decorations.from(f),
+	});
+
+	class SonicPi extends HTMLElement {
+		connectedCallback() {
+			const finde = <T extends Element>(auswahl: string) => this.querySelector<T>(auswahl)!;
+			const vorlage = this.dataset.code!;
+			const schluessel = `sonicpi:${location.pathname}:${this.id}`;
+			const run = finde<HTMLButtonElement>('.run');
+			const stop = finde<HTMLButtonElement>('.stop');
+			const original = finde<HTMLButtonElement>('.original');
+			const kopieren = finde<HTMLButtonElement>('.kopieren');
+			const kasten = finde<HTMLElement>('.fehler');
+			const protokoll = finde<HTMLElement>('.protokoll');
+			const bild = finde<HTMLCanvasElement>('canvas');
+
+			let gespeichert: string | null = null;
+			try {
+				gespeichert = localStorage.getItem(schluessel);
+			} catch {}
+			original.hidden = gespeichert === null;
+
+			const starten = () => {
+				void spielen();
+				return true;
+			};
+			finde('.editor').replaceChildren();
+			const editor = new EditorView({
+				parent: finde('.editor'),
+				doc: gespeichert ?? vorlage,
+				extensions: [
+					// Vor basicSetup, damit die Tasten Vorrang haben
+					keymap.of([
+						{ key: 'Mod-Enter', run: starten },
+						{ key: 'Alt-r', run: starten },
+						{ key: 'Alt-s', run: () => (stoppe(), true) },
+					]),
+					basicSetup,
+					sprache,
+					syntaxHighlighting(farben),
+					autocompletion({ override: [vorschlaege] }),
+					marken,
+					indentUnit.of('  '),
+					keymap.of([indentWithTab]),
+					EditorView.contentAttributes.of({ 'aria-label': 'Sonic-Pi-Code', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }),
+					EditorView.updateListener.of((u) => {
+						if (!u.docChanged) return;
+						const text = u.state.doc.toString();
+						original.hidden = text === vorlage;
+						try {
+							if (text === vorlage) localStorage.removeItem(schluessel);
+							else localStorage.setItem(schluessel, text);
+						} catch {}
+					}),
+				],
+			});
+
+			let wellen: AnalyserNode | undefined;
+			let gespielt = '';
+			let schlange: { zeile: number; zeit: number; text: string }[] = [];
+			let leuchtet = new Map<number, number>();
+			let fehlerzeile: number | undefined;
+			let bildNummer = 0;
+
+			const markieren = () => editor.dispatch({ effects: markiere.of({ spielt: [...leuchtet.keys()], fehler: fehlerzeile }) });
+			const zeigeFehler = (text: string, zeile?: number) => {
+				kasten.hidden = !text;
+				kasten.textContent = text && (zeile ? `Zeile ${zeile}: ${text}` : text);
+				fehlerzeile = zeile;
+				markieren();
+			};
+			const welle = () => {
+				const c = bild.getContext('2d')!;
+				const breite = bild.clientWidth;
+				if (bild.width !== breite) bild.width = breite;
+				c.clearRect(0, 0, breite, bild.height);
+				c.strokeStyle = '#ff1493';
+				c.lineWidth = 2;
+				c.beginPath();
+				const mitte = bild.height / 2;
+				if (wellen) {
+					const daten = new Float32Array(1024);
+					wellen.getFloatTimeDomainData(daten);
+					daten.forEach((w, i) => c.lineTo((i / 1023) * breite, mitte - Math.max(-1, Math.min(1, w * 1.4)) * (mitte - 2)));
+				} else {
+					c.moveTo(0, mitte);
+					c.lineTo(breite, mitte);
+				}
+				c.stroke();
+			};
+			const malen = () => {
+				bildNummer = requestAnimationFrame(malen);
+				const t = jetzt();
+				let neu = false;
+				const faellig = schlange.filter((e) => e.zeit <= t);
+				if (faellig.length) {
+					schlange = schlange.filter((e) => e.zeit > t);
+					for (const e of faellig.slice(-20)) {
+						leuchtet.set(e.zeile, t + 0.15);
+						const punkt = document.createElement('li');
+						punkt.textContent = e.text;
+						protokoll.append(punkt);
+					}
+					while (protokoll.childElementCount > 3) protokoll.firstChild!.remove();
+					neu = true;
+				}
+				for (const [zeile, bis] of leuchtet) if (bis < t) neu = leuchtet.delete(zeile);
+				// Nach Änderungen stimmen die Zeilennummern erst wieder nach dem nächsten run
+				if (neu && editor.state.doc.toString() === gespielt) markieren();
+				welle();
+			};
+
+			const melde = {
+				klang: (zeile: number, zeit: number, text: string) => void schlange.push({ zeile, zeit, text }),
+				fehler: zeigeFehler,
+				ende: () => {
+					cancelAnimationFrame(bildNummer);
+					bildNummer = 0;
+					wellen = undefined;
+					schlange = [];
+					leuchtet = new Map();
+					markieren();
+					welle();
+					stop.disabled = true;
+				},
+			};
+			const spielen = async () => {
+				const code = editor.state.doc.toString();
+				zeigeFehler('');
+				try {
+					stop.disabled = false;
+					const neu = await starte(code, melde);
+					if (!neu) return;
+					gespielt = code;
+					wellen = neu;
+					if (!bildNummer) malen();
+				} catch (e) {
+					stop.disabled = !bildNummer;
+					zeigeFehler(e instanceof Error ? e.message : String(e), e instanceof Fehler ? e.zeile : undefined);
+				}
+			};
+			run.addEventListener('click', spielen);
+			stop.addEventListener('click', stoppe);
+			original.addEventListener('click', () => editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: vorlage } }));
+			kopieren.addEventListener('click', async () => {
+				try {
+					await navigator.clipboard.writeText(editor.state.doc.toString());
+					kopieren.textContent = '✓ Kopiert';
+				} catch {
+					kopieren.textContent = 'Bitte von Hand kopieren';
+				}
+				setTimeout(() => (kopieren.textContent = 'Kopieren'), 1800);
+			});
+			welle();
+			// Zeilennummern neu ausrichten, sobald die Schrift geladen ist
+			void document.fonts.ready.then(() => editor.requestMeasure());
+		}
+	}
+	customElements.define('sonic-pi', SonicPi);
+</script>
+
+<style>
+	sonic-pi {
+		display: block;
+		margin-block: 1.5rem;
+		overflow: hidden;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 10px;
+		background: #26272c;
+		color: #fff;
+	}
+	.leiste {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.5rem;
+	}
+	button {
+		min-height: 44px;
+		margin: 0;
+		padding: 0 1rem;
+		border: 0;
+		border-radius: 5px;
+		background: #54565e;
+		color: #fff;
+		font: 600 1rem var(--schrift-code);
+		cursor: pointer;
+	}
+	.run {
+		background: #d1006c;
+	}
+	button:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+	button:focus-visible {
+		outline: 3px solid #fff;
+		outline-offset: -4px;
+	}
+	.zweite button {
+		min-height: 40px;
+		background: transparent;
+		font: 600 0.95rem var(--schrift-titel);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.zweite {
+		padding-block: 0 0.25rem;
+	}
+	.tab {
+		margin-inline: auto 0.5rem;
+		font: 600 1rem var(--schrift-titel);
+	}
+	/* Der Editor bleibt auch in der dunklen Ansicht hell */
+	.editor {
+		background: #fff;
+		color: #17181c;
+	}
+	pre {
+		margin: 0;
+		padding: 0.25rem 2.5rem;
+		font: 16px/1.4 var(--schrift-code);
+		white-space: pre-wrap;
+	}
+	.editor :global(.cm-editor) {
+		/* 16px: sonst zoomt das iPad beim Antippen hinein */
+		font-size: 16px;
+		max-height: 30rem;
+	}
+	.editor :global(.cm-scroller) {
+		font-family: var(--schrift-code);
+	}
+	.editor :global(.cm-line.cm-spielt) {
+		background: #ffd0e6;
+	}
+	.editor :global(.cm-line.cm-kaputt) {
+		background: #ffe0d1;
+		box-shadow: inset 4px 0 #d1006c;
+	}
+	.fehler {
+		margin: 0;
+		padding: 0.75rem 1rem;
+		background: #d1006c;
+		color: #fff;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+	.unten {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+		gap: 0.75rem;
+		align-items: center;
+		margin: 0;
+		padding: 0.5rem 0.75rem;
+	}
+	canvas {
+		width: 100%;
+		height: 56px;
+		margin: 0;
+	}
+	.protokoll {
+		height: 4.2em;
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		list-style: none;
+		font: 0.85rem/1.4 var(--schrift-code);
+		color: #d6d7dc;
+	}
+	.protokoll :global(li) {
+		margin: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+</style>

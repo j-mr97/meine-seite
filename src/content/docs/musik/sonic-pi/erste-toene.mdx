@@ -1,0 +1,70 @@
+---
+title: Erste Töne
+description: Einen Ton spielen und die Töne benennen.
+sidebar:
+  label: "2 · Erste Töne"
+  order: 2
+---
+
+import SonicPi from '../../../../components/SonicPi.astro';
+import Tonzahlen from '../../../../components/Tonzahlen.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import JetztDu from '../../../../components/JetztDu.astro';
+
+## Ein Ton
+
+<SonicPi id="ton" code={`play 60`} />
+
+Probiere andere Zahlen statt der 60. Was verändert sich?
+
+<details>
+<summary>Auflösung</summary>
+
+Größere Zahl: **höher**. Kleinere Zahl: **tiefer**.
+
+</details>
+
+## Ups, ein Tippfehler
+
+<SonicPi id="tippfehler" code={`pley 60`} />
+
+Sonic Pi zeigt das auf Englisch: `undefined method 'pley' … Did you mean? play`
+
+<Frage>
+
+Was ist passiert?
+
+<Antwort feedback="Keine Sorge, der Computer ist völlig in Ordnung!">Das Programm ist kaputt. Ich muss den Computer neu starten.</Antwort>
+<Antwort richtig feedback="Genau. Sonic Pi kennt „pley“ nicht und schlägt dir sogar das richtige Wort vor.">Ich habe mich verschrieben. Nicht schlimm.</Antwort>
+
+</Frage>
+
+Repariere den Code im Feld. Jeder Befehl muss genau richtig geschrieben sein. Diese Regeln heißen **Syntax**.
+
+## Zahl oder Name?
+
+Die Zahlen heißen **MIDI-Noten**. Du kannst auch den englischen Namen schreiben, mit **Doppelpunkt** davor: `play :C4` klingt wie `play 60`.
+
+<Tonzahlen />
+
+:::caution[Englische Namen]
+- Unser **H** heißt **B**. Unser **B** heißt **Bb**.
+- **b** macht tiefer: `:Eb4` ist Es.
+- **s** macht höher: `:Fs4` ist Fis (s wie *sharp*).
+:::
+
+<Frage>
+
+Wie schreibst du den Ton **H** in Oktave 3?
+
+<Antwort feedback="Den Namen H gibt es im Englischen nicht.">`:H3`</Antwort>
+<Antwort richtig feedback="Richtig. Das ist die Zahl 59.">`:B3`</Antwort>
+<Antwort feedback="Das ist unser B, einen Halbton tiefer.">`:Bb3`</Antwort>
+
+</Frage>
+
+<JetztDu id="sp-toene" punkte={[
+	'Finde den tiefsten Ton, den du noch hören kannst.',
+	'Spiele das C eine Oktave höher, einmal als Zahl und einmal als Name.',
+]} />

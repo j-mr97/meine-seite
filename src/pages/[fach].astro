@@ -12,9 +12,10 @@ const { name, kapitel } = FAECHER[fach];
 
 const karten = await Promise.all(
 	kapitel.map(async (k) => {
-		const seiten = await getCollection('docs', ({ id }) => id.startsWith(`${fach}/${k.ordner}/`));
+		const ort = `${k.fach ?? fach}/${k.ordner}`;
+		const seiten = await getCollection('docs', ({ id }) => id.startsWith(`${ort}/`));
 		seiten.sort((a, b) => (a.data.sidebar.order ?? Infinity) - (b.data.sidebar.order ?? Infinity));
-		if (!seiten[0]) throw new Error(`Im Ordner src/content/docs/${fach}/${k.ordner} liegt noch keine Seite.`);
+		if (!seiten[0]) throw new Error(`Im Ordner src/content/docs/${ort} liegt noch keine Seite.`);
 		return { ...k, anzahl: seiten.length, start: `/${seiten[0].id}/` };
 	})
 );

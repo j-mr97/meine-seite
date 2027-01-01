@@ -1,0 +1,139 @@
+---
+title: Dein erster Song
+description: Drums, Bass und Melodie als live_loop.
+sidebar:
+  label: "4 · Dein Song"
+  order: 4
+---
+
+import SonicPi from '../../../../components/SonicPi.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import JetztDu from '../../../../components/JetztDu.astro';
+
+Ab hier baust du in **Tab 1** deinen Song. Alle Beispiele sind nur Vorschläge.
+
+<Frage mehrere>
+
+Welche Instrumente gehören meistens zur **Rhythmusgruppe**?
+
+<Antwort feedback="Die Trompete spielt meistens Melodien.">Trompete</Antwort>
+<Antwort richtig>Schlagzeug</Antwort>
+<Antwort richtig>Bass</Antwort>
+<Antwort feedback="Die Geige spielt meistens Melodien.">Geige</Antwort>
+<Antwort richtig>Klavier</Antwort>
+<Antwort richtig>Gitarre</Antwort>
+
+</Frage>
+
+## Drums
+
+Ein `live_loop` wiederholt sich **endlos**. Er braucht einen Namen und mindestens **ein `sleep`**.
+
+`sample` spielt eine kurze Aufnahme, hier eine Bassdrum:
+
+<SonicPi id="drums-1" tab="song" code={`use_bpm 135
+
+live_loop :drums do
+  sample :bd_haus
+  sleep 1
+end`} />
+
+Mehr Wumms: `amp` macht lauter, `cutoff` nimmt Höhen weg. Dazu kommt die Hi-Hat:
+
+<SonicPi id="drums-2" tab="song" code={`use_bpm 135
+
+live_loop :drums do
+  sample :bd_haus, amp: 3, cutoff: 100
+  sleep 0.5
+  sample :drum_cymbal_closed
+  sleep 0.5
+end`} />
+
+:::tip[Andere Samples finden]
+Tippe `sample :` und warte kurz. Dann erscheint eine Liste. In Sonic Pi findest du alle auch in der Hilfe unter **Samples**.
+:::
+
+<JetztDu id="sp-drums" punkte={[
+	'Tausche <code>:bd_haus</code> gegen drei andere Samples. Welches passt?',
+	'Füge eine Snare dazu, zum Beispiel <code>:drum_snare_hard</code>.',
+]} />
+
+## Bass
+
+Der Bass bekommt einen **eigenen** `live_loop`. Füge ihn unter den Drums ein. Mit `use_synth` wählst du den Klang:
+
+<SonicPi id="bass" tab="song" code={`use_bpm 135
+
+live_loop :drums do
+  sample :bd_haus, amp: 3, cutoff: 100
+  sleep 0.5
+  sample :drum_cymbal_closed
+  sleep 0.5
+end
+
+live_loop :bass do
+  use_synth :saw
+  play :g1
+  sleep 0.5
+  play :d2
+  sleep 1
+  play :Bb1
+  sleep 1
+  play :d2
+  sleep 1.5
+end`} />
+
+Ohne `use_synth` spielt Sonic Pi immer `:beep`. Probiere statt `:saw` auch `:tb303`, `:fm` oder `:pluck`.
+
+## Melodie
+
+Die Melodie ist das, was im Ohr bleibt. Keine Idee? Probiere am Klavier oder in GarageBand etwas aus und übertrage die Töne.
+
+<SonicPi id="melodie" tab="song" code={`use_bpm 135
+
+live_loop :drums do
+  sample :bd_haus, amp: 3, cutoff: 100
+  sleep 0.5
+  sample :drum_cymbal_closed
+  sleep 0.5
+end
+
+live_loop :bass do
+  use_synth :saw
+  play :g1
+  sleep 0.5
+  play :d2
+  sleep 1
+  play :Bb1
+  sleep 1
+  play :d2
+  sleep 1.5
+end
+
+live_loop :melody do
+  sleep 0.5
+  play :g3
+  sleep 1
+  play :g3
+  sleep 1
+  play :g3
+  sleep 1
+  play :bb3
+  sleep 1
+  play :g3
+  sleep 1
+  play :g3
+  sleep 1
+  play :g3
+  sleep 1
+  play :d3
+  sleep 0.5
+end`} />
+
+<JetztDu id="sp-song" titel="Dein Song" punkte={[
+	'Drums mit mindestens zwei Samples',
+	'Bass mit einem Synth, der dir gefällt',
+	'eine <strong>eigene</strong> Melodie',
+	'Am Computer: mit <strong>save</strong> gespeichert',
+]} />

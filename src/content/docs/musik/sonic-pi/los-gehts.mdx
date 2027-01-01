@@ -1,0 +1,62 @@
+---
+title: Los geht's
+description: Was Sonic Pi ist und wie das Programm aufgebaut ist.
+sidebar:
+  label: "1 · Los geht's"
+  order: 1
+---
+
+import SonicPi from '../../../../components/SonicPi.astro';
+import SonicPiFenster from '../../../../components/SonicPiFenster.astro';
+import JetztDu from '../../../../components/JetztDu.astro';
+
+Mit **Sonic Pi** schreibst du Code, und daraus wird Musik. Du brauchst keine Vorkenntnisse. Drück auf **run**:
+
+<SonicPi id="kostprobe" code={`use_bpm 130
+
+live_loop :beat do
+  sample :bd_haus, amp: 2
+  sleep 0.5
+  sample :drum_cymbal_closed, amp: 0.4
+  sleep 0.5
+end
+
+live_loop :melodie do
+  use_synth :prophet
+  play scale(:g3, :minor_pentatonic).choose, release: 0.4
+  sleep 0.25
+end`} />
+
+Ändere eine Zahl und drück noch einmal auf **run**. Die Musik läuft weiter und klingt anders. Das heißt **Live Coding**.
+
+:::tip[Es gibt keine Fehler]
+Klingt etwas unerwartet? Du entscheidest, ob es cool ist.
+:::
+
+## Das Programm
+
+Auf Mac, Windows und Linux gibt es Sonic Pi kostenlos: [sonic-pi.net](https://sonic-pi.net/). Auf dem iPad läuft es nicht. Nimm dort einfach die Code-Felder auf dieser Website.
+
+So ungefähr sieht Sonic Pi aus:
+
+<SonicPiFenster />
+
+## So arbeitest du
+
+- 🧪 **Tab 0: ausprobieren.** Lösche den alten Code, bevor du etwas Neues einfügst.
+- 🎵 **Tab 1: dein Song.** Hier wächst dein Song Stück für Stück.
+
+Mit **Kopieren** holst du den Code aus einem Feld nach Sonic Pi.
+
+<JetztDu id="sp-start" punkte={[
+	'Verändere die Kostprobe, bis sie dir besser gefällt.',
+	'Entdecke alle Bereiche der Oberfläche.',
+	'Am Computer: Öffne Sonic Pi, kopiere die Kostprobe in Tab 0 und drück auf <strong>run</strong>.',
+]} />
+
+<details>
+<summary>Video: So klingt Live Coding</summary>
+
+[Sonic Pi in Aktion auf YouTube ansehen](https://www.youtube.com/watch?v=suH_goWVBeA)
+
+</details>

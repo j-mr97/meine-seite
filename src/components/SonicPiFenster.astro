@@ -1,0 +1,230 @@
+---
+// Nachgezeichnete Oberfläche von Sonic Pi: antippen und kennenlernen.
+import '../styles/uebung.css';
+const OBEN = [
+	['run', 'run ▶', 'Startet deinen Code. Läuft schon Musik, übernimmt Sonic Pi deine Änderungen beim nächsten Durchlauf. Das ist Live Coding!'],
+	['stop', 'stop ■', 'Alle Klänge hören sofort auf.'],
+	['rec', 'rec ●', 'Nimmt deine Musik auf. Noch einmal klicken, dann speicherst du sie als Audiodatei (WAV).'],
+	['save', 'save', 'Speichert den Code aus dem aktuellen Tab als Datei. So geht dein Song nicht verloren.'],
+	['load', 'load', 'Öffnet eine gespeicherte Code-Datei.'],
+	['size', 'size − +', 'Macht die Schrift kleiner oder größer.'],
+	['scope', 'scope', 'Blendet das Oszilloskop ein oder aus.'],
+	['info', 'info', 'Zeigt, wer Sonic Pi gemacht hat.'],
+	['help', 'help', 'Öffnet und schließt die Hilfe unten.'],
+	['prefs', 'prefs', 'Einstellungen, zum Beispiel die Lautstärke.'],
+];
+---
+
+<sonic-pi-fenster class="uebung not-content">
+	<div class="fenster">
+		<div class="oben">
+			{OBEN.map(([id, name, text]) => <button type="button" class:list={['taste', id]} data-name={name} data-text={text}>{name}</button>)}
+		</div>
+		<div class="mitte">
+			<button type="button" class="code" data-name="Code-Editor" data-text="Hier schreibst du deinen Code. Zahlen sind blau, Namen mit Doppelpunkt pink.">
+				<span><b>use_bpm</b> <i>135</i></span>
+				<span><b>live_loop</b> <em>:drums</em> <b>do</b></span>
+				<span>&nbsp; sample <em>:bd_haus</em></span>
+				<span>&nbsp; sleep <i>0.5</i></span>
+				<span><b>end</b></span>
+			</button>
+			<div class="rechts">
+				<button type="button" data-name="Oszilloskop" data-text="Zeigt deinen Klang als Welle. Je lauter, desto größer die Ausschläge.">
+					<small>Oszilloskop</small>
+					<svg viewBox="0 0 200 30" aria-hidden="true"><path d={'M0 15' + Array.from({ length: 67 }, (_, i) => `L${i * 3} ${(15 - 12 * Math.sin(i / 3) * Math.cos(i / 10)).toFixed(1)}`).join('')} /></svg>
+				</button>
+				<button type="button" data-name="Protokoll" data-text="Zeigt, was Sonic Pi gerade spielt. Das hilft bei der Fehlersuche.">
+					<small>Protokoll</small>└─ sample :bd_haus
+				</button>
+				<button type="button" data-name="Signale" data-text="Ein Eintrag für jede neue Runde eines live_loop.">
+					<small>Signale</small>/live_loop/drums
+				</button>
+				<button type="button" data-name="Metronom" data-text="Zeigt das Tempo in bpm.">
+					<small>Metronom</small>135 bpm
+				</button>
+			</div>
+		</div>
+		<button type="button" class="tabs" data-name="Tabs |0| bis |9|" data-text="Zehn leere Blätter für deinen Code. Wir nehmen Tab 0 zum Ausprobieren und Tab 1 für deinen Song.">
+			{Array.from({ length: 10 }, (_, i) => <span class:list={{ an: i === 1 }}>|{i}|</span>)}
+		</button>
+		<div class="hilfe">
+			<button type="button" data-name="Hilfe: Liste" data-text="Unten wählst du einen Bereich: Synths (Klänge), FX (Effekte), Samples oder Beispiele. Hier suchst du dir etwas aus.">
+				<small>Hilfe</small>
+				<span class="eintrag an">Bass Foundation</span><span class="eintrag">Beep</span><span class="eintrag">Prophet</span>
+				<small>Tutorial · Beispiele · <u>Synths</u> · FX · Samples</small>
+			</button>
+			<button type="button" data-name="Hilfe: Erklärung" data-text="Die Erklärung zum ausgewählten Eintrag mit Beispielen zum Kopieren.">
+				<strong>Bass Foundation</strong>
+				use_synth :bass_foundation
+			</button>
+		</div>
+	</div>
+	<p class="meldung" role="status">Tippe auf einen Bereich.</p>
+	<p class="stand"></p>
+</sonic-pi-fenster>
+
+<script>
+	class SonicPiFenster extends HTMLElement {
+		connectedCallback() {
+			const teile = [...this.querySelectorAll<HTMLElement>('[data-name]')];
+			const meldung = this.querySelector('.meldung')!;
+			const stand = this.querySelector('.stand')!;
+			const zaehlen = () => {
+				const n = teile.filter((t) => t.classList.contains('gesehen')).length;
+				stand.textContent = `${n} von ${teile.length} entdeckt${n === teile.length ? ' 🎉' : ''}`;
+			};
+			teile.forEach((t) =>
+				t.addEventListener('click', () => {
+					teile.forEach((x) => x.classList.toggle('gewaehlt', x === t));
+					t.classList.add('gesehen');
+					const name = document.createElement('strong');
+					name.textContent = `${t.dataset.name}: `;
+					meldung.replaceChildren(name, t.dataset.text!);
+					zaehlen();
+				})
+			);
+			zaehlen();
+		}
+	}
+	customElements.define('sonic-pi-fenster', SonicPiFenster);
+</script>
+
+<style>
+	.fenster {
+		display: grid;
+		gap: 4px;
+		padding: 4px;
+		border-radius: 10px;
+		background: #26272c;
+		font-family: var(--schrift-code);
+	}
+	button {
+		margin: 0;
+		padding: 0.5rem;
+		border: 0;
+		border-radius: 4px;
+		background: #f4f4f5;
+		color: #17181c;
+		font: 0.85rem/1.4 var(--schrift-code);
+		text-align: start;
+		cursor: pointer;
+	}
+	.oben {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		gap: 4px;
+	}
+	.taste {
+		min-height: 44px;
+		padding-inline: 0.25rem;
+		background: #54565e;
+		color: #fff;
+		text-align: center;
+	}
+	.run {
+		background: #d1006c;
+	}
+	.mitte,
+	.hilfe {
+		display: grid;
+		grid-template-columns: 1.6fr 1fr;
+		gap: 4px;
+	}
+	.code {
+		display: flex;
+		flex-direction: column;
+		background: #fff;
+		font-size: 0.95rem;
+	}
+	b {
+		color: #a64500;
+	}
+	i {
+		color: #0b5fc4;
+		font-style: normal;
+	}
+	em {
+		color: #c8005f;
+		font-style: normal;
+	}
+	.rechts {
+		display: grid;
+		gap: 4px;
+	}
+	.rechts button {
+		min-height: 44px;
+		overflow-wrap: anywhere;
+	}
+	small {
+		display: block;
+		color: #55575f;
+		font: 0.8rem var(--schrift-text);
+	}
+	svg {
+		display: block;
+		width: 100%;
+		height: 30px;
+		fill: none;
+		stroke: #d1006c;
+		stroke-width: 2;
+	}
+	.tabs {
+		display: flex;
+		justify-content: center;
+		min-height: 44px;
+		align-items: center;
+		padding-inline: 0;
+	}
+	.tabs span {
+		padding: 0.15rem 0.3rem;
+		background: #54565e;
+		color: #fff;
+	}
+	.tabs .an,
+	.eintrag.an {
+		background: #d1006c;
+		color: #fff;
+	}
+	.eintrag {
+		display: block;
+		padding-inline: 0.25rem;
+	}
+	.hilfe strong {
+		display: block;
+		margin-bottom: 0.25rem;
+	}
+	/* Schon angesehen */
+	[data-name] {
+		position: relative;
+	}
+	.gesehen::after {
+		content: '✓' / '';
+		position: absolute;
+		top: 1px;
+		inset-inline-end: 4px;
+		color: #1c7c34;
+		font-weight: 700;
+	}
+	.taste.gesehen::after {
+		color: #b9f5c6;
+	}
+	.fenster .gewaehlt {
+		outline: 3px solid #ff4fb0;
+		outline-offset: -1px;
+		z-index: 1;
+	}
+	.meldung {
+		min-height: 4.5em;
+		margin-top: 1rem;
+		font-weight: 400;
+	}
+	@media (max-width: 30rem) {
+		.taste {
+			font-size: 0.75rem;
+		}
+		.tabs span {
+			padding-inline: 0.12rem;
+			font-size: 0.75rem;
+		}
+	}
+</style>

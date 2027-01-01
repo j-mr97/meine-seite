@@ -1,0 +1,103 @@
+---
+title: Eine Melodie
+description: Töne nacheinander spielen, Tempo und Wiederholungen.
+sidebar:
+  label: "3 · Melodie"
+  order: 3
+---
+
+import SonicPi from '../../../../components/SonicPi.astro';
+import Frage from '../../../../components/Frage.astro';
+import Antwort from '../../../../components/Antwort.astro';
+import JetztDu from '../../../../components/JetztDu.astro';
+
+## Nacheinander
+
+<SonicPi id="gleichzeitig" code={`play 60
+play 67
+play 69`} />
+
+Das ist noch keine Melodie: Alle Töne klingen **auf einmal**. Mit `sleep` wartet Sonic Pi vor dem nächsten Ton:
+
+<SonicPi id="nacheinander" code={`play 60
+sleep 1
+play 67
+sleep 1
+play 69`} />
+
+`sleep 1` heißt: einen Schlag warten.
+
+| Ganze | Halbe | Viertel | Achtel | Sechzehntel |
+| :-: | :-: | :-: | :-: | :-: |
+| `sleep 4` | `sleep 2` | `sleep 1` | `sleep 0.5` | `sleep 0.25` |
+
+Kommazahlen schreibst du mit **Punkt**: `0.5`.
+
+## Das Tempo
+
+`use_bpm` kommt in die erste Zeile. Ein langsames Adagio hat etwa 45 bis 65 bpm, Techno 130 bis 160.
+
+<SonicPi id="tempo" code={`use_bpm 120
+
+play 60
+sleep 1
+play 67
+sleep 1
+play 69
+sleep 0.5
+play 67
+sleep 0.5
+play 64`} />
+
+<Frage>
+
+Wofür steht **bpm**?
+
+<Antwort feedback="Mit Bytes hat das Tempo nichts zu tun.">bytes per minute</Antwort>
+<Antwort richtig feedback="Richtig: Schläge pro Minute.">beats per minute</Antwort>
+<Antwort feedback="Leider nein.">bits per measure</Antwort>
+
+</Frage>
+
+## Wiederholen
+
+Alles zwischen `do` und `end` wird wiederholt, hier zweimal:
+
+<SonicPi id="wiederholen" code={`use_bpm 120
+
+2.times do
+  play 60
+  sleep 1
+  play 67
+  sleep 1
+  play 69
+  sleep 1
+end`} />
+
+<details>
+<summary>Profi: Wiederholungen in Wiederholungen</summary>
+
+<SonicPi id="verschachtelt" code={`4.times do
+  4.times do
+    play :c4
+    sleep 0.25
+  end
+  play :d4
+  sleep 0.5
+  play :f4
+  sleep 0.5
+end`} />
+
+</details>
+
+<JetztDu id="sp-melodie" titel="Deine Melodie" punkte={[
+	'Erfinde eine Melodie mit mindestens <strong>6 Tönen</strong>.',
+	'Benutze <strong>lange und kurze</strong> Abstände.',
+	'Wähle ein Tempo und wiederhole die Melodie <strong>4-mal</strong>.',
+]} />
+
+<SonicPi id="eigene" code={`use_bpm 100
+
+# Hier kommt deine Melodie hin
+play 60
+sleep 1`} />

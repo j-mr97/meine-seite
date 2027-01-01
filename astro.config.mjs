@@ -19,7 +19,7 @@ export default defineConfig({
 			// Fächer und Kapitel stehen in src/kapitel.ts. Neue Seiten in einem Kapitelordner erscheinen automatisch.
 			sidebar: Object.entries(FAECHER).map(([fach, { name, kapitel }]) => ({
 				label: name,
-				items: kapitel.map(({ ordner, symbol, titel }) => ({
+				items: kapitel.filter((k) => !k.fach).map(({ ordner, symbol, titel }) => ({
 					label: `${symbol} ${titel}`,
 					items: [{ autogenerate: { directory: `${fach}/${ordner}` } }],
 				})),
